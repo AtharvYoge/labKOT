@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../models/restaurant_table.dart';
 import '../models/table_status.dart';
+import 'kitchen_dashboard_screen.dart';
+import 'menu_screen.dart';
 
 class TablesScreen extends StatelessWidget {
   const TablesScreen({
@@ -33,6 +35,19 @@ class TablesScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Tables'),
+        actions: [
+          IconButton(
+            tooltip: 'Kitchen Dashboard',
+            icon: const Icon(Icons.kitchen),
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const KitchenDashboardScreen(),
+                ),
+              );
+            },
+          ),
+        ],
       ),
       body: LayoutBuilder(
         builder: (context, constraints) {
@@ -66,10 +81,9 @@ class TablesScreen extends StatelessWidget {
       return;
     }
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('Table ${table.number} selected (${table.status.label})'),
-        duration: const Duration(seconds: 2),
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => MenuScreen(table: table),
       ),
     );
   }
