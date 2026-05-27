@@ -1,5 +1,6 @@
 import 'table_status.dart';
 
+/// Restaurant table shown on the waiter tables grid.
 class RestaurantTable {
   const RestaurantTable({
     required this.id,

@@ -1,24 +1,37 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:restaurant_pos/main.dart';
-import 'package:restaurant_pos/models/restaurant_table.dart';
-import 'package:restaurant_pos/models/table_status.dart';
+import 'package:restaurant_pos/app.dart';
+import 'package:restaurant_pos/models/order_item.dart';
 import 'package:restaurant_pos/models/menu_category.dart';
 import 'package:restaurant_pos/models/menu_item.dart';
-import 'package:restaurant_pos/models/kitchen_order.dart';
-import 'package:restaurant_pos/models/kitchen_order_line.dart';
-import 'package:restaurant_pos/screens/kitchen_dashboard_screen.dart';
-import 'package:restaurant_pos/screens/menu_screen.dart';
-import 'package:restaurant_pos/screens/tables_screen.dart';
+import 'package:restaurant_pos/models/restaurant_table.dart';
+import 'package:restaurant_pos/models/table_status.dart';
+import 'package:restaurant_pos/providers/order_provider.dart';
+import 'package:restaurant_pos/screens/kitchen/kitchen_dashboard_screen.dart';
+import 'package:restaurant_pos/screens/menu/menu_screen.dart';
+import 'package:restaurant_pos/screens/tables/tables_screen.dart';
+import 'package:restaurant_pos/services/order_service.dart';
+
+Widget wrapWithOrders({
+  required Widget child,
+  required OrderService orderService,
+}) {
+  return OrderProvider(
+    orderService: orderService,
+    child: MaterialApp(home: child),
+  );
+}
 
 void main() {
   testWidgets('Tables screen shows grid and handles tap', (WidgetTester tester) async {
+    final orderService = OrderService();
     RestaurantTable? tappedTable;
 
     await tester.pumpWidget(
-      MaterialApp(
-        home: TablesScreen(
+      wrapWithOrders(
+        orderService: orderService,
+        child: TablesScreen(
           tables: const [
             RestaurantTable(
               id: 1,
@@ -43,8 +56,9 @@ void main() {
 
   testWidgets('Table tap opens menu screen', (WidgetTester tester) async {
     await tester.pumpWidget(
-      MaterialApp(
-        home: TablesScreen(
+      wrapWithOrders(
+        orderService: OrderService(),
+        child: TablesScreen(
           tables: const [
             RestaurantTable(
               id: 1,
@@ -67,8 +81,9 @@ void main() {
 
   testWidgets('Add button shows quantity selector', (WidgetTester tester) async {
     await tester.pumpWidget(
-      MaterialApp(
-        home: MenuScreen(
+      wrapWithOrders(
+        orderService: OrderService(),
+        child: MenuScreen(
           table: const RestaurantTable(
             id: 1,
             number: 1,
@@ -100,37 +115,81 @@ void main() {
     expect(find.byIcon(Icons.add), findsOneWidget);
   });
 
-  testWidgets('Kitchen dashboard shows orders and updates status',
+  testWidgets('Waiter can send order and kitchen sees it',
       (WidgetTester tester) async {
-    final now = DateTime(2026, 5, 25, 14, 30);
+    final orderService = OrderService();
 
     await tester.pumpWidget(
-      MaterialApp(
-        home: KitchenDashboardScreen(
-          initialOrders: [
-            KitchenOrder(
-              id: 'k1',
-              tableNumber: 4,
-              createdAt: now,
-              notes: 'No ice',
-              items: const [
-                KitchenOrderLine(name: 'Soup', quantity: 1),
-              ],
+      wrapWithOrders(
+        orderService: orderService,
+        child: MenuScreen(
+          table: const RestaurantTable(
+            id: 1,
+            number: 4,
+            seats: 2,
+            status: TableStatus.free,
+          ),
+          categories: const [
+            MenuCategory(id: 'starters', name: 'Starters'),
+          ],
+          menuItems: const [
+            MenuItem(
+              id: 't1',
+              categoryId: 'starters',
+              name: 'Soup',
+              price: 5.00,
             ),
           ],
         ),
       ),
     );
 
+    await tester.tap(find.text('Add'));
+    await tester.pump();
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Send to Kitchen'));
+    await tester.pumpAndSettle();
+
+    await tester.pumpWidget(
+      wrapWithOrders(
+        orderService: orderService,
+        child: const KitchenDashboardScreen(),
+      ),
+    );
+
     expect(find.text('Table 4'), findsOneWidget);
     expect(find.text('Soup'), findsOneWidget);
-    expect(find.text('No ice'), findsOneWidget);
     expect(find.text('New'), findsWidgets);
+  });
+
+  testWidgets('Kitchen dashboard updates status via service',
+      (WidgetTester tester) async {
+    final orderService = OrderService()
+      ..addOrder(
+        tableNumber: 4,
+        items: const [
+          OrderItem(name: 'Soup', quantity: 1, unitPrice: 5.0),
+        ],
+        notes: 'No ice',
+      );
+
+    await tester.pumpWidget(
+      wrapWithOrders(
+        orderService: orderService,
+        child: const KitchenDashboardScreen(),
+      ),
+    );
+
+    expect(find.text('Table 4'), findsOneWidget);
+    expect(find.text('No ice'), findsOneWidget);
 
     await tester.tap(find.text('Preparing').last);
     await tester.pump();
 
+    expect(orderService.orders.first.orderStatus.name, 'preparing');
     expect(find.text('Preparing'), findsWidgets);
+    expect(find.textContaining('Waiting'), findsWidgets);
   });
 
   testWidgets('App launches tables screen', (WidgetTester tester) async {

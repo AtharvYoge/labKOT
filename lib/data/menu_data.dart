@@ -1,6 +1,8 @@
 import '../models/menu_category.dart';
 import '../models/menu_item.dart';
 
+/// Static menu catalog for the waiter screen.
+/// Later: load from Firebase, API, or local database.
 class MenuData {
   static const categories = [
     MenuCategory(id: 'starters', name: 'Starters'),

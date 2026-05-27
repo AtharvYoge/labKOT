@@ -1,9 +1,4 @@
-class KitchenOrderLine {
-  const KitchenOrderLine({
-    required this.name,
-    required this.quantity,
-  });
+import 'order_item.dart';
 
-  final String name;
-  final int quantity;
-}
+/// Legacy name — use [OrderItem] in new code.
+typedef KitchenOrderLine = OrderItem;

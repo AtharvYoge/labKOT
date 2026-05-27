@@ -1,23 +1,8 @@
 import 'package:flutter/material.dart';
 
-import 'screens/tables_screen.dart';
+import 'app.dart';
 
+/// App entry point. Keep this file small — setup lives in [RestaurantPosApp].
 void main() {
   runApp(const RestaurantPosApp());
-}
-
-class RestaurantPosApp extends StatelessWidget {
-  const RestaurantPosApp({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Restaurant POS',
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.teal),
-        useMaterial3: true,
-      ),
-      home: const TablesScreen(),
-    );
-  }
 }
