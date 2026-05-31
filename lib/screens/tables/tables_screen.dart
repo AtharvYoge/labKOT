@@ -1,41 +1,94 @@
 import 'package:flutter/material.dart';
 
-import '../../data/default_tables_data.dart';
 import '../../models/restaurant_table.dart';
+import '../../providers/order_provider.dart';
+import '../../services/order_service.dart';
+import '../../services/waiter_workflow.dart';
 import '../../utils/grid_layout_helper.dart';
+import '../../widgets/tables/operational_queue_sheet.dart';
 import '../../widgets/tables/table_card.dart';
-import '../kitchen/kitchen_dashboard_screen.dart';
 import '../menu/menu_screen.dart';
 
-/// Waiter home screen: table grid and navigation to menu / kitchen.
-class TablesScreen extends StatelessWidget {
+/// Waiter floor plan — live table colors synced with kitchen and billing.
+class TablesScreen extends StatefulWidget {
   const TablesScreen({
     super.key,
-    this.tables = DefaultTablesData.tables,
     this.onTableTap,
   });
 
+  final void Function(RestaurantTable table)? onTableTap;
+
+  @override
+  State<TablesScreen> createState() => _TablesScreenState();
+}
+
+class _TablesScreenState extends State<TablesScreen> {
+  OrderService? _orderService;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final service = OrderProvider.of(context);
+    if (_orderService != service) {
+      _orderService?.removeListener(_onOrderServiceChanged);
+      _orderService = service;
+      _orderService?.addListener(_onOrderServiceChanged);
+    }
+  }
+
+  @override
+  void dispose() {
+    _orderService?.removeListener(_onOrderServiceChanged);
+    super.dispose();
+  }
+
+  void _onOrderServiceChanged() {
+    if (!mounted || _orderService == null) return;
+    final notifications = _orderService!.consumeWaiterNotifications();
+    if (notifications.isEmpty) return;
+    final latest = notifications.last;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(latest.message),
+        duration: const Duration(seconds: 2),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final orderService = OrderProvider.of(context);
+
+    return ListenableBuilder(
+      listenable: orderService,
+      builder: (context, _) {
+        return _TablesView(
+          orderService: orderService,
+          tables: orderService.tables,
+          onTableTap: widget.onTableTap,
+        );
+      },
+    );
+  }
+}
+
+class _TablesView extends StatelessWidget {
+  const _TablesView({
+    required this.orderService,
+    required this.tables,
+    this.onTableTap,
+  });
+
+  final OrderService orderService;
   final List<RestaurantTable> tables;
   final void Function(RestaurantTable table)? onTableTap;
+  static const String _waiterId = 'waiter-1';
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Tables'),
-        actions: [
-          IconButton(
-            tooltip: 'Kitchen Dashboard',
-            icon: const Icon(Icons.kitchen),
-            onPressed: () {
-              Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => const KitchenDashboardScreen(),
-                ),
-              );
-            },
-          ),
-        ],
       ),
       body: LayoutBuilder(
         builder: (context, constraints) {
@@ -61,6 +114,29 @@ class TablesScreen extends StatelessWidget {
           );
         },
       ),
+      floatingActionButton: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          FloatingActionButton.extended(
+            heroTag: 'foodReadyQueue',
+            onPressed: () => _openFoodReadyQueue(context),
+            icon: const Icon(Icons.fastfood),
+            label: Text(
+              'Food Ready (${orderService.readyQueueForWaiter(_waiterId).length})',
+            ),
+          ),
+          const SizedBox(height: 10),
+          FloatingActionButton.extended(
+            heroTag: 'billRequestQueue',
+            onPressed: () => _openBillRequestQueue(context),
+            icon: const Icon(Icons.receipt_long),
+            label: Text(
+              'Bill Request (${orderService.billRequestQueueForWaiter(_waiterId).length})',
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -74,6 +150,42 @@ class TablesScreen extends StatelessWidget {
       MaterialPageRoute<void>(
         builder: (_) => MenuScreen(table: table),
       ),
+    );
+  }
+
+  void _openFoodReadyQueue(BuildContext context) {
+    final queue = orderService.readyQueueForWaiter(_waiterId);
+    OperationalQueueSheet.show(
+      context,
+      title: 'Food Ready Queue',
+      emptyMessage: 'No ready tables right now.',
+      tables: queue,
+      actionLabel: 'Mark Delivered',
+      onTableAction: (table) {
+        WaiterWorkflow.markFoodDelivered(orderService, table.number);
+        Navigator.pop(context);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Table ${table.number} marked as Dining')),
+        );
+      },
+    );
+  }
+
+  void _openBillRequestQueue(BuildContext context) {
+    final queue = orderService.billRequestQueueForWaiter(_waiterId);
+    OperationalQueueSheet.show(
+      context,
+      title: 'Bill Request Queue',
+      emptyMessage: 'No dining tables waiting to request bill.',
+      tables: queue,
+      actionLabel: 'Request Bill',
+      onTableAction: (table) {
+        WaiterWorkflow.markBillRequested(orderService, table.number);
+        Navigator.pop(context);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Bill requested for Table ${table.number}')),
+        );
+      },
     );
   }
 }

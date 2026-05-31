@@ -1,0 +1,29 @@
+import 'package:flutter/foundation.dart';
+
+/// Tagged debug output for LAN server/client troubleshooting.
+class NetworkDebugLog {
+  static const _server = '[POS-SERVER]';
+  static const _client = '[POS-CLIENT]';
+  static const _sync = '[POS-SYNC]';
+  static const _error = '[POS-ERROR]';
+
+  static void server(String message) => _print(_server, message);
+
+  static void client(String message) => _print(_client, message);
+
+  static void sync(String message) => _print(_sync, message);
+
+  static void error(String message, {Object? error, StackTrace? stackTrace}) {
+    _print(_error, message);
+    if (error != null) {
+      _print(_error, '  cause: $error');
+    }
+    if (stackTrace != null && kDebugMode) {
+      _print(_error, '  stack: $stackTrace');
+    }
+  }
+
+  static void _print(String tag, String message) {
+    debugPrint('$tag $message');
+  }
+}

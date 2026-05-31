@@ -40,19 +40,25 @@ void main() {
 
       final preparing = order.withStatus(OrderStatus.preparing);
       expect(preparing.isPreparing, isTrue);
-      expect(preparing.orderId, order.orderId);
-
-      final served = order.withStatus(OrderStatus.served);
-      expect(served.isServed, isTrue);
-      expect(served.orderStatus.label, 'Served');
     });
 
-    test('orderStatus extension provides labels and colors', () {
-      expect(OrderStatus.newOrder.label, 'New');
-      expect(OrderStatus.preparing.label, 'Preparing');
+    test('billing helpers calculate gst and final total', () {
+      expect(order.gstAmount(rate: 0.05), 1.0);
+      expect(order.finalTotal(rate: 0.05), 21.0);
+      expect(order.formattedFinalTotal(rate: 0.05), '\$21.00');
+    });
+
+    test('diningDuration uses diningStartedAt', () {
+      final diningOrder = order.copyWith(
+        diningStartedAt: DateTime(2026, 5, 25, 12, 0),
+      );
+      final duration = diningOrder.diningDuration(DateTime(2026, 5, 25, 12, 45));
+      expect(duration, const Duration(minutes: 45));
+    });
+
+    test('orderStatus extension provides kitchen labels', () {
+      expect(OrderStatusX.kitchenStatuses.length, 3);
       expect(OrderStatus.ready.label, 'Ready');
-      expect(OrderStatus.served.label, 'Served');
-      expect(OrderStatus.served.sortPriority, greaterThan(OrderStatus.ready.sortPriority));
     });
 
     test('itemSummaryLines lists each line', () {

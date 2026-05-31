@@ -9,10 +9,12 @@ class TableCard extends StatelessWidget {
     super.key,
     required this.table,
     required this.onTap,
+    this.onLongPress,
   });
 
   final RestaurantTable table;
   final VoidCallback onTap;
+  final VoidCallback? onLongPress;
 
   @override
   Widget build(BuildContext context) {
@@ -23,6 +25,7 @@ class TableCard extends StatelessWidget {
       borderRadius: BorderRadius.circular(12),
       child: InkWell(
         onTap: onTap,
+        onLongPress: onLongPress,
         borderRadius: BorderRadius.circular(12),
         child: Ink(
           decoration: BoxDecoration(

@@ -6,7 +6,7 @@ import '../../utils/date_time_formatter.dart';
 import 'elapsed_wait_badge.dart';
 import 'order_status_buttons.dart';
 
-/// Large kitchen-friendly card for one live order from [OrderService].
+/// Kitchen card for one active order (New / Preparing / Ready only).
 class KitchenOrderCard extends StatelessWidget {
   const KitchenOrderCard({
     super.key,
@@ -22,7 +22,6 @@ class KitchenOrderCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final statusColor = order.orderStatus.color;
-    final isServed = order.orderStatus == OrderStatus.served;
 
     return Card(
       color: const Color(0xFF2A2A2A),
@@ -71,23 +70,10 @@ class KitchenOrderCard extends StatelessWidget {
             const SizedBox(height: 8),
             Text(
               'Placed ${DateTimeFormatter.to12HourTime(order.timestamp)}',
-              style: const TextStyle(
-                color: Colors.white60,
-                fontSize: 16,
-              ),
+              style: const TextStyle(color: Colors.white60, fontSize: 16),
             ),
             const SizedBox(height: 8),
-            if (!isServed)
-              ElapsedWaitBadge(orderTime: order.timestamp, now: now)
-            else
-              const Text(
-                'Completed — removing…',
-                style: TextStyle(
-                  color: Colors.blueGrey,
-                  fontSize: 16,
-                  fontStyle: FontStyle.italic,
-                ),
-              ),
+            ElapsedWaitBadge(orderTime: order.timestamp, now: now),
             const SizedBox(height: 16),
             ...order.items.map(
               (line) => Padding(

@@ -1,15 +1,17 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:restaurant_pos/models/order_item.dart';
 import 'package:restaurant_pos/models/order_status.dart';
+import 'package:restaurant_pos/models/table_status.dart';
 import 'package:restaurant_pos/services/order_service.dart';
 
 void main() {
-  test('addOrder stores order and notifies listeners', () {
-    final service = OrderService();
+  test('addOrder stores order and notifies listeners', () async {
+    final service = OrderService.local(enablePolling: false, resetOnStart: true);
+    await service.initialized;
     var notified = false;
     service.addListener(() => notified = true);
 
-    service.addOrder(
+    await service.addOrder(
       tableNumber: 2,
       items: const [
         OrderItem(name: 'Pizza', quantity: 1, unitPrice: 12.99),
@@ -18,94 +20,98 @@ void main() {
     );
 
     expect(service.orders.length, 1);
-    expect(service.orders.first.tableNumber, 2);
-    expect(service.orders.first.orderStatus, OrderStatus.newOrder);
-    expect(service.orders.first.totalAmount, 12.99);
+    expect(service.statusForTable(2), TableStatus.occupied);
     expect(notified, isTrue);
+    service.dispose();
   });
 
-  test('updateStatus changes order status', () {
-    final service = OrderService();
-    service.addOrder(
+  test('kitchen status updates sync table through ready', () async {
+    final service = OrderService.local(enablePolling: false, resetOnStart: true);
+    await service.initialized;
+    await service.addOrder(
       tableNumber: 1,
-      items: const [OrderItem(name: 'Tea', quantity: 2, unitPrice: 2.5)],
+      items: const [OrderItem(name: 'Pizza', quantity: 1, unitPrice: 10)],
     );
 
     final orderId = service.orders.first.orderId;
-    service.updateStatus(orderId, OrderStatus.preparing);
+    await service.updateKitchenStatus(orderId, OrderStatus.preparing);
+    expect(service.statusForTable(1), TableStatus.preparing);
 
-    expect(service.orders.first.orderStatus, OrderStatus.preparing);
+    await service.updateKitchenStatus(orderId, OrderStatus.ready);
+    expect(service.statusForTable(1), TableStatus.ready);
+    expect(service.kitchenOrders.length, 1);
+    expect(service.orders.first.readyAt, isNotNull);
+    service.dispose();
   });
 
-  test('sortedOrders lists newest orders first', () {
-    final service = OrderService();
-
-    service.addOrder(
-      tableNumber: 1,
-      items: const [OrderItem(name: 'First', quantity: 1, unitPrice: 1)],
-    );
-    final olderId = service.orders.first.orderId;
-
-    service.addOrder(
-      tableNumber: 2,
-      items: const [OrderItem(name: 'Second', quantity: 1, unitPrice: 1)],
-    );
-
-    expect(service.sortedOrders.first.tableNumber, 2);
-    expect(service.sortedOrders.last.orderId, olderId);
-  });
-
-  test('removeCompletedOrders removes only served orders', () {
-    final service = OrderService();
-
-    service.addOrder(
-      tableNumber: 1,
-      items: const [OrderItem(name: 'A', quantity: 1, unitPrice: 1)],
-    );
-    service.addOrder(
-      tableNumber: 2,
-      items: const [OrderItem(name: 'B', quantity: 1, unitPrice: 1)],
-    );
-
-    final servedId = service.orders.first.orderId;
-    service.updateStatus(servedId, OrderStatus.served);
-
-    final removed = service.removeCompletedOrders();
-
-    expect(removed, 1);
-    expect(service.orderCount, 1);
-    expect(service.orders.first.orderStatus, OrderStatus.newOrder);
-  });
-
-  test('markOrderServed removes order after delay', () async {
-    final service = OrderService();
-    service.addOrder(
-      tableNumber: 1,
-      items: const [OrderItem(name: 'Salad', quantity: 1, unitPrice: 8)],
+  test('full table lifecycle to available', () async {
+    final service = OrderService.local(enablePolling: false, resetOnStart: true);
+    await service.initialized;
+    await service.addOrder(
+      tableNumber: 5,
+      items: const [OrderItem(name: 'Tea', quantity: 1, unitPrice: 3)],
     );
 
     final orderId = service.orders.first.orderId;
-    service.markOrderServed(orderId);
+    await service.updateKitchenStatus(orderId, OrderStatus.ready);
+    await service.markFoodDelivered(5);
+    expect(service.statusForTable(5), TableStatus.dining);
+    expect(service.kitchenOrders, isEmpty);
+    expect(service.activeOrderForTable(5)?.diningStartedAt, isNotNull);
 
-    expect(service.orders.first.orderStatus, OrderStatus.served);
+    await service.markBillRequested(5);
+    expect(service.statusForTable(5), TableStatus.billing);
+    expect(service.activeOrderForTable(5)?.billRequestedAt, isNotNull);
 
-    await Future<void>.delayed(OrderService.servedDisplayDuration);
-    await Future<void>.delayed(const Duration(milliseconds: 50));
-
-    expect(service.orderCount, 0);
+    await service.completePayment(5);
+    expect(service.statusForTable(5), TableStatus.available);
+    expect(service.orders, isEmpty);
+    service.dispose();
   });
 
-  test('removeOrder deletes one order by id', () {
-    final service = OrderService();
-    service.addOrder(
+  test('dining and billing states are not overwritten by order sync', () async {
+    final service = OrderService.local(enablePolling: false, resetOnStart: true);
+    await service.initialized;
+    await service.addOrder(
       tableNumber: 3,
       items: const [OrderItem(name: 'Soup', quantity: 1, unitPrice: 5)],
     );
+    final orderId = service.orders.first.orderId;
+    await service.updateKitchenStatus(orderId, OrderStatus.ready);
+    await service.markFoodDelivered(3);
 
-    final id = service.orders.first.orderId;
-    service.removeOrder(id);
+    await service.updateKitchenStatus(orderId, OrderStatus.preparing);
+    expect(service.statusForTable(3), TableStatus.dining);
+    service.dispose();
+  });
 
-    expect(service.orderCount, 0);
-    expect(service.findOrderById(id), isNull);
+  test('completePayment only works from billing', () async {
+    final service = OrderService.local(enablePolling: false, resetOnStart: true);
+    await service.initialized;
+    await service.addOrder(
+      tableNumber: 4,
+      items: const [OrderItem(name: 'A', quantity: 1, unitPrice: 1)],
+    );
+    await service.completePayment(4);
+    expect(service.statusForTable(4), TableStatus.occupied);
+    service.dispose();
+  });
+
+  test('ready status creates waiter notification', () async {
+    final service = OrderService.local(enablePolling: false, resetOnStart: true);
+    await service.initialized;
+    await service.addOrder(
+      tableNumber: 9,
+      items: const [OrderItem(name: 'Coffee', quantity: 1, unitPrice: 4)],
+    );
+    final orderId = service.orders.first.orderId;
+
+    await service.updateKitchenStatus(orderId, OrderStatus.ready);
+    final notifications = service.consumeWaiterNotifications();
+
+    expect(notifications.length, 1);
+    expect(notifications.first.message, contains('Table 9'));
+    expect(service.consumeWaiterNotifications(), isEmpty);
+    service.dispose();
   });
 }

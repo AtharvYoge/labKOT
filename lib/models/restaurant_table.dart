@@ -13,4 +13,18 @@ class RestaurantTable {
   final int number;
   final int seats;
   final TableStatus status;
+
+  RestaurantTable copyWith({
+    int? id,
+    int? number,
+    int? seats,
+    TableStatus? status,
+  }) {
+    return RestaurantTable(
+      id: id ?? this.id,
+      number: number ?? this.number,
+      seats: seats ?? this.seats,
+      status: status ?? this.status,
+    );
+  }
 }

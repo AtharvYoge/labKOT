@@ -11,6 +11,9 @@ class OrderModel {
     required this.tableNumber,
     required this.items,
     required this.timestamp,
+    this.readyAt,
+    this.diningStartedAt,
+    this.billRequestedAt,
     this.notes,
     this.orderStatus = OrderStatus.newOrder,
   }) : assert(items.length > 0, 'An order must have at least one item');
@@ -29,6 +32,15 @@ class OrderModel {
 
   /// When the order was created.
   final DateTime timestamp;
+
+  /// When the kitchen first marked this order as ready.
+  final DateTime? readyAt;
+
+  /// When waiter marked food delivered and table started dining.
+  final DateTime? diningStartedAt;
+
+  /// When waiter requested bill from the table.
+  final DateTime? billRequestedAt;
 
   /// Current step in the kitchen workflow (New → Preparing → Ready).
   final OrderStatus orderStatus;
@@ -55,11 +67,29 @@ class OrderModel {
   /// True when the order is done and ready to serve.
   bool get isReady => orderStatus == OrderStatus.ready;
 
-  /// True when the order has been delivered to the table.
-  bool get isServed => orderStatus == OrderStatus.served;
-
   /// Formatted total for receipts and billing, e.g. "$24.50".
   String get formattedTotal => '\$${totalAmount.toStringAsFixed(2)}';
+
+  /// GST amount (default 5%).
+  double gstAmount({double rate = 0.05}) => totalAmount * rate;
+
+  /// Final payable amount including GST.
+  double finalTotal({double rate = 0.05}) => totalAmount + gstAmount(rate: rate);
+
+  /// Formatted GST for billing UI.
+  String formattedGst({double rate = 0.05}) =>
+      '\$${gstAmount(rate: rate).toStringAsFixed(2)}';
+
+  /// Formatted final total for billing UI.
+  String formattedFinalTotal({double rate = 0.05}) =>
+      '\$${finalTotal(rate: rate).toStringAsFixed(2)}';
+
+  /// How long guests have been dining, if dining has started.
+  Duration? diningDuration(DateTime now) {
+    final start = diningStartedAt;
+    if (start == null) return null;
+    return now.difference(start);
+  }
 
   /// Human-readable table label for UI headers.
   String get tableLabel => 'Table $tableNumber';
@@ -74,6 +104,9 @@ class OrderModel {
     List<OrderItem>? items,
     String? notes,
     DateTime? timestamp,
+    DateTime? readyAt,
+    DateTime? diningStartedAt,
+    DateTime? billRequestedAt,
     OrderStatus? orderStatus,
   }) {
     return OrderModel(
@@ -82,6 +115,9 @@ class OrderModel {
       items: items ?? this.items,
       notes: notes ?? this.notes,
       timestamp: timestamp ?? this.timestamp,
+      readyAt: readyAt ?? this.readyAt,
+      diningStartedAt: diningStartedAt ?? this.diningStartedAt,
+      billRequestedAt: billRequestedAt ?? this.billRequestedAt,
       orderStatus: orderStatus ?? this.orderStatus,
     );
   }

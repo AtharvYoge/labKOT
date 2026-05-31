@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../models/order_status.dart';
 
-/// New / Preparing / Ready buttons for kitchen (and future expo) screens.
+/// Kitchen-only buttons: New, Preparing, Ready (no Served).
 class OrderStatusButtons extends StatelessWidget {
   const OrderStatusButtons({
     super.key,
@@ -16,14 +16,14 @@ class OrderStatusButtons extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(
-      children: OrderStatus.values.map((status) {
+      children: OrderStatusX.kitchenStatuses.map((status) {
         final isSelected = status == currentStatus;
         final color = status.color;
 
         return Expanded(
           child: Padding(
             padding: EdgeInsets.only(
-              right: status != OrderStatus.values.last ? 8 : 0,
+              right: status != OrderStatusX.kitchenStatuses.last ? 8 : 0,
             ),
             child: FilledButton(
               onPressed: () => onStatusSelected(status),
