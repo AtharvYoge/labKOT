@@ -1,17 +1,33 @@
-# restaurant_pos
+# LabKOT (`restaurant_pos`)
 
-A new Flutter project.
+Role-isolated restaurant POS — **Waiter**, **Kitchen**, and **Billing** Flutter apps on a LAN master/client architecture.
 
-## Getting Started
+## Documentation
 
-This project is a starting point for a Flutter application.
+**Start here:** [docs/README.md](docs/README.md)
 
-A few resources to get you started if this is your first Flutter project:
+| Doc | Description |
+|-----|-------------|
+| [docs/PRD.md](docs/PRD.md) | Product requirements |
+| [docs/Architecture.md](docs/Architecture.md) | System architecture |
+| [docs/API.md](docs/API.md) | HTTP + WebSocket API |
+| [docs/Memory.md](docs/Memory.md) | Living project status |
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+## Quick start
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+```bash
+flutter pub get
+
+# Billing master first
+flutter run --flavor billing -t lib/main_billing.dart -d <device>
+
+# Then clients
+flutter run --flavor waiter -t lib/main.dart -d <device>
+flutter run --flavor kitchen -t lib/main_kitchen.dart -d <device>
+```
+
+LAN setup: [lib/services/network/LAN_SETUP.md](lib/services/network/LAN_SETUP.md)
+
+## License
+
+Private package (`publish_to: none`). See repository owner for distribution terms.
