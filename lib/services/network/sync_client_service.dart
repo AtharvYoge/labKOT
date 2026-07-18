@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
+import 'package:web_socket_channel/io.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
 
 import '../order_service.dart';
@@ -17,19 +19,27 @@ class SyncClientService {
   WebSocketChannel? _channel;
   StreamSubscription<dynamic>? _subscription;
   bool _intentionalDisconnect = false;
+  bool _reconnectEnabled = true;
+
+  static const _connectTimeout = Duration(seconds: 10);
 
   Future<void> connect() async {
     await disconnect();
     _intentionalDisconnect = false;
+    _reconnectEnabled = true;
 
     final uri = ServerConfig.wsUri();
-    NetworkDebugLog.client('WebSocket connect attempt: $uri');
-    NetworkSyncStatus.instance.setWebsocketConnecting();
+    NetworkDebugLog.ws('Connect attempt → $uri');
+    NetworkSyncStatus.instance.markWebsocketConnecting();
 
     try {
-      _channel = WebSocketChannel.connect(uri);
-      NetworkDebugLog.client('WebSocket channel opened: $uri');
-      NetworkSyncStatus.instance.setWebsocketConnected();
+      // Await real TCP/WebSocket handshake (more reliable than fire-and-forget connect).
+      final socket = await WebSocket.connect(uri.toString())
+          .timeout(_connectTimeout);
+      _channel = IOWebSocketChannel(socket);
+
+      NetworkDebugLog.ws('Connected successfully → $uri');
+      NetworkSyncStatus.instance.markWebsocketConnected();
 
       _subscription = _channel!.stream.listen(
         _onMessage,
@@ -37,27 +47,40 @@ class SyncClientService {
         onDone: _onDone,
         cancelOnError: false,
       );
+    } on TimeoutException catch (e, st) {
+      NetworkDebugLog.error('WebSocket connect timeout', error: e, stackTrace: st);
+      NetworkSyncStatus.instance.markWebsocketReconnecting(reason: 'timeout');
+      _scheduleReconnect();
     } catch (e, st) {
       NetworkDebugLog.error(
         'WebSocket connection failed',
         error: e,
         stackTrace: st,
       );
-      NetworkSyncStatus.instance.setWebsocketError(e.toString());
+      NetworkSyncStatus.instance.markWebsocketReconnecting(reason: e.toString());
       _scheduleReconnect();
     }
   }
 
   void _onMessage(dynamic data) {
-    NetworkDebugLog.client('WebSocket event received: $data');
+    NetworkDebugLog.client('Received WebSocket message: $data');
     try {
       final json = jsonDecode(data as String) as Map<String, dynamic>;
-      if (json['event'] == WebSocketService.stateUpdatedEvent) {
-        NetworkDebugLog.sync('state_updated received — reloading from server');
-        unawaited(_orderService.reloadFromBackend());
-      } else {
-        NetworkDebugLog.client('Unknown WebSocket event: ${json['event']}');
+      final event = json['event'] as String?;
+
+      if (event == WebSocketService.pingEvent) {
+        NetworkDebugLog.ws('Keep-alive ping received');
+        return;
       }
+
+      if (event == WebSocketService.stateUpdatedEvent) {
+        final reason = json['reason'] as String? ?? 'state_updated';
+        NetworkDebugLog.client('Received state_updated ($reason)');
+        unawaited(_orderService.syncFromServerPush(reason: reason));
+        return;
+      }
+
+      NetworkDebugLog.client('Unknown WebSocket event: $event');
     } catch (e, st) {
       NetworkDebugLog.error(
         'Invalid WebSocket payload',
@@ -69,21 +92,22 @@ class SyncClientService {
 
   void _onError(Object error) {
     NetworkDebugLog.error('WebSocket stream error', error: error);
-    NetworkSyncStatus.instance.setWebsocketError(error.toString());
+    NetworkSyncStatus.instance.markWebsocketReconnecting(reason: error.toString());
   }
 
   void _onDone() {
-    NetworkDebugLog.client('WebSocket disconnected');
-    NetworkSyncStatus.instance.setWebsocketDisconnected('Connection closed');
+    NetworkDebugLog.ws('Connection closed — scheduling reconnect');
+    NetworkSyncStatus.instance.markWebsocketReconnecting(reason: 'closed');
+    _channel = null;
     if (!_intentionalDisconnect) {
       _scheduleReconnect();
     }
   }
 
   void _scheduleReconnect() {
-    NetworkDebugLog.client('WebSocket reconnect scheduled in 2s');
+    NetworkDebugLog.ws('Reconnect in 2s');
     Future<void>.delayed(const Duration(seconds: 2), () {
-      if (!_intentionalDisconnect && _channel != null) {
+      if (!_intentionalDisconnect && _reconnectEnabled) {
         unawaited(connect());
       }
     });
@@ -91,6 +115,7 @@ class SyncClientService {
 
   Future<void> disconnect() async {
     _intentionalDisconnect = true;
+    _reconnectEnabled = false;
     await _subscription?.cancel();
     _subscription = null;
     try {
@@ -99,7 +124,7 @@ class SyncClientService {
       NetworkDebugLog.error('Error closing WebSocket', error: e);
     }
     _channel = null;
-    NetworkSyncStatus.instance.setWebsocketDisconnected('Disconnected by client');
+    NetworkSyncStatus.instance.markWebsocketReconnecting(reason: 'client disconnect');
   }
 
   Future<void> dispose() => disconnect();

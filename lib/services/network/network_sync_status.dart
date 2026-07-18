@@ -1,11 +1,22 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 
 import 'server_config.dart';
 
-/// Live connection/sync state for the temporary debug banner.
+/// Stable, user-facing connection state (debounced to avoid flicker).
+enum ConnectionHealth {
+  connected,
+  reconnecting,
+  disconnected,
+}
+
+/// Live connection/sync state for developer diagnostics and stable UX.
 class NetworkSyncStatus extends ChangeNotifier {
   NetworkSyncStatus._();
   static final NetworkSyncStatus instance = NetworkSyncStatus._();
+
+  static const disconnectGracePeriod = Duration(seconds: 5);
 
   NetworkRole role = NetworkRole.local;
   String serverHost = ServerConfig.host;
@@ -17,17 +28,34 @@ class NetworkSyncStatus extends ChangeNotifier {
   HttpConnectionStatus httpStatus = HttpConnectionStatus.unknown;
   WebSocketConnectionStatus websocketStatus = WebSocketConnectionStatus.unknown;
 
+  ConnectionHealth _displayHealth = ConnectionHealth.disconnected;
+  Timer? _disconnectDebounceTimer;
+
   String? lastError;
   DateTime? lastSyncAt;
   int lastOrderCount = 0;
   int lastTableCount = 0;
 
-  bool get showBanner => role != NetworkRole.local;
+  bool waitingForServer = false;
+  int connectionAttemptCount = 0;
 
+  /// Large banner only in debug builds for waiter/kitchen/billing LAN apps.
+  bool get showDebugBanner => kDebugMode && role != NetworkRole.local;
+
+  /// Stable health shown in debug UI (debounced).
+  ConnectionHealth get connectionHealth => _displayHealth;
+
+  /// True when operational sync is healthy enough for staff workflows.
+  bool get isOperational {
+    if (role == NetworkRole.master) return serverRunning;
+    if (role == NetworkRole.local) return true;
+    return _displayHealth != ConnectionHealth.disconnected || lastSyncAt != null;
+  }
+
+  /// Backward-compatible — maps to stable health.
   bool get isConnected {
     if (role == NetworkRole.master) return serverRunning;
-    return httpStatus == HttpConnectionStatus.connected &&
-        websocketStatus == WebSocketConnectionStatus.connected;
+    return _displayHealth == ConnectionHealth.connected;
   }
 
   void configure({
@@ -38,13 +66,15 @@ class NetworkSyncStatus extends ChangeNotifier {
     this.role = role;
     serverHost = host ?? ServerConfig.host;
     serverPort = port ?? ServerConfig.port;
-    notifyListeners();
+    _recomputeDisplayHealth(immediate: true);
   }
 
   void setServerRunning(bool running) {
     serverRunning = running;
     if (running) {
       httpStatus = HttpConnectionStatus.connected;
+      _displayHealth = ConnectionHealth.connected;
+      _cancelDisconnectDebounce();
     }
     notifyListeners();
   }
@@ -56,74 +86,186 @@ class NetworkSyncStatus extends ChangeNotifier {
 
   void setHttpConnecting() {
     httpStatus = HttpConnectionStatus.connecting;
-    lastError = null;
-    notifyListeners();
+    _recomputeDisplayHealth();
   }
 
-  void setHttpConnected() {
+  void markHttpSuccess() {
     httpStatus = HttpConnectionStatus.connected;
     lastError = null;
-    notifyListeners();
+    _cancelDisconnectDebounce();
+    _recomputeDisplayHealth(immediate: true);
   }
 
-  void setHttpDisconnected([String? reason]) {
-    httpStatus = HttpConnectionStatus.disconnected;
-    if (reason != null) lastError = reason;
-    notifyListeners();
-  }
-
-  void setHttpError(String message) {
+  void markHttpFailure(String message) {
     httpStatus = HttpConnectionStatus.error;
     lastError = message;
-    notifyListeners();
+    _recomputeDisplayHealth();
   }
 
-  void setWebsocketConnecting() {
+  /// HTTP unavailable during initial connect loop (not yet sustained disconnect).
+  void markHttpWaiting(String message) {
+    httpStatus = HttpConnectionStatus.connecting;
+    lastError = message;
+    if (waitingForServer) {
+      _displayHealth = ConnectionHealth.disconnected;
+      notifyListeners();
+    } else {
+      _recomputeDisplayHealth();
+    }
+  }
+
+  void markWebsocketConnecting() {
     websocketStatus = WebSocketConnectionStatus.connecting;
-    notifyListeners();
+    _recomputeDisplayHealth();
   }
 
-  void setWebsocketConnected() {
+  void markWebsocketConnected() {
     websocketStatus = WebSocketConnectionStatus.connected;
     lastError = null;
-    notifyListeners();
+    _recomputeDisplayHealth(immediate: true);
   }
 
-  void setWebsocketDisconnected([String? reason]) {
+  /// WS dropped but HTTP may still work — degraded, not disconnected.
+  void markWebsocketReconnecting({String? reason}) {
     websocketStatus = WebSocketConnectionStatus.disconnected;
-    if (reason != null) lastError = reason;
-    notifyListeners();
+    if (reason != null) {
+      NetworkDebugLogInternal.note('WS reconnecting: $reason');
+    }
+    _recomputeDisplayHealth();
   }
 
-  void setWebsocketError(String message) {
-    websocketStatus = WebSocketConnectionStatus.error;
-    lastError = message;
-    notifyListeners();
-  }
-
-  void setWebsocketDisabled() {
+  void markWebsocketDisabled() {
     websocketStatus = WebSocketConnectionStatus.disabled;
-    notifyListeners();
+    _recomputeDisplayHealth(immediate: true);
   }
 
   void recordSyncSuccess({required int orderCount, required int tableCount}) {
     lastSyncAt = DateTime.now();
     lastOrderCount = orderCount;
     lastTableCount = tableCount;
+    waitingForServer = false;
+    markHttpSuccess();
+  }
+
+  void setWaitingForServer(bool waiting) {
+    waitingForServer = waiting;
+    if (waiting) {
+      _displayHealth = ConnectionHealth.disconnected;
+    } else {
+      _recomputeDisplayHealth(immediate: true);
+    }
+    notifyListeners();
+  }
+
+  void recordConnectionAttempt(int attempt) {
+    connectionAttemptCount = attempt;
     notifyListeners();
   }
 
   void reset() {
+    _cancelDisconnectDebounce();
     role = NetworkRole.local;
     serverRunning = false;
     websocketClientCount = 0;
     httpStatus = HttpConnectionStatus.unknown;
     websocketStatus = WebSocketConnectionStatus.unknown;
+    _displayHealth = ConnectionHealth.disconnected;
     lastError = null;
     lastSyncAt = null;
     lastOrderCount = 0;
     lastTableCount = 0;
+    waitingForServer = false;
+    connectionAttemptCount = 0;
     notifyListeners();
+  }
+
+  bool get _httpHealthy {
+    if (httpStatus == HttpConnectionStatus.connected) return true;
+    final sync = lastSyncAt;
+    if (sync != null) {
+      return DateTime.now().difference(sync) < const Duration(seconds: 30);
+    }
+    return false;
+  }
+
+  bool get _wsHealthy {
+    return websocketStatus == WebSocketConnectionStatus.connected ||
+        websocketStatus == WebSocketConnectionStatus.disabled;
+  }
+
+  bool get _wsReconnecting {
+    return websocketStatus == WebSocketConnectionStatus.connecting ||
+        websocketStatus == WebSocketConnectionStatus.disconnected ||
+        websocketStatus == WebSocketConnectionStatus.error;
+  }
+
+  ConnectionHealth _computeTargetHealth() {
+    if (role == NetworkRole.master) {
+      return serverRunning ? ConnectionHealth.connected : ConnectionHealth.disconnected;
+    }
+    if (role == NetworkRole.local) {
+      return ConnectionHealth.connected;
+    }
+    if (waitingForServer && !_httpHealthy) {
+      return ConnectionHealth.disconnected;
+    }
+    if (_httpHealthy) {
+      if (_wsHealthy) return ConnectionHealth.connected;
+      if (_wsReconnecting) return ConnectionHealth.reconnecting;
+      return ConnectionHealth.reconnecting;
+    }
+    return ConnectionHealth.disconnected;
+  }
+
+  void _recomputeDisplayHealth({bool immediate = false}) {
+    final target = _computeTargetHealth();
+
+    if (target == ConnectionHealth.disconnected) {
+      if (immediate || role == NetworkRole.master) {
+        _applyDisplayHealth(target);
+        return;
+      }
+      _scheduleDisconnectDebounce();
+      return;
+    }
+
+    _cancelDisconnectDebounce();
+    _applyDisplayHealth(target);
+  }
+
+  void _scheduleDisconnectDebounce() {
+    if (_disconnectDebounceTimer?.isActive ?? false) return;
+    _disconnectDebounceTimer = Timer(disconnectGracePeriod, () {
+      if (_computeTargetHealth() == ConnectionHealth.disconnected) {
+        _applyDisplayHealth(ConnectionHealth.disconnected);
+      }
+    });
+  }
+
+  void _cancelDisconnectDebounce() {
+    _disconnectDebounceTimer?.cancel();
+    _disconnectDebounceTimer = null;
+  }
+
+  void _applyDisplayHealth(ConnectionHealth health) {
+    if (_displayHealth == health) return;
+    _displayHealth = health;
+    notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _cancelDisconnectDebounce();
+    super.dispose();
+  }
+}
+
+/// Avoid importing debug log in status file — minimal internal note.
+class NetworkDebugLogInternal {
+  static void note(String message) {
+    if (kDebugMode) {
+      debugPrint('[POS-WS] $message');
+    }
   }
 }
 
@@ -138,6 +280,19 @@ enum WebSocketConnectionStatus {
   disconnected,
   error,
   disabled,
+}
+
+extension ConnectionHealthX on ConnectionHealth {
+  String get label {
+    switch (this) {
+      case ConnectionHealth.connected:
+        return 'CONNECTED';
+      case ConnectionHealth.reconnecting:
+        return 'SYNCING';
+      case ConnectionHealth.disconnected:
+        return 'DISCONNECTED';
+    }
+  }
 }
 
 extension HttpConnectionStatusX on HttpConnectionStatus {

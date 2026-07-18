@@ -36,14 +36,16 @@ class RemoteNetworkBackend implements OrderBackend {
   Future<RestaurantStateSnapshot> fetchState() async {
     final uri = _uri('/api/state');
     NetworkDebugLog.client('GET $uri');
-    NetworkSyncStatus.instance.setHttpConnecting();
+    if (NetworkSyncStatus.instance.httpStatus != HttpConnectionStatus.connected) {
+      NetworkSyncStatus.instance.setHttpConnecting();
+    }
 
     try {
       final response = await http.get(uri).timeout(_timeout);
       if (response.statusCode != 200) {
         final msg = 'Invalid state response: HTTP ${response.statusCode}';
         NetworkDebugLog.error(msg, error: response.body);
-        NetworkSyncStatus.instance.setHttpError(msg);
+        NetworkSyncStatus.instance.markHttpFailure(msg);
         throw Exception(msg);
       }
 
@@ -53,16 +55,16 @@ class RemoteNetworkBackend implements OrderBackend {
         'State fetched: ${snapshot.orders.length} orders, '
         '${snapshot.tables.length} tables',
       );
-      NetworkSyncStatus.instance.setHttpConnected();
+      NetworkSyncStatus.instance.markHttpSuccess();
       return snapshot;
     } on TimeoutException catch (e, st) {
       const msg = 'Connection timeout fetching state';
       NetworkDebugLog.error(msg, error: e, stackTrace: st);
-      NetworkSyncStatus.instance.setHttpError(msg);
+      NetworkSyncStatus.instance.markHttpFailure(msg);
       rethrow;
     } catch (e, st) {
       NetworkDebugLog.error('Failed to fetch state', error: e, stackTrace: st);
-      NetworkSyncStatus.instance.setHttpError(e.toString());
+      NetworkSyncStatus.instance.markHttpFailure(e.toString());
       rethrow;
     }
   }

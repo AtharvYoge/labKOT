@@ -4,6 +4,7 @@ import 'providers/order_provider.dart';
 import 'screens/tables/tables_screen.dart';
 import 'services/order_service.dart';
 import 'widgets/network/network_debug_banner.dart';
+import 'widgets/network/server_connection_gate.dart';
 
 /// Root widget: creates shared services and starts on the tables (waiter) screen.
 class WaiterApp extends StatefulWidget {
@@ -40,7 +41,7 @@ class _WaiterAppState extends State<WaiterApp> {
         ),
         initialRoute: '/',
         routes: {
-          '/': (_) => const TablesScreen(),
+          '/': (_) => const ServerConnectionGate(child: TablesScreen()),
         },
         builder: (context, child) {
           return NetworkDebugShell(child: child ?? const SizedBox.shrink());

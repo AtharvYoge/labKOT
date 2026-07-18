@@ -5,6 +5,7 @@ import '../../providers/order_provider.dart';
 import '../../services/order_service.dart';
 import '../../services/waiter_workflow.dart';
 import '../../utils/grid_layout_helper.dart';
+import '../../widgets/network/network_debug_banner.dart';
 import '../../widgets/tables/operational_queue_sheet.dart';
 import '../../widgets/tables/table_card.dart';
 import '../menu/menu_screen.dart';
@@ -89,6 +90,10 @@ class _TablesView extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Tables'),
+        actions: const [
+          NetworkDebugStatusDot(),
+          SizedBox(width: 8),
+        ],
       ),
       body: LayoutBuilder(
         builder: (context, constraints) {

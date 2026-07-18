@@ -1,22 +1,31 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../services/network/network_sync_status.dart';
 import '../../utils/date_time_formatter.dart';
 
-/// Temporary on-screen LAN/sync diagnostics (master + client apps).
+/// Full LAN/sync diagnostics — only rendered in debug builds.
 class NetworkDebugBanner extends StatelessWidget {
   const NetworkDebugBanner({super.key});
 
   @override
   Widget build(BuildContext context) {
+    if (!kDebugMode) return const SizedBox.shrink();
+
     return ListenableBuilder(
       listenable: NetworkSyncStatus.instance,
       builder: (context, _) {
         final status = NetworkSyncStatus.instance;
-        if (!status.showBanner) return const SizedBox.shrink();
+        if (!status.showDebugBanner) return const SizedBox.shrink();
 
-        final connected = status.isConnected;
-        final bg = connected ? Colors.green.shade800 : Colors.red.shade800;
+        final health = status.connectionHealth;
+        final waiting = status.waitingForServer;
+        final bg = switch (health) {
+          ConnectionHealth.connected => Colors.green.shade800,
+          ConnectionHealth.reconnecting => Colors.orange.shade800,
+          ConnectionHealth.disconnected =>
+            waiting ? Colors.orange.shade800 : Colors.red.shade800,
+        };
 
         return Material(
           color: bg,
@@ -31,14 +40,16 @@ class NetworkDebugBanner extends StatelessWidget {
                   Row(
                     children: [
                       Icon(
-                        connected ? Icons.cloud_done : Icons.cloud_off,
+                        _iconFor(health),
                         color: Colors.white,
                         size: 18,
                       ),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          connected ? 'CONNECTED' : 'DISCONNECTED',
+                          waiting && health == ConnectionHealth.disconnected
+                              ? 'WAITING FOR SERVER'
+                              : health.label,
                           style: const TextStyle(
                             color: Colors.white,
                             fontWeight: FontWeight.bold,
@@ -89,6 +100,17 @@ class NetworkDebugBanner extends StatelessWidget {
     );
   }
 
+  IconData _iconFor(ConnectionHealth health) {
+    switch (health) {
+      case ConnectionHealth.connected:
+        return Icons.cloud_done;
+      case ConnectionHealth.reconnecting:
+        return Icons.cloud_sync;
+      case ConnectionHealth.disconnected:
+        return Icons.cloud_off;
+    }
+  }
+
   String _roleLabel(NetworkRole role) {
     switch (role) {
       case NetworkRole.master:
@@ -101,7 +123,46 @@ class NetworkDebugBanner extends StatelessWidget {
   }
 }
 
-/// Wraps app content with the debug banner at the top.
+/// Tiny status dot for debug builds only (unobtrusive).
+class NetworkDebugStatusDot extends StatelessWidget {
+  const NetworkDebugStatusDot({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    if (!kDebugMode) return const SizedBox.shrink();
+
+    return ListenableBuilder(
+      listenable: NetworkSyncStatus.instance,
+      builder: (context, _) {
+        final status = NetworkSyncStatus.instance;
+        if (!status.showDebugBanner) return const SizedBox.shrink();
+
+        final color = switch (status.connectionHealth) {
+          ConnectionHealth.connected => Colors.green,
+          ConnectionHealth.reconnecting => Colors.orange,
+          ConnectionHealth.disconnected => Colors.red,
+        };
+
+        return Tooltip(
+          message:
+              '${status.connectionHealth.label} • ${status.serverHost}:${status.serverPort}',
+          child: Container(
+            width: 10,
+            height: 10,
+            margin: const EdgeInsets.only(right: 8),
+            decoration: BoxDecoration(
+              color: color,
+              shape: BoxShape.circle,
+              border: Border.all(color: Colors.white, width: 1),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// Wraps app content — debug banner in dev, production shows child only.
 class NetworkDebugShell extends StatelessWidget {
   const NetworkDebugShell({super.key, required this.child});
 
@@ -109,6 +170,8 @@ class NetworkDebugShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (!kDebugMode) return child;
+
     return Column(
       children: [
         const NetworkDebugBanner(),

@@ -29,14 +29,43 @@ class LocalServerService {
       '(billing master)',
     );
 
+    // Bind all IPv4 interfaces (0.0.0.0) — NOT loopback-only.
     _server = await HttpServer.bind(InternetAddress.anyIPv4, ServerConfig.port);
+    final bound = _server!.address;
+    NetworkDebugLog.server(
+      'Bound to ${bound.address}:${ServerConfig.port} (0.0.0.0 / anyIPv4)',
+    );
+    await _logReachableAddresses();
     unawaited(_server!.listen(_handleRequest).asFuture());
 
     NetworkDebugLog.server(
-      'Server listening — HTTP + WebSocket at '
-      '${ServerConfig.host}:${ServerConfig.port}',
+      'Server listening — clients should use mode: '
+      '${ServerConfig.deploymentDescription}',
     );
     NetworkSyncStatus.instance.setServerRunning(true);
+    WebSocketService.instance.startKeepAlive();
+  }
+
+  Future<void> _logReachableAddresses() async {
+    try {
+      final interfaces = await NetworkInterface.list(
+        includeLinkLocal: false,
+        type: InternetAddressType.IPv4,
+      );
+      for (final iface in interfaces) {
+        for (final addr in iface.addresses) {
+          NetworkDebugLog.server(
+            'Reachable at http://${addr.address}:${ServerConfig.port}/api/state',
+          );
+        }
+      }
+      NetworkDebugLog.server(
+        'Same-device clients: 127.0.0.1:${ServerConfig.port} | '
+        'Emulator→host: 10.0.2.2:${ServerConfig.port}',
+      );
+    } catch (e) {
+      NetworkDebugLog.error('Could not list network interfaces', error: e);
+    }
   }
 
   Future<void> stop() async {
@@ -58,8 +87,11 @@ class LocalServerService {
     }
 
     if (WebSocketTransformer.isUpgradeRequest(request)) {
-      if (request.uri.path == '/ws') {
-        NetworkDebugLog.server('WebSocket upgrade from ${request.connectionInfo?.remoteAddress}');
+      final wsPath = request.uri.path;
+      if (wsPath == '/ws' || wsPath.startsWith('/ws')) {
+        NetworkDebugLog.ws(
+          'Upgrade from ${request.connectionInfo?.remoteAddress} path=$wsPath',
+        );
         final socket = await WebSocketTransformer.upgrade(request);
         WebSocketService.instance.addClient(socket);
         return;
@@ -102,7 +134,6 @@ class LocalServerService {
           items: items,
           notes: body['notes'] as String?,
         );
-        _broadcast();
         await _respondOk(request);
         return;
       }
@@ -114,7 +145,6 @@ class LocalServerService {
         final status = OrderStatus.values.byName(body['status'] as String);
         NetworkDebugLog.server('Kitchen status update: $orderId -> ${status.name}');
         await service.updateKitchenStatus(orderId, status);
-        _broadcast();
         await _respondOk(request);
         return;
       }
@@ -125,7 +155,6 @@ class LocalServerService {
         final tableNumber = int.parse(foodDeliveredMatch.group(1)!);
         NetworkDebugLog.server('Food delivered — table $tableNumber');
         await service.markFoodDelivered(tableNumber);
-        _broadcast();
         await _respondOk(request);
         return;
       }
@@ -135,7 +164,6 @@ class LocalServerService {
         final tableNumber = int.parse(billMatch.group(1)!);
         NetworkDebugLog.server('Bill requested — table $tableNumber');
         await service.markBillRequested(tableNumber);
-        _broadcast();
         await _respondOk(request);
         return;
       }
@@ -150,7 +178,6 @@ class LocalServerService {
           tableNumber,
           paymentMethod: body['paymentMethod'] as String? ?? 'cash',
         );
-        _broadcast();
         await _respondOk(request);
         return;
       }
@@ -168,10 +195,6 @@ class LocalServerService {
       request.response.write(e.toString());
       await request.response.close();
     }
-  }
-
-  void _broadcast() {
-    WebSocketService.instance.broadcastStateUpdated();
   }
 
   Future<Map<String, dynamic>> _readJsonBody(HttpRequest request) async {

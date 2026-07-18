@@ -1,21 +1,22 @@
 import 'package:flutter/material.dart';
 
 import 'providers/order_provider.dart';
-import 'screens/billing/billing_counter_screen.dart';
+import 'screens/counter/counter_shell.dart';
 import 'services/order_service.dart';
 import 'widgets/network/network_debug_banner.dart';
 
-/// Dedicated cashier application shell.
+/// LabKOT Counter — desktop-first billing master shell.
 ///
-/// Run this app from `main_billing.dart` to open billing-only workflow.
-class BillingApp extends StatefulWidget {
-  const BillingApp({super.key});
+/// Run from `main_billing.dart`. Owns SQLite + LAN server via
+/// [OrderService.master]. UI only; networking and workflows unchanged.
+class CounterApp extends StatefulWidget {
+  const CounterApp({super.key});
 
   @override
-  State<BillingApp> createState() => _BillingAppState();
+  State<CounterApp> createState() => _CounterAppState();
 }
 
-class _BillingAppState extends State<BillingApp> {
+class _CounterAppState extends State<CounterApp> {
   final OrderService _orderService = OrderService.master();
 
   @override
@@ -29,15 +30,13 @@ class _BillingAppState extends State<BillingApp> {
     return OrderProvider(
       orderService: _orderService,
       child: MaterialApp(
-        title: 'Restaurant POS - Billing Counter',
+        title: 'LabKOT Counter',
         theme: ThemeData(
           colorScheme: ColorScheme.fromSeed(seedColor: Colors.indigo),
           useMaterial3: true,
+          visualDensity: VisualDensity.standard,
         ),
-        initialRoute: '/',
-        routes: {
-          '/': (_) => const BillingCounterScreen(),
-        },
+        home: const CounterShell(),
         builder: (context, child) {
           return NetworkDebugShell(child: child ?? const SizedBox.shrink());
         },
@@ -46,7 +45,12 @@ class _BillingAppState extends State<BillingApp> {
   }
 }
 
+/// Backward-compatible alias — previous name for the billing master app.
+class BillingApp extends CounterApp {
+  const BillingApp({super.key});
+}
+
 /// Backward-compatible alias for earlier naming.
-class BillingCounterApp extends BillingApp {
+class BillingCounterApp extends CounterApp {
   const BillingCounterApp({super.key});
 }

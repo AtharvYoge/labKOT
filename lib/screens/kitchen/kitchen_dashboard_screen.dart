@@ -4,8 +4,10 @@ import 'package:flutter/material.dart';
 
 import '../../providers/order_provider.dart';
 import '../../services/kitchen_workflow.dart';
+import '../../services/network/network_debug_log.dart';
 import '../../services/order_service.dart';
 import '../../widgets/kitchen/kitchen_order_card.dart';
+import '../../widgets/network/network_debug_banner.dart';
 
 /// Kitchen display: live orders from [OrderService] with a ticking wait timer.
 class KitchenDashboardScreen extends StatefulWidget {
@@ -17,6 +19,7 @@ class KitchenDashboardScreen extends StatefulWidget {
 
 class _KitchenDashboardScreenState extends State<KitchenDashboardScreen> {
   Timer? _waitTimer;
+  int _lastLoggedOrderCount = -1;
 
   @override
   void initState() {
@@ -40,6 +43,13 @@ class _KitchenDashboardScreenState extends State<KitchenDashboardScreen> {
     return ListenableBuilder(
       listenable: orderService,
       builder: (context, _) {
+        final orders = orderService.kitchenOrders;
+        if (orders.length != _lastLoggedOrderCount) {
+          _lastLoggedOrderCount = orders.length;
+          NetworkDebugLog.ui(
+            'Kitchen dashboard rebuilt — ${orders.length} active order(s)',
+          );
+        }
         return _KitchenDashboardView(
           orderService: orderService,
           now: DateTime.now(),
@@ -73,7 +83,7 @@ class _KitchenDashboardView extends StatelessWidget {
         ),
         actions: [
           Padding(
-            padding: const EdgeInsets.only(right: 16),
+            padding: const EdgeInsets.only(right: 8),
             child: Center(
               child: Text(
                 '${orders.length} active',
@@ -81,6 +91,8 @@ class _KitchenDashboardView extends StatelessWidget {
               ),
             ),
           ),
+          const NetworkDebugStatusDot(),
+          const SizedBox(width: 12),
         ],
       ),
       body: orders.isEmpty

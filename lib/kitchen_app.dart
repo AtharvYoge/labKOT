@@ -4,6 +4,7 @@ import 'providers/order_provider.dart';
 import 'screens/kitchen/kitchen_dashboard_screen.dart';
 import 'services/order_service.dart';
 import 'widgets/network/network_debug_banner.dart';
+import 'widgets/network/server_connection_gate.dart';
 
 /// Dedicated kitchen display application shell.
 class KitchenApp extends StatefulWidget {
@@ -34,7 +35,7 @@ class _KitchenAppState extends State<KitchenApp> {
         ),
         initialRoute: '/',
         routes: {
-          '/': (_) => const KitchenDashboardScreen(),
+          '/': (_) => const ServerConnectionGate(child: KitchenDashboardScreen()),
         },
         builder: (context, child) {
           return NetworkDebugShell(child: child ?? const SizedBox.shrink());

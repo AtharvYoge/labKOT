@@ -17,8 +17,8 @@
 | **Current Branch** | `main` |
 | **Latest Commit (origin)** | `2d65298` — *stable multi-terminal architecture* |
 | **Working tree** | Dirty — network/UX changes + `LAN_SETUP.md` + `server_connection_gate.dart` not fully committed as of doc creation |
-| **Current Milestone** | Documentation knowledge base + LAN POS hardening |
-| **Current Sprint** | Docs system (`/docs`); prior: connection UX / sync reliability |
+| **Current Milestone** | LabKOT Counter desktop-first UI shell |
+| **Current Sprint** | Counter presentation layer (sidebar + pages); networking untouched |
 | **Database Version** | `1` (`DatabaseService._dbVersion`) — no `onUpgrade` |
 | **LAN Port** | `8765` |
 
@@ -59,9 +59,9 @@ Network sync stack, connection gate, debug banner gating, flavor app builders.
 
 ## Features In Progress
 
-- Connection health UX (debounce, reconnect vs disconnected)
+- LabKOT Counter desktop shell (Dashboard / Billing / Sales / Reports / Settings)
+- Connection health UX (debounce, reconnect vs disconnected) — local tree may still be dirty
 - Production readiness items (auth, signing, migrations) — mostly Planned
-- Documentation system (this folder)
 
 ---
 

@@ -20,7 +20,7 @@ android {
         create("billing") {
             dimension = "app"
             applicationId = "com.labkot.billing"
-            resValue("string", "app_name", "LabKOT Billing")
+            resValue("string", "app_name", "LabKOT Counter")
             manifestPlaceholders["appIcon"] = "@drawable/ic_launcher_billing"
         }
         create("kitchen") {

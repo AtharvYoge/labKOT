@@ -17,6 +17,7 @@ import 'network/remote_network_backend.dart';
 import 'network/restaurant_state_snapshot.dart';
 import 'network/server_config.dart';
 import 'network/sync_client_service.dart';
+import 'network/websocket_service.dart';
 
 /// Central operational store for waiter, kitchen, and billing UIs.
 ///
@@ -37,6 +38,7 @@ class OrderService extends ChangeNotifier {
 
   Timer? _pollTimer;
   bool _isReloading = false;
+  bool _reloadQueued = false;
   SyncClientService? _syncClient;
   late final Future<void> _initialized;
 
@@ -174,24 +176,28 @@ class OrderService extends ChangeNotifier {
       notes: notes,
     );
     await reloadFromBackend();
+    _broadcastIfMaster('OrderPlaced');
   }
 
   Future<void> updateKitchenStatus(String orderId, OrderStatus status) async {
     if (!OrderStatusX.kitchenStatuses.contains(status)) return;
     await _backend.updateKitchenStatus(orderId, status);
     await reloadFromBackend();
+    _broadcastIfMaster('KitchenStatusUpdated');
   }
 
   Future<void> markFoodDelivered(int tableNumber) async {
     if (statusForTable(tableNumber) != TableStatus.ready) return;
     await _backend.markFoodDelivered(tableNumber);
     await reloadFromBackend();
+    _broadcastIfMaster('FoodDelivered');
   }
 
   Future<void> markBillRequested(int tableNumber) async {
     if (statusForTable(tableNumber) != TableStatus.dining) return;
     await _backend.markBillRequested(tableNumber);
     await reloadFromBackend();
+    _broadcastIfMaster('BillRequested');
   }
 
   Future<void> completePayment(
@@ -204,6 +210,19 @@ class OrderService extends ChangeNotifier {
       paymentMethod: paymentMethod,
     );
     await reloadFromBackend();
+    _broadcastIfMaster('PaymentCompleted');
+  }
+
+  /// Called when WebSocket pushes [state_updated] from billing master.
+  Future<void> syncFromServerPush({String reason = 'state_updated'}) async {
+    NetworkDebugLog.sync('Reloading restaurant state (push: $reason)');
+    final ok = await reloadFromBackend(throwOnError: false);
+    if (ok) {
+      NetworkDebugLog.ui(
+        'Kitchen/waiter state applied — ${_orders.length} orders, '
+        '${_tables.length} tables, listeners notified',
+      );
+    }
   }
 
   OrderModel? findOrderById(String orderId) {
@@ -220,11 +239,20 @@ class OrderService extends ChangeNotifier {
     return null;
   }
 
-  Future<void> reloadFromBackend() async {
-    if (_isReloading) return;
+  /// Returns true if state was loaded successfully.
+  Future<bool> reloadFromBackend({bool throwOnError = true}) async {
+    if (_isReloading) {
+      _reloadQueued = true;
+      NetworkDebugLog.sync('Reload in progress — queuing follow-up refresh');
+      return false;
+    }
     _isReloading = true;
+    var success = false;
     try {
-      NetworkDebugLog.sync('Reloading operational state from backend');
+      NetworkDebugLog.sync(
+        'Reloading operational state from backend '
+        '(${ServerConfig.host}:${ServerConfig.port})',
+      );
       final snapshot = await _backend.fetchState();
       _applySnapshot(snapshot);
       NetworkSyncStatus.instance.recordSyncSuccess(
@@ -235,15 +263,27 @@ class OrderService extends ChangeNotifier {
         'Sync complete — ${snapshot.orders.length} orders, '
         '${snapshot.tables.length} tables',
       );
+      success = true;
     } catch (e, st) {
       NetworkDebugLog.error('State sync failed', error: e, stackTrace: st);
       if (_isClient) {
-        NetworkSyncStatus.instance.setHttpError(e.toString());
+        NetworkSyncStatus.instance.markHttpFailure(e.toString());
       }
-      rethrow;
+      if (throwOnError) rethrow;
     } finally {
       _isReloading = false;
+      if (_reloadQueued) {
+        _reloadQueued = false;
+        NetworkDebugLog.sync('Running queued reload');
+        unawaited(reloadFromBackend(throwOnError: throwOnError));
+      }
     }
+    return success;
+  }
+
+  void _broadcastIfMaster(String reason) {
+    if (!_isMaster) return;
+    WebSocketService.instance.broadcastStateUpdated(reason: reason);
   }
 
   void _applySnapshot(RestaurantStateSnapshot snapshot) {
@@ -265,6 +305,10 @@ class OrderService extends ChangeNotifier {
     }
 
     notifyListeners();
+    NetworkDebugLog.ui(
+      'OrderService notifyListeners — ${_orders.length} orders, '
+      '${_tables.length} tables',
+    );
   }
 
   void _queueReadyNotifications() {
@@ -312,23 +356,74 @@ class OrderService extends ChangeNotifier {
     }
 
     await _backend.initialize(resetOnStart: resetOnStart);
-    await reloadFromBackend();
 
     if (_isMaster) {
+      await reloadFromBackend();
       await LocalServerService.instance.start(this);
-    }
-
-    if (_isClient) {
+    } else if (_isClient) {
+      await _connectClientWithRetry();
       _syncClient = SyncClientService(this);
       await _syncClient!.connect();
-      NetworkDebugLog.client('Client sync pipeline ready');
+      NetworkDebugLog.client('Client sync pipeline ready (WebSocket + HTTP backup)');
+      _startClientLiveSync();
+    } else {
+      await reloadFromBackend();
     }
 
     if (_enablePolling) {
       _pollTimer = Timer.periodic(refreshInterval, (_) {
-        unawaited(reloadFromBackend());
+        unawaited(reloadFromBackend(throwOnError: false));
       });
     }
+  }
+
+  /// Retries until billing master responds with table layout.
+  Future<void> _connectClientWithRetry() async {
+    NetworkSyncStatus.instance.setWaitingForServer(true);
+    var attempt = 0;
+
+    while (true) {
+      attempt++;
+      NetworkSyncStatus.instance.recordConnectionAttempt(attempt);
+      NetworkDebugLog.client(
+        'Connection attempt #$attempt → '
+        '${ServerConfig.host}:${ServerConfig.port} '
+        '(${ServerConfig.deploymentDescription})',
+      );
+      NetworkSyncStatus.instance.setHttpConnecting();
+
+      final ok = await reloadFromBackend(throwOnError: false);
+      if (ok && _tables.isNotEmpty) {
+        NetworkDebugLog.client(
+          'Billing server connected — loaded ${_tables.length} tables',
+        );
+        NetworkSyncStatus.instance.setWaitingForServer(false);
+        return;
+      }
+
+      NetworkDebugLog.client(
+        'Billing server not ready (attempt #$attempt) — retry in 2s',
+      );
+      NetworkSyncStatus.instance.markHttpWaiting(
+        'Waiting for billing server at ${ServerConfig.host}:${ServerConfig.port}',
+      );
+      await Future<void>.delayed(const Duration(seconds: 2));
+    }
+  }
+
+  /// WebSocket for instant updates + periodic HTTP backup if an event is missed.
+  void _startClientLiveSync() {
+    _pollTimer?.cancel();
+    _pollTimer = Timer.periodic(const Duration(seconds: 4), (_) async {
+      if (!_isClient) return;
+      final wsConnected =
+          NetworkSyncStatus.instance.websocketStatus ==
+              WebSocketConnectionStatus.connected;
+      if (!wsConnected) {
+        NetworkDebugLog.sync('Backup HTTP sync (WebSocket offline)');
+      }
+      await reloadFromBackend(throwOnError: false);
+    });
   }
 
   RestaurantTable? _findTable(int tableNumber) {
