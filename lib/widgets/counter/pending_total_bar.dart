@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../utils/currency_formatter.dart';
+
 /// Sticky footer showing pending billing total.
 class PendingTotalBar extends StatelessWidget {
   const PendingTotalBar({
@@ -40,7 +42,7 @@ class PendingTotalBar extends StatelessWidget {
                 ),
               ),
               Text(
-                'Pending Total: \$${totalAmount.toStringAsFixed(2)}',
+                'Pending Total: ${CurrencyFormatter.format(totalAmount)}',
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w700,
                     ),

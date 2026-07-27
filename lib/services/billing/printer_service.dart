@@ -1,6 +1,7 @@
 import '../../models/order_model.dart';
 import '../../models/restaurant_table.dart';
 import '../../models/billing/payment_method.dart';
+import '../../utils/currency_formatter.dart';
 import '../../utils/date_time_formatter.dart';
 
 /// Receipt formatting and print simulation service.
@@ -17,7 +18,7 @@ class PrinterService {
     final itemLines = order.items
         .map(
           (item) =>
-              '${item.name.padRight(18)} x${item.quantity}  \$${item.lineTotal.toStringAsFixed(2)}',
+              '${item.name.padRight(18)} x${item.quantity}  ${CurrencyFormatter.format(item.lineTotal)}',
         )
         .join('\n');
 

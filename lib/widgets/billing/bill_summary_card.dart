@@ -69,7 +69,7 @@ class _BillSummaryCardState extends State<BillSummaryCard> {
                   Expanded(child: Text(item.name)),
                   Text('x${item.quantity}'),
                   const SizedBox(width: 12),
-                  Text('\$${item.lineTotal.toStringAsFixed(2)}'),
+                  Text(item.formattedLineTotal),
                 ],
               ),
             ),

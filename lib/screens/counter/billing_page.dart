@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../models/billing/payment_method.dart';
 import '../../models/order_model.dart';
@@ -7,15 +10,217 @@ import '../../providers/order_provider.dart';
 import '../../services/billing/billing_workflow_service.dart';
 import '../../services/billing/printer_service.dart';
 import '../../services/order_service.dart';
-import '../../widgets/billing/bill_summary_card.dart';
+import '../../widgets/counter/billing/bill_detail_panel.dart';
+import '../../widgets/counter/billing/pending_bill_list.dart';
 import '../../widgets/counter/pending_total_bar.dart';
 
-/// Billing queue content for LabKOT Counter.
+/// Desktop-first billing workspace for LabKOT Counter.
 ///
-/// Preserves the original cashier workflow: print (simulated) + mark paid.
-/// Presentation only — uses existing [BillingWorkflowService] / [PrinterService].
-class BillingPage extends StatelessWidget {
+/// Two-pane layout on wide screens; stacked master-detail under 900px.
+/// Uses [BillingWorkflowService] / [PrinterService] — no business-logic changes.
+class BillingPage extends StatefulWidget {
   const BillingPage({super.key});
+
+  static const double wideBreakpoint = 900;
+  static const double largeQueueWidth = 340;
+  static const double normalQueueWidth = 280;
+  static const double gstRate = 0.05;
+
+  @override
+  State<BillingPage> createState() => _BillingPageState();
+}
+
+class _BillingPageState extends State<BillingPage> {
+  final FocusNode _focusNode = FocusNode();
+  int? _selectedTableNumber;
+  PaymentMethod _paymentMethod = PaymentMethod.cash;
+  bool _isPaying = false;
+  bool _showDetailOnNarrow = false;
+  Timer? _elapsedTimer;
+  DateTime _now = DateTime.now();
+
+  @override
+  void initState() {
+    super.initState();
+    _elapsedTimer = Timer.periodic(const Duration(seconds: 15), (_) {
+      if (!mounted) return;
+      setState(() => _now = DateTime.now());
+    });
+  }
+
+  @override
+  void dispose() {
+    _elapsedTimer?.cancel();
+    _focusNode.dispose();
+    super.dispose();
+  }
+
+  bool get _isTypingInField {
+    final primary = FocusManager.instance.primaryFocus;
+    final widget = primary?.context?.widget;
+    return widget is EditableText;
+  }
+
+  List<({RestaurantTable table, OrderModel order})> _buildEntries(
+    OrderService orderService,
+  ) {
+    final entries = <({RestaurantTable table, OrderModel order})>[];
+    for (final table in orderService.billingTables) {
+      final order = orderService.activeOrderForTable(table.number);
+      if (order == null) continue;
+      entries.add((table: table, order: order));
+    }
+    entries.sort((a, b) {
+      final aTime = a.order.billRequestedAt ?? a.order.timestamp;
+      final bTime = b.order.billRequestedAt ?? b.order.timestamp;
+      return aTime.compareTo(bTime);
+    });
+    return entries;
+  }
+
+  int? _resolveSelection(
+    List<({RestaurantTable table, OrderModel order})> entries,
+  ) {
+    if (entries.isEmpty) return null;
+    final stillThere = entries.any((e) => e.table.number == _selectedTableNumber);
+    if (stillThere) return _selectedTableNumber;
+    return entries.first.table.number;
+  }
+
+  void _selectTable(int tableNumber, {required bool narrow}) {
+    setState(() {
+      _selectedTableNumber = tableNumber;
+      if (narrow) _showDetailOnNarrow = true;
+    });
+  }
+
+  void _moveSelection(
+    List<({RestaurantTable table, OrderModel order})> entries,
+    int delta,
+  ) {
+    if (entries.isEmpty || _isTypingInField) return;
+    final currentIndex = entries.indexWhere(
+      (e) => e.table.number == _selectedTableNumber,
+    );
+    final nextIndex = (currentIndex < 0 ? 0 : currentIndex + delta)
+        .clamp(0, entries.length - 1);
+    setState(() {
+      _selectedTableNumber = entries[nextIndex].table.number;
+      _showDetailOnNarrow = true;
+    });
+  }
+
+  Future<void> _printSelected(
+    BuildContext context, {
+    required RestaurantTable table,
+    required OrderModel order,
+  }) async {
+    if (_isTypingInField || _isPaying) return;
+    try {
+      final receipt = PrinterService().print(
+        table: table,
+        order: order,
+        paymentMethod: _paymentMethod,
+        gstRate: BillingPage.gstRate,
+      );
+      if (!context.mounted) return;
+      final preview = receipt.split('\n').take(4).join(' ');
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Print ready: $preview…'),
+          duration: const Duration(seconds: 2),
+        ),
+      );
+    } catch (_) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not prepare the bill for printing.')),
+      );
+    }
+  }
+
+  Future<void> _confirmAndPay(
+    BuildContext context, {
+    required OrderService orderService,
+    required RestaurantTable table,
+    required OrderModel order,
+  }) async {
+    if (_isTypingInField || _isPaying) return;
+    if (!BillingWorkflowService.canMarkPaid(table.status)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('This table is not ready for payment.')),
+      );
+      return;
+    }
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: const Text('Confirm payment'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Table ${table.number}'),
+              const SizedBox(height: 8),
+              Text(
+                'Grand Total: ${order.formattedFinalTotal(rate: BillingPage.gstRate)}',
+                style: Theme.of(dialogContext).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+              ),
+              const SizedBox(height: 8),
+              Text('Payment: ${_paymentMethod.label}'),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: const Text('Confirm Paid'),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (confirmed != true || !context.mounted) return;
+
+    setState(() => _isPaying = true);
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await BillingWorkflowService.markPaid(
+        orderService,
+        table.number,
+        paymentMethod: _paymentMethod.name,
+      );
+      if (!mounted) return;
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            'Table ${table.number} paid via ${_paymentMethod.label}. Table is now Available.',
+          ),
+        ),
+      );
+      setState(() {
+        _showDetailOnNarrow = false;
+        _paymentMethod = PaymentMethod.cash;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      messenger.showSnackBar(
+        const SnackBar(
+          content: Text('Payment could not be completed. Please try again.'),
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _isPaying = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -24,129 +229,157 @@ class BillingPage extends StatelessWidget {
     return ListenableBuilder(
       listenable: orderService,
       builder: (context, _) {
-        final billingTables = orderService.billingTables;
-        final totalPendingAmount = billingTables
-            .map((table) => orderService.activeOrderForTable(table.number))
-            .whereType<OrderModel>()
-            .fold(0.0, (sum, order) => sum + order.finalTotal());
+        final entries = _buildEntries(orderService);
+        final selectedNumber = _resolveSelection(entries);
+        if (selectedNumber != _selectedTableNumber) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (!mounted) return;
+            setState(() {
+              _selectedTableNumber = selectedNumber;
+              if (selectedNumber == null) _showDetailOnNarrow = false;
+            });
+          });
+        }
 
-        return Column(
-          children: [
-            Expanded(
-              child: billingTables.isEmpty
-                  ? Center(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.receipt_long_outlined,
-                            size: 56,
-                            color: Theme.of(context)
-                                .colorScheme
-                                .onSurfaceVariant
-                                .withValues(alpha: 0.5),
-                          ),
-                          const SizedBox(height: 12),
-                          Text(
-                            'No requested bills in queue',
-                            style: Theme.of(context).textTheme.titleMedium,
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            'Tables appear here when a waiter requests the bill.',
-                            style: Theme.of(context)
-                                .textTheme
-                                .bodyMedium
-                                ?.copyWith(
-                                  color: Theme.of(context)
-                                      .colorScheme
-                                      .onSurfaceVariant,
-                                ),
-                          ),
-                        ],
-                      ),
-                    )
-                  : ListView.builder(
-                      padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-                      itemCount: billingTables.length,
-                      itemBuilder: (context, index) {
-                        final table = billingTables[index];
-                        final order =
-                            orderService.activeOrderForTable(table.number);
-                        if (order == null) return const SizedBox.shrink();
+        ({RestaurantTable table, OrderModel order})? selectedEntry;
+        for (final entry in entries) {
+          if (entry.table.number == selectedNumber) {
+            selectedEntry = entry;
+            break;
+          }
+        }
 
-                        return Align(
-                          alignment: Alignment.topCenter,
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(maxWidth: 720),
-                            child: BillSummaryCard(
-                              table: table,
-                              order: order,
-                              onPrintBill: (method) =>
-                                  _printBill(context, table, order, method),
-                              onMarkPaid: (method) => _completePayment(
-                                context,
-                                table,
-                                orderService,
-                                method,
-                              ),
+        final pendingTotal = entries.fold<double>(
+          0,
+          (sum, e) => sum + e.order.finalTotal(rate: BillingPage.gstRate),
+        );
+
+        return CallbackShortcuts(
+          bindings: {
+            const SingleActivator(LogicalKeyboardKey.arrowDown): () =>
+                _moveSelection(entries, 1),
+            const SingleActivator(LogicalKeyboardKey.arrowUp): () =>
+                _moveSelection(entries, -1),
+            const SingleActivator(LogicalKeyboardKey.f2): () {
+              final entry = selectedEntry;
+              if (entry == null) return;
+              _printSelected(context, table: entry.table, order: entry.order);
+            },
+            const SingleActivator(LogicalKeyboardKey.f3): () {
+              final entry = selectedEntry;
+              if (entry == null) return;
+              _confirmAndPay(
+                context,
+                orderService: orderService,
+                table: entry.table,
+                order: entry.order,
+              );
+            },
+            const SingleActivator(LogicalKeyboardKey.escape): () {
+              if (_isTypingInField) return;
+              if (Navigator.of(context).canPop()) {
+                // Prefer closing dialogs; BillingPage itself rarely pops.
+              }
+              setState(() => _showDetailOnNarrow = false);
+            },
+          },
+          child: Focus(
+            focusNode: _focusNode,
+            autofocus: true,
+            child: Column(
+              children: [
+                Expanded(
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      final wide =
+                          constraints.maxWidth >= BillingPage.wideBreakpoint;
+                      final queueWidth = constraints.maxWidth >= 1200
+                          ? BillingPage.largeQueueWidth
+                          : BillingPage.normalQueueWidth;
+
+                      final list = ColoredBox(
+                        color: Theme.of(context)
+                            .colorScheme
+                            .surfaceContainerLow,
+                        child: PendingBillList(
+                          entries: entries,
+                          selectedTableNumber: selectedNumber,
+                          gstRate: BillingPage.gstRate,
+                          now: _now,
+                          onSelect: (n) =>
+                              _selectTable(n, narrow: !wide),
+                        ),
+                      );
+
+                      final detail = BillDetailPanel(
+                        table: selectedEntry?.table,
+                        order: selectedEntry?.order,
+                        paymentMethod: _paymentMethod,
+                        gstRate: BillingPage.gstRate,
+                        isPaying: _isPaying,
+                        showBack: !wide && _showDetailOnNarrow,
+                        onBack: () =>
+                            setState(() => _showDetailOnNarrow = false),
+                        onPaymentMethodChanged: (method) {
+                          setState(() => _paymentMethod = method);
+                        },
+                        onPrint: () {
+                          final entry = selectedEntry;
+                          if (entry == null) return;
+                          _printSelected(
+                            context,
+                            table: entry.table,
+                            order: entry.order,
+                          );
+                        },
+                        onMarkPaid: () {
+                          final entry = selectedEntry;
+                          if (entry == null) return;
+                          _confirmAndPay(
+                            context,
+                            orderService: orderService,
+                            table: entry.table,
+                            order: entry.order,
+                          );
+                        },
+                      );
+
+                      if (wide) {
+                        return Row(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            SizedBox(
+                              width: queueWidth,
+                              child: list,
                             ),
-                          ),
+                            VerticalDivider(
+                              width: 1,
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .outlineVariant,
+                            ),
+                            Expanded(child: detail),
+                          ],
                         );
-                      },
-                    ),
+                      }
+
+                      // Narrow: master-detail stack.
+                      if (_showDetailOnNarrow && selectedEntry != null) {
+                        return detail;
+                      }
+                      return list;
+                    },
+                  ),
+                ),
+                PendingTotalBar(
+                  pendingCount: entries.length,
+                  totalAmount: pendingTotal,
+                ),
+              ],
             ),
-            PendingTotalBar(
-              pendingCount: billingTables.length,
-              totalAmount: totalPendingAmount,
-            ),
-          ],
+          ),
         );
       },
-    );
-  }
-
-  Future<void> _completePayment(
-    BuildContext context,
-    RestaurantTable table,
-    OrderService orderService,
-    PaymentMethod paymentMethod,
-  ) async {
-    if (!BillingWorkflowService.canMarkPaid(table.status)) return;
-    final messenger = ScaffoldMessenger.of(context);
-
-    await BillingWorkflowService.markPaid(
-      orderService,
-      table.number,
-      paymentMethod: paymentMethod.name,
-    );
-    messenger.showSnackBar(
-      SnackBar(
-        content: Text(
-          'Table ${table.number} paid via ${paymentMethod.label}. Table is now Available.',
-        ),
-      ),
-    );
-  }
-
-  void _printBill(
-    BuildContext context,
-    RestaurantTable table,
-    OrderModel order,
-    PaymentMethod paymentMethod,
-  ) {
-    final receipt = PrinterService().print(
-      table: table,
-      order: order,
-      paymentMethod: paymentMethod,
-    );
-
-    final preview = receipt.split('\n').take(4).join(' ');
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('Print simulated: $preview...'),
-        duration: const Duration(seconds: 2),
-      ),
     );
   }
 }

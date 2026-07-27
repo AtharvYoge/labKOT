@@ -31,7 +31,7 @@ void main() {
     test('calculates totalAmount and totalQuantity', () {
       expect(order.totalAmount, 20.0);
       expect(order.totalQuantity, 3);
-      expect(order.formattedTotal, '\$20.00');
+      expect(order.formattedTotal, '₹20.00');
     });
 
     test('status helpers work', () {
@@ -45,7 +45,7 @@ void main() {
     test('billing helpers calculate gst and final total', () {
       expect(order.gstAmount(rate: 0.05), 1.0);
       expect(order.finalTotal(rate: 0.05), 21.0);
-      expect(order.formattedFinalTotal(rate: 0.05), '\$21.00');
+      expect(order.formattedFinalTotal(rate: 0.05), '₹21.00');
     });
 
     test('diningDuration uses diningStartedAt', () {

@@ -1,3 +1,4 @@
+import '../utils/currency_formatter.dart';
 import 'order_item.dart';
 import 'order_status.dart';
 
@@ -67,22 +68,22 @@ class OrderModel {
   /// True when the order is done and ready to serve.
   bool get isReady => orderStatus == OrderStatus.ready;
 
-  /// Formatted total for receipts and billing, e.g. "$24.50".
-  String get formattedTotal => '\$${totalAmount.toStringAsFixed(2)}';
+  /// Formatted total for receipts and billing (restaurant currency).
+  String get formattedTotal => CurrencyFormatter.format(totalAmount);
 
-  /// GST amount (default 5%).
+  /// GST amount (default 5%). Numeric only — display via [formattedGst].
   double gstAmount({double rate = 0.05}) => totalAmount * rate;
 
-  /// Final payable amount including GST.
+  /// Final payable amount including GST. Numeric only — display via [formattedFinalTotal].
   double finalTotal({double rate = 0.05}) => totalAmount + gstAmount(rate: rate);
 
   /// Formatted GST for billing UI.
   String formattedGst({double rate = 0.05}) =>
-      '\$${gstAmount(rate: rate).toStringAsFixed(2)}';
+      CurrencyFormatter.format(gstAmount(rate: rate));
 
   /// Formatted final total for billing UI.
   String formattedFinalTotal({double rate = 0.05}) =>
-      '\$${finalTotal(rate: rate).toStringAsFixed(2)}';
+      CurrencyFormatter.format(finalTotal(rate: rate));
 
   /// How long guests have been dining, if dining has started.
   Duration? diningDuration(DateTime now) {
@@ -128,7 +129,10 @@ class OrderModel {
   /// Builds a multi-line summary of items for debug logs or simple receipts.
   List<String> itemSummaryLines() {
     return items
-        .map((item) => '${item.displayLabel} — \$${item.lineTotal.toStringAsFixed(2)}')
+        .map(
+          (item) =>
+              '${item.displayLabel} — ${CurrencyFormatter.format(item.lineTotal)}',
+        )
         .toList();
   }
 

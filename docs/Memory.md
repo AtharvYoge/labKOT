@@ -17,8 +17,8 @@
 | **Current Branch** | `main` |
 | **Latest Commit (origin)** | `2d65298` — *stable multi-terminal architecture* |
 | **Working tree** | Dirty — network/UX changes + `LAN_SETUP.md` + `server_connection_gate.dart` not fully committed as of doc creation |
-| **Current Milestone** | LabKOT Counter desktop-first UI shell |
-| **Current Sprint** | Counter presentation layer (sidebar + pages); networking untouched |
+| **Current Milestone** | Counter professional desktop billing workspace (Step 1) |
+| **Current Sprint** | Two-pane BillingPage UX; backend untouched |
 | **Database Version** | `1` (`DatabaseService._dbVersion`) — no `onUpgrade` |
 | **LAN Port** | `8765` |
 
@@ -59,9 +59,14 @@ Network sync stack, connection gate, debug banner gating, flavor app builders.
 
 ## Features In Progress
 
-- LabKOT Counter desktop shell (Dashboard / Billing / Sales / Reports / Settings)
-- Connection health UX (debounce, reconnect vs disconnected) — local tree may still be dirty
+- Counter professional Billing workspace (two-pane) — implemented this sprint
+- Connection health UX — local tree may still be dirty
 - Production readiness items (auth, signing, migrations) — mostly Planned
+
+## Completed Features (recent)
+
+- LabKOT Counter shell (Dashboard / Billing / Sales / Reports / Settings)
+- Desktop billing two-pane queue + detail with keyboard shortcuts (F2/F3)
 
 ---
 

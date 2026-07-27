@@ -1,3 +1,5 @@
+import '../utils/currency_formatter.dart';
+
 /// One line on an order (menu item name, how many, and price per unit).
 ///
 /// Used inside [OrderModel.items]. Quantity must be at least 1.
@@ -41,6 +43,13 @@ class OrderItem {
     );
   }
 
+  /// Formatted line total for UI lists.
+  String get formattedLineTotal => CurrencyFormatter.format(lineTotal);
+
+  /// Formatted unit price for UI tables.
+  String get formattedUnitPrice => CurrencyFormatter.format(unitPrice);
+
   @override
-  String toString() => 'OrderItem($displayLabel, \$${lineTotal.toStringAsFixed(2)})';
+  String toString() =>
+      'OrderItem($displayLabel, ${CurrencyFormatter.format(lineTotal)})';
 }

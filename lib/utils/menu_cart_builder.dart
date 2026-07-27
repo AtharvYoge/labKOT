@@ -44,7 +44,7 @@ class MenuCartBuilder {
       totalAmount += line.lineTotal;
       orderLines.add(line);
       summaryLines.add(
-        '${line.displayLabel} — ${CurrencyFormatter.usd(line.lineTotal)}',
+        '${line.displayLabel} — ${CurrencyFormatter.format(line.lineTotal)}',
       );
     }
 

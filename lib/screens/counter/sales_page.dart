@@ -60,7 +60,7 @@ class SalesPage extends StatelessWidget {
                     ),
                     const Spacer(),
                     Text(
-                      'Session total: ${CurrencyFormatter.usd(sessionTotal)}',
+                      'Session total: ${CurrencyFormatter.format(sessionTotal)}',
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(
                             fontWeight: FontWeight.w700,
                           ),

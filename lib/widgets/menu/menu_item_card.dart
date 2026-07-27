@@ -47,7 +47,7 @@ class MenuItemCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    CurrencyFormatter.usd(item.price),
+                    CurrencyFormatter.format(item.price),
                     style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                           color: colorScheme.primary,
                           fontWeight: FontWeight.w600,

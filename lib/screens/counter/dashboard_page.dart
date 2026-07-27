@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../models/order_model.dart';
 import '../../models/table_status.dart';
 import '../../providers/order_provider.dart';
+import '../../utils/currency_formatter.dart';
 import '../../widgets/counter/dashboard_stat_card.dart';
 
 /// Floor overview for the cashier — read-only metrics from [OrderService].
@@ -62,7 +63,7 @@ class DashboardPage extends StatelessWidget {
                   ),
                   DashboardStatCard(
                     label: 'Pending total',
-                    value: '\$${pendingTotal.toStringAsFixed(2)}',
+                    value: CurrencyFormatter.format(pendingTotal),
                     icon: Icons.attach_money,
                     accent: Theme.of(context).colorScheme.primary,
                   ),
