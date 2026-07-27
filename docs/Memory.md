@@ -17,8 +17,8 @@
 | **Current Branch** | `main` |
 | **Latest Commit (origin)** | `2d65298` — *stable multi-terminal architecture* |
 | **Working tree** | Dirty — network/UX changes + `LAN_SETUP.md` + `server_connection_gate.dart` not fully committed as of doc creation |
-| **Current Milestone** | Counter professional desktop billing workspace (Step 1) |
-| **Current Sprint** | Two-pane BillingPage UX; backend untouched |
+| **Current Milestone** | Counter live operations dashboard (Step 2) |
+| **Current Sprint** | Operations command center from live OrderService state |
 | **Database Version** | `1` (`DatabaseService._dbVersion`) — no `onUpgrade` |
 | **LAN Port** | `8765` |
 
@@ -67,6 +67,8 @@ Network sync stack, connection gate, debug banner gating, flavor app builders.
 
 - LabKOT Counter shell (Dashboard / Billing / Sales / Reports / Settings)
 - Desktop billing two-pane queue + detail with keyboard shortcuts (F2/F3)
+- INR currency formatting via CurrencyFormatter
+- Live operations dashboard (floor / kitchen / attention / pending bills)
 
 ---
 
