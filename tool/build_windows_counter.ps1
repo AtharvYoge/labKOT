@@ -1,4 +1,4 @@
-﻿#Requires -Version 5.1
+#Requires -Version 5.1
 <#
 .SYNOPSIS
   Builds LabKOT Counter (Windows release) and packages LabKOT Counter Setup.exe.

@@ -41,8 +41,42 @@ jobs:
     timeout-minutes: 60
 
     steps:
-      - name: Checkout
+      - name: Checkout pushed commit
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 1
+
+      - name: Diagnose build_windows_counter.ps1 encoding
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Write-Host "event=$env:GITHUB_EVENT_NAME"
+          Write-Host "github.sha=$env:GITHUB_SHA"
+          Write-Host "head=$(git rev-parse HEAD)"
+          Write-Host "log=$(git log -1 --oneline)"
+          $script = Join-Path $PWD 'tool\build_windows_counter.ps1'
+          if (-not (Test-Path -LiteralPath $script)) {
+            throw "Missing $script after checkout"
+          }
+          $bytes = [System.IO.File]::ReadAllBytes($script)
+          $bom = ($bytes.Length -ge 3 -and $bytes[0] -eq 0xEF -and $bytes[1] -eq 0xBB -and $bytes[2] -eq 0xBF)
+          $nonAscii = @()
+          for ($i = 0; $i -lt $bytes.Length; $i++) {
+            if ($bytes[$i] -gt 127) { $nonAscii += $i }
+          }
+          Write-Host "script=$script"
+          Write-Host "bytes=$($bytes.Length) utf8_bom=$bom non_ascii_count=$($nonAscii.Count)"
+          if ($nonAscii.Count -gt 0) {
+            Write-Host ("non_ascii_offsets=" + ($nonAscii[0..([Math]::Min(19, $nonAscii.Count-1))] -join ','))
+            throw 'tool/build_windows_counter.ps1 still contains non-ASCII bytes'
+          }
+          Write-Host '--- first 45 lines ---'
+          $n = 0
+          Get-Content -LiteralPath $script -TotalCount 45 | ForEach-Object {
+            $n++
+            Write-Host ('{0,3}|{1}' -f $n, $_)
+          }
 
       - name: Set up Flutter (stable)
         uses: subosito/flutter-action@v2

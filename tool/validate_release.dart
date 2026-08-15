@@ -110,8 +110,17 @@ void main() {
     failures.add('firewall.ps1 must allow TCP 8765 / UDP 8766 on Private only');
   }
 
-  final winBuild =
-      File('${root.path}/tool/build_windows_counter.ps1').readAsStringSync();
+  final winBuildPath = File('${root.path}/tool/build_windows_counter.ps1');
+  final winBuildBytes = winBuildPath.readAsBytesSync();
+  for (final b in winBuildBytes) {
+    if (b > 127) {
+      failures.add(
+        'tool/build_windows_counter.ps1 must be ASCII-only (no UTF-8 BOM or Unicode punctuation)',
+      );
+      break;
+    }
+  }
+  final winBuild = winBuildPath.readAsStringSync();
   if (!winBuild.contains('flutter build windows --release -t lib/main_billing.dart')) {
     failures.add('Windows build script must use -t lib/main_billing.dart');
   }
@@ -125,8 +134,21 @@ void main() {
   if (!wf.contains('windows-latest')) {
     failures.add('Windows Counter workflow must use windows-latest');
   }
+  if (!wf.contains("github.event.pull_request.head.sha || github.sha")) {
+    failures.add(
+      'Windows Counter workflow must check out the pushed commit (github.sha / PR head)',
+    );
+  }
+  if (!wf.contains('non_ascii_count')) {
+    failures.add(
+      'Windows Counter workflow must print script encoding diagnostics before invocation',
+    );
+  }
   if (!wf.contains('tool/build_windows_counter.ps1')) {
     failures.add('Windows Counter workflow must run tool/build_windows_counter.ps1');
+  }
+  if (!wf.contains('Parser]::ParseFile')) {
+    failures.add('Windows Counter workflow must syntax-check build_windows_counter.ps1');
   }
   if (!wf.contains('LabKOT Counter Setup.exe')) {
     failures.add('Windows Counter workflow must upload LabKOT Counter Setup.exe');
