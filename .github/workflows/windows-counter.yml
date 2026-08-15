@@ -60,6 +60,20 @@ jobs:
         # ISCC.exe lands in Program Files (x86)\Inno Setup 6, which
         # tool/build_windows_counter.ps1 already searches.
 
+      - name: Validate PowerShell syntax
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $script = Join-Path $PWD 'tool\build_windows_counter.ps1'
+          $tokens = $null
+          $errors = $null
+          [void][System.Management.Automation.Language.Parser]::ParseFile($script, [ref]$tokens, [ref]$errors)
+          if ($errors -and $errors.Count -gt 0) {
+            $errors | ForEach-Object { Write-Host $_.ToString() }
+            throw "PowerShell parser rejected tool/build_windows_counter.ps1"
+          }
+          Write-Host "OK  tool/build_windows_counter.ps1 parses on Windows PowerShell $($PSVersionTable.PSVersion)"
+
       - name: Build installer (existing pipeline)
         shell: powershell
         run: |
@@ -79,7 +93,7 @@ jobs:
           }
           $item = Get-Item -LiteralPath $friendly
           if ($item.Length -lt 1MB) {
-            throw "Installer is too small ($($item.Length) bytes) — packaging likely failed"
+            throw "Installer is too small ($($item.Length) bytes) - packaging likely failed"
           }
           $bytes = [System.IO.File]::ReadAllBytes($friendly)[0..1]
           $mz = [System.Text.Encoding]::ASCII.GetString($bytes)
