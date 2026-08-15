@@ -5,7 +5,15 @@ import 'package:restaurant_pos/models/table_status.dart';
 import 'package:restaurant_pos/services/order_service.dart';
 import 'package:restaurant_pos/utils/operations_snapshot.dart';
 
+import 'support/test_database.dart';
+
 void main() {
+  setUpAll(configureTestDatabase);
+
+  setUp(() async {
+    await resetTestDatabase();
+  });
+
   test('OperationsSnapshot derives live floor and kitchen metrics', () async {
     final service = OrderService.local(enablePolling: false, resetOnStart: true);
     await service.initialized;

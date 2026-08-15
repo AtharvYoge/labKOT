@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 
 import 'providers/order_provider.dart';
 import 'screens/kitchen/kitchen_dashboard_screen.dart';
+import 'services/network/server_config.dart';
 import 'services/order_service.dart';
+import 'widgets/auth/staff_auth_gate.dart';
 import 'widgets/network/network_debug_banner.dart';
 import 'widgets/network/server_connection_gate.dart';
 
@@ -15,7 +17,14 @@ class KitchenApp extends StatefulWidget {
 }
 
 class _KitchenAppState extends State<KitchenApp> {
-  final OrderService _orderService = OrderService.client();
+  late final OrderService _orderService;
+
+  @override
+  void initState() {
+    super.initState();
+    ServerConfig.prepareFloorClient();
+    _orderService = OrderService.client(syncConfiguration: false);
+  }
 
   @override
   void dispose() {
@@ -28,14 +37,21 @@ class _KitchenAppState extends State<KitchenApp> {
     return OrderProvider(
       orderService: _orderService,
       child: MaterialApp(
-        title: 'Restaurant POS - Kitchen Display',
+        title: 'LabKOT Kitchen',
         theme: ThemeData(
           colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepOrange),
           useMaterial3: true,
         ),
         initialRoute: '/',
         routes: {
-          '/': (_) => const ServerConnectionGate(child: KitchenDashboardScreen()),
+          '/': (_) => const ServerConnectionGate(
+                child: StaffAuthGate(
+                  appFlavor: 'kitchen',
+                  localLogin: false,
+                  title: 'Kitchen Sign In',
+                  child: KitchenDashboardScreen(),
+                ),
+              ),
         },
         builder: (context, child) {
           return NetworkDebugShell(child: child ?? const SizedBox.shrink());
@@ -45,7 +61,3 @@ class _KitchenAppState extends State<KitchenApp> {
   }
 }
 
-/// Backward-compatible alias for earlier naming.
-class KitchenDisplayApp extends KitchenApp {
-  const KitchenDisplayApp({super.key});
-}

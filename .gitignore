@@ -32,12 +32,18 @@ migrate_working_dir/
 .pub/
 /build/
 /coverage/
+/dist/
 
 # Symbolication related
 app.*.symbols
 
 # Obfuscation related
 app.*.map.json
+
+# LabKOT release secrets
+android/key.properties
+*.jks
+*.keystore
 
 # Android Studio will place build artifacts here
 /android/app/debug

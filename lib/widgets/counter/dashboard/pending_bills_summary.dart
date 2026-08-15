@@ -12,19 +12,23 @@ class PendingBillsSummary extends StatelessWidget {
     required this.pendingAmount,
     this.oldestTable,
     this.onOpenBilling,
+    this.title = 'Pending Bills',
+    this.tableLabel = 'Table',
   });
 
   final int pendingCount;
   final double pendingAmount;
   final RestaurantTable? oldestTable;
   final VoidCallback? onOpenBilling;
+  final String title;
+  final String tableLabel;
 
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
 
     return DashboardPanel(
-      title: 'Pending Bills',
+      title: title,
       trailing: onOpenBilling == null
           ? null
           : TextButton(
@@ -71,7 +75,7 @@ class PendingBillsSummary extends StatelessWidget {
                 if (oldestTable != null) ...[
                   const SizedBox(height: 8),
                   Text(
-                    'Oldest · Table ${oldestTable!.number}',
+                    'Oldest · $tableLabel ${oldestTable!.number}',
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           color: colorScheme.onSurfaceVariant,
                         ),

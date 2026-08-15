@@ -1,3 +1,5 @@
+import 'package:sqflite/sqflite.dart';
+
 import '../../models/order_item.dart';
 import '../../models/order_model.dart';
 import '../../models/order_status.dart';
@@ -5,8 +7,12 @@ import 'database_service.dart';
 
 /// Handles order, item, and billing request persistence in SQLite.
 class OrderRepository {
-  Future<List<OrderModel>> fetchOrders() async {
-    final db = await DatabaseService.instance.database;
+  Future<DatabaseExecutor> _executor([DatabaseExecutor? executor]) async {
+    return executor ?? await DatabaseService.instance.database;
+  }
+
+  Future<List<OrderModel>> fetchOrders({DatabaseExecutor? executor}) async {
+    final db = await _executor(executor);
     final orderRows = await db.query('orders', orderBy: 'created_at DESC');
     if (orderRows.isEmpty) return [];
 
@@ -16,6 +22,8 @@ class OrderRepository {
       final orderId = row['order_id'] as String;
       final item = OrderItem(
         menuItemId: row['menu_item_id'] as String?,
+        categoryId: row['category_id'] as String?,
+        courseId: row['course_id'] as String?,
         name: row['name'] as String,
         quantity: row['quantity'] as int,
         unitPrice: (row['unit_price'] as num).toDouble(),
@@ -42,8 +50,31 @@ class OrderRepository {
     }).toList();
   }
 
-  Future<void> insertOrder(OrderModel order) async {
+  /// Orders for one table (payment path — pass [executor] inside a transaction).
+  Future<List<OrderModel>> fetchOrdersForTable(
+    int tableNumber, {
+    DatabaseExecutor? executor,
+  }) async {
+    final all = await fetchOrders(executor: executor);
+    return all.where((o) => o.tableNumber == tableNumber).toList();
+  }
+
+  Future<void> insertOrder(
+    OrderModel order, {
+    DatabaseExecutor? executor,
+  }) async {
+    if (executor != null) {
+      await _insertOrderBody(executor, order);
+      return;
+    }
     final db = await DatabaseService.instance.database;
+    await db.transaction((txn) => _insertOrderBody(txn, order));
+  }
+
+  Future<void> _insertOrderBody(
+    DatabaseExecutor db,
+    OrderModel order,
+  ) async {
     final now = DateTime.now().millisecondsSinceEpoch;
     await db.insert('orders', {
       'order_id': order.orderId,
@@ -62,6 +93,8 @@ class OrderRepository {
       batch.insert('order_items', {
         'order_id': order.orderId,
         'menu_item_id': item.menuItemId,
+        'category_id': item.categoryId,
+        'course_id': item.courseId,
         'name': item.name,
         'quantity': item.quantity,
         'unit_price': item.unitPrice,
@@ -131,8 +164,9 @@ class OrderRepository {
     required int tableNumber,
     required DateTime paidAt,
     required String paymentMethod,
+    DatabaseExecutor? executor,
   }) async {
-    final db = await DatabaseService.instance.database;
+    final db = await _executor(executor);
     await db.update(
       'billing_requests',
       {
@@ -145,8 +179,11 @@ class OrderRepository {
     );
   }
 
-  Future<void> deleteOrdersForTable(int tableNumber) async {
-    final db = await DatabaseService.instance.database;
+  Future<void> deleteOrdersForTable(
+    int tableNumber, {
+    DatabaseExecutor? executor,
+  }) async {
+    final db = await _executor(executor);
     final rows = await db.query(
       'orders',
       columns: ['order_id'],
@@ -167,5 +204,70 @@ class OrderRepository {
         whereArgs: orderIds,
       );
     }
+  }
+
+  /// Deletes a single operational order and its line items.
+  Future<void> deleteOrder(
+    String orderId, {
+    DatabaseExecutor? executor,
+  }) async {
+    final db = await _executor(executor);
+    await db.delete(
+      'order_items',
+      where: 'order_id = ?',
+      whereArgs: [orderId],
+    );
+    await db.delete(
+      'orders',
+      where: 'order_id = ?',
+      whereArgs: [orderId],
+    );
+  }
+
+  /// Replaces all line items for [orderId] (partial void remainder).
+  Future<void> replaceOrderItems(
+    String orderId,
+    List<OrderItem> items, {
+    DatabaseExecutor? executor,
+  }) async {
+    if (executor != null) {
+      await _replaceOrderItemsBody(executor, orderId, items);
+      return;
+    }
+    final db = await DatabaseService.instance.database;
+    await db.transaction(
+      (txn) => _replaceOrderItemsBody(txn, orderId, items),
+    );
+  }
+
+  Future<void> _replaceOrderItemsBody(
+    DatabaseExecutor db,
+    String orderId,
+    List<OrderItem> items,
+  ) async {
+    await db.delete(
+      'order_items',
+      where: 'order_id = ?',
+      whereArgs: [orderId],
+    );
+    final batch = db.batch();
+    for (final item in items) {
+      batch.insert('order_items', {
+        'order_id': orderId,
+        'menu_item_id': item.menuItemId,
+        'category_id': item.categoryId,
+        'course_id': item.courseId,
+        'name': item.name,
+        'quantity': item.quantity,
+        'unit_price': item.unitPrice,
+      });
+    }
+    await batch.commit(noResult: true);
+    await db.update(
+      'orders',
+      {'updated_at': DateTime.now().millisecondsSinceEpoch},
+      where: 'order_id = ?',
+      whereArgs: [orderId],
+    );
   }
 }

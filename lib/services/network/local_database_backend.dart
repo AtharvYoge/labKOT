@@ -1,12 +1,17 @@
+import '../../models/billing/table_check.dart';
 import '../../models/order_item.dart';
 import '../../models/order_model.dart';
 import '../../models/order_status.dart';
 import '../../models/restaurant_table.dart';
+import '../../models/sale.dart';
 import '../../models/table_status.dart';
+import '../cloud/cloud_backup_service.dart';
 import '../database/database_service.dart';
 import '../database/order_repository.dart';
+import '../database/sale_repository.dart';
 import '../database/table_repository.dart';
 import '../../utils/table_status_mapper.dart';
+import '../configuration/configuration_service.dart';
 import 'order_backend.dart';
 import 'restaurant_state_snapshot.dart';
 
@@ -14,6 +19,7 @@ import 'restaurant_state_snapshot.dart';
 class LocalDatabaseBackend implements OrderBackend {
   final OrderRepository _orderRepository = OrderRepository();
   final TableRepository _tableRepository = TableRepository();
+  final SaleRepository _saleRepository = SaleRepository();
 
   @override
   Future<void> initialize({bool resetOnStart = false}) async {
@@ -129,19 +135,62 @@ class LocalDatabaseBackend implements OrderBackend {
     int tableNumber, {
     String paymentMethod = 'cash',
   }) async {
-    final tables = await _tableRepository.fetchTables();
-    final isBilling = tables.any(
-      (t) => t.number == tableNumber && t.status == TableStatus.billing,
-    );
-    if (!isBilling) return;
+    final db = await DatabaseService.instance.database;
+    Sale? newlyCommittedSale;
 
-    await _orderRepository.markBillingPaid(
-      tableNumber: tableNumber,
-      paidAt: DateTime.now(),
-      paymentMethod: paymentMethod,
-    );
-    await _orderRepository.deleteOrdersForTable(tableNumber);
-    await _tableRepository.updateTableStatus(tableNumber, TableStatus.available);
+    // Exclusive txn serializes LAN/UI races; status + orders re-read inside.
+    await db.transaction((txn) async {
+      final status = await _tableRepository.fetchTableStatus(
+        tableNumber,
+        executor: txn,
+      );
+      if (status != TableStatus.billing) {
+        // Idempotent: already paid / not ready — no second ledger write.
+        return;
+      }
+
+      final tableOrders = await _orderRepository.fetchOrdersForTable(
+        tableNumber,
+        executor: txn,
+      );
+      final check = TableCheck.forTable(tableOrders, tableNumber);
+      final paidAt = DateTime.now();
+      final sale = check.toSale(
+        paidAt: paidAt,
+        paymentMethod: paymentMethod,
+        taxRate: ConfigurationService.instance.taxRate,
+      );
+
+      if (sale != null) {
+        final inserted = await _saleRepository.insertSaleIfAbsent(
+          sale,
+          executor: txn,
+        );
+        if (inserted) {
+          newlyCommittedSale = sale;
+        }
+        // If !inserted: unique sale_id already present — still clear ops below.
+      }
+
+      await _orderRepository.markBillingPaid(
+        tableNumber: tableNumber,
+        paidAt: paidAt,
+        paymentMethod: paymentMethod,
+        executor: txn,
+      );
+      await _orderRepository.deleteOrdersForTable(tableNumber, executor: txn);
+      await _tableRepository.updateTableStatus(
+        tableNumber,
+        TableStatus.available,
+        executor: txn,
+      );
+    }, exclusive: true);
+
+    // Post-commit cloud enqueue — only for a newly written ledger row.
+    final sale = newlyCommittedSale;
+    if (sale != null) {
+      await CloudBackupService.instance.enqueueSale(sale);
+    }
   }
 
   Future<void> _syncTableStatesFromOrders() async {
@@ -163,6 +212,63 @@ class LocalDatabaseBackend implements OrderBackend {
         await _tableRepository.updateTableStatus(table.number, newStatus);
       }
     }
+  }
+
+  @override
+  Future<void> cancelOrder(String orderId) async {
+    await _orderRepository.deleteOrder(orderId);
+    await _syncTableStatesFromOrders();
+  }
+
+  @override
+  Future<void> voidOrder({
+    required String orderId,
+    List<OrderItem>? items,
+  }) async {
+    final orders = await _orderRepository.fetchOrders();
+    OrderModel? order;
+    for (final candidate in orders) {
+      if (candidate.orderId == orderId) {
+        order = candidate;
+        break;
+      }
+    }
+    if (order == null) return;
+
+    if (items == null || items.isEmpty) {
+      await _orderRepository.deleteOrder(orderId);
+      await _syncTableStatesFromOrders();
+      return;
+    }
+
+    final remaining = _subtractVoidedItems(order.items, items);
+    if (remaining.isEmpty) {
+      await _orderRepository.deleteOrder(orderId);
+    } else {
+      await _orderRepository.replaceOrderItems(orderId, remaining);
+    }
+    await _syncTableStatesFromOrders();
+  }
+
+  /// Removes first matching occurrence of each voided line from [current].
+  List<OrderItem> _subtractVoidedItems(
+    List<OrderItem> current,
+    List<OrderItem> voided,
+  ) {
+    final remaining = List<OrderItem>.from(current);
+    for (final target in voided) {
+      final index = remaining.indexWhere(
+        (item) =>
+            item.name == target.name &&
+            item.quantity == target.quantity &&
+            item.unitPrice == target.unitPrice &&
+            item.menuItemId == target.menuItemId &&
+            item.categoryId == target.categoryId &&
+            item.courseId == target.courseId,
+      );
+      if (index >= 0) remaining.removeAt(index);
+    }
+    return remaining;
   }
 
   @override

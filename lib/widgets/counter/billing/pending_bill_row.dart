@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../models/order_model.dart';
 import '../../../models/restaurant_table.dart';
+import '../../../services/configuration/configuration_service.dart';
 import '../../../utils/date_time_formatter.dart';
 import '../../../utils/elapsed_time_formatter.dart';
 
@@ -13,7 +14,7 @@ class PendingBillRow extends StatelessWidget {
     required this.order,
     required this.selected,
     required this.onTap,
-    this.gstRate = 0.05,
+    this.gstRate,
     this.now,
   });
 
@@ -21,7 +22,7 @@ class PendingBillRow extends StatelessWidget {
   final OrderModel order;
   final bool selected;
   final VoidCallback onTap;
-  final double gstRate;
+  final double? gstRate;
   final DateTime? now;
 
   @override
@@ -74,7 +75,7 @@ class PendingBillRow extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Table ${table.number}',
+                      '${ConfigurationService.instance.entities.label('table')} ${table.number}',
                       style: Theme.of(context).textTheme.titleSmall?.copyWith(
                             fontWeight: FontWeight.w600,
                           ),
@@ -98,7 +99,9 @@ class PendingBillRow extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               Text(
-                order.formattedFinalTotal(rate: gstRate),
+                order.formattedFinalTotal(
+                  rate: gstRate ?? ConfigurationService.instance.taxRate,
+                ),
                 style: Theme.of(context).textTheme.titleSmall?.copyWith(
                       fontWeight: FontWeight.w700,
                     ),

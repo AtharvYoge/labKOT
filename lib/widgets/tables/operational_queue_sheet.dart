@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../models/restaurant_table.dart';
 import '../../models/table_status.dart';
+import '../../services/configuration/configuration_service.dart';
 
 /// Reusable queue sheet for fast waiter actions (one-tap operational flow).
 class OperationalQueueSheet extends StatelessWidget {
@@ -73,7 +74,9 @@ class OperationalQueueSheet extends StatelessWidget {
                         style: const TextStyle(color: Colors.white),
                       ),
                     ),
-                    title: Text('Table ${table.number}'),
+                    title: Text(
+                      '${ConfigurationService.instance.entities.label('table')} ${table.number}',
+                    ),
                     subtitle: Text(table.status.label),
                     trailing: FilledButton(
                       onPressed: () => onTableAction(table),

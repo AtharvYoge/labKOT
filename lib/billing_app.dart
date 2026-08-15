@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 import 'providers/order_provider.dart';
 import 'screens/counter/counter_shell.dart';
 import 'services/order_service.dart';
+import 'widgets/auth/staff_auth_gate.dart';
 import 'widgets/network/network_debug_banner.dart';
+import 'widgets/release/onboarding_gate.dart';
 
 /// LabKOT Counter — desktop-first billing master shell.
 ///
@@ -36,7 +38,14 @@ class _CounterAppState extends State<CounterApp> {
           useMaterial3: true,
           visualDensity: VisualDensity.standard,
         ),
-        home: const CounterShell(),
+        home: const StaffAuthGate(
+          appFlavor: 'counter',
+          localLogin: true,
+          title: 'Counter Sign In',
+          child: OnboardingGate(
+            child: CounterShell(),
+          ),
+        ),
         builder: (context, child) {
           return NetworkDebugShell(child: child ?? const SizedBox.shrink());
         },
@@ -45,12 +54,3 @@ class _CounterAppState extends State<CounterApp> {
   }
 }
 
-/// Backward-compatible alias — previous name for the billing master app.
-class BillingApp extends CounterApp {
-  const BillingApp({super.key});
-}
-
-/// Backward-compatible alias for earlier naming.
-class BillingCounterApp extends CounterApp {
-  const BillingCounterApp({super.key});
-}

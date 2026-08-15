@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:web_socket_channel/io.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
 
+import '../configuration/configuration_service.dart';
 import '../order_service.dart';
 import 'network_debug_log.dart';
 import 'network_sync_status.dart';
@@ -13,9 +14,16 @@ import 'websocket_service.dart';
 
 /// Subscribes to master push events and refreshes [OrderService] instantly.
 class SyncClientService {
-  SyncClientService(this._orderService);
+  SyncClientService(
+    this._orderService, {
+    this.syncConfiguration = true,
+  });
 
   final OrderService _orderService;
+
+  /// When false (Kitchen), ignore [configuration_updated] events.
+  final bool syncConfiguration;
+
   WebSocketChannel? _channel;
   StreamSubscription<dynamic>? _subscription;
   bool _intentionalDisconnect = false;
@@ -28,18 +36,28 @@ class SyncClientService {
     _intentionalDisconnect = false;
     _reconnectEnabled = true;
 
+    if (!ServerConfig.isClientEndpointReady) {
+      _scheduleReconnect();
+      return;
+    }
+
     final uri = ServerConfig.wsUri();
     NetworkDebugLog.ws('Connect attempt → $uri');
     NetworkSyncStatus.instance.markWebsocketConnecting();
 
     try {
-      // Await real TCP/WebSocket handshake (more reliable than fire-and-forget connect).
       final socket = await WebSocket.connect(uri.toString())
           .timeout(_connectTimeout);
       _channel = IOWebSocketChannel(socket);
 
       NetworkDebugLog.ws('Connected successfully → $uri');
       NetworkSyncStatus.instance.markWebsocketConnected();
+
+      if (syncConfiguration) {
+        // Refresh after (re)connect — OrderService also syncs once at client
+        // init before the socket opens; this covers WS reconnects.
+        unawaited(ConfigurationService.instance.syncFromServer());
+      }
 
       _subscription = _channel!.stream.listen(
         _onMessage,
@@ -77,6 +95,24 @@ class SyncClientService {
         final reason = json['reason'] as String? ?? 'state_updated';
         NetworkDebugLog.client('Received state_updated ($reason)');
         unawaited(_orderService.syncFromServerPush(reason: reason));
+        return;
+      }
+
+      if (event == WebSocketService.configurationUpdatedEvent) {
+        if (!syncConfiguration) {
+          NetworkDebugLog.client(
+            'Ignoring configuration_updated (kitchen client)',
+          );
+          return;
+        }
+        final reason = json['reason'] as String? ?? 'configuration_updated';
+        final version = json['version'] as int?;
+        unawaited(
+          ConfigurationService.instance.onConfigurationUpdatedPush(
+            reason: reason,
+            version: version,
+          ),
+        );
         return;
       }
 

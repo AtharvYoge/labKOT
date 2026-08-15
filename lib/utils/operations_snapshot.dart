@@ -19,8 +19,9 @@ enum AttentionSeverity { info, warning, urgent }
 
 /// Immutable metrics snapshot computed once per OrderService notify.
 ///
-/// Uses only live in-memory state. Completed/paid orders are deleted after
-/// payment, so historical "today's sales" is intentionally excluded.
+/// Uses only live in-memory state. Historical sales live in the SQLite ledger
+/// (`sales` / `sale_items`); the operations dashboard does not read them yet
+/// (Step 3B).
 class OperationsSnapshot {
   const OperationsSnapshot({
     required this.now,
@@ -102,10 +103,10 @@ class OperationsSnapshot {
     RestaurantTable? oldestBilling;
     DateTime? oldestRequest;
     for (final table in billingTables) {
-      final order = service.activeOrderForTable(table.number);
-      if (order == null) continue;
-      pendingAmount += order.finalTotal();
-      final requested = order.billRequestedAt ?? order.timestamp;
+      final check = service.tableCheckFor(table.number);
+      if (check == null) continue;
+      pendingAmount += check.finalTotal();
+      final requested = check.billRequestedAt ?? check.openedAt;
       if (oldestRequest == null || requested.isBefore(oldestRequest)) {
         oldestRequest = requested;
         oldestBilling = table;

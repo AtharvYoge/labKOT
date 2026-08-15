@@ -8,10 +8,23 @@ class DashboardHeader extends StatelessWidget {
     super.key,
     required this.now,
     required this.systemOnline,
+    this.titleOverride,
+    this.subtitleOverride,
+    this.statusOnlineLabel = 'Live operations',
+    this.statusOfflineLabel = 'Check system',
   });
 
   final DateTime now;
   final bool systemOnline;
+
+  /// Replaces the default "Restaurant Overview" title when set.
+  final String? titleOverride;
+
+  /// Optional line under the title (e.g. owner remote mode).
+  final String? subtitleOverride;
+
+  final String statusOnlineLabel;
+  final String statusOfflineLabel;
 
   String get _greeting {
     final hour = now.hour;
@@ -69,11 +82,20 @@ class DashboardHeader extends StatelessWidget {
               ),
               const SizedBox(height: 2),
               Text(
-                'Restaurant Overview',
+                titleOverride ?? 'Restaurant Overview',
                 style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                       fontWeight: FontWeight.w800,
                     ),
               ),
+              if (subtitleOverride != null) ...[
+                const SizedBox(height: 2),
+                Text(
+                  subtitleOverride!,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                ),
+              ],
               const SizedBox(height: 4),
               Text(
                 '$_dateLabel · ${DateTimeFormatter.to12HourTime(now)}',
@@ -102,7 +124,7 @@ class DashboardHeader extends StatelessWidget {
               ),
               const SizedBox(width: 6),
               Text(
-                systemOnline ? 'Live operations' : 'Check system',
+                systemOnline ? statusOnlineLabel : statusOfflineLabel,
                 style: Theme.of(context).textTheme.labelMedium?.copyWith(
                       fontWeight: FontWeight.w600,
                       color: systemOnline

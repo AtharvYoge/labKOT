@@ -37,6 +37,7 @@ class MenuCartBuilder {
       totalItems += qty;
       final line = OrderItem(
         menuItemId: item.id,
+        categoryId: item.categoryId,
         name: item.name,
         quantity: qty,
         unitPrice: item.price,

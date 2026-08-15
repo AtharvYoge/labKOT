@@ -1,0 +1,99 @@
+# Builds the LabKOT Counter Windows installer using the existing
+# tool/build_windows_counter.ps1 + installer/windows/labkot_counter.iss pipeline.
+# Does not publish GitHub Releases or change installer architecture.
+name: Windows Counter installer
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+    paths:
+      - '.github/workflows/windows-counter.yml'
+      - 'lib/**'
+      - 'windows/**'
+      - 'installer/windows/**'
+      - 'tool/build_windows_counter.ps1'
+      - 'tool/validate_release.dart'
+      - 'pubspec.yaml'
+      - 'pubspec.lock'
+  pull_request:
+    paths:
+      - '.github/workflows/windows-counter.yml'
+      - 'lib/**'
+      - 'windows/**'
+      - 'installer/windows/**'
+      - 'tool/build_windows_counter.ps1'
+      - 'tool/validate_release.dart'
+      - 'pubspec.yaml'
+      - 'pubspec.lock'
+
+concurrency:
+  group: windows-counter-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build LabKOT Counter Setup.exe
+    runs-on: windows-latest
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter (stable)
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Enable Flutter Windows desktop
+        run: |
+          flutter config --enable-windows-desktop
+          flutter doctor -v
+
+      - name: Install Inno Setup 6
+        run: choco install innosetup --no-progress -y
+        # ISCC.exe lands in Program Files (x86)\Inno Setup 6, which
+        # tool/build_windows_counter.ps1 already searches.
+
+      - name: Build installer (existing pipeline)
+        shell: powershell
+        run: |
+          powershell -ExecutionPolicy Bypass -File tool/build_windows_counter.ps1
+
+      - name: Validate installer output
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $friendly = Join-Path $PWD 'dist\windows\LabKOT Counter Setup.exe'
+          $versioned = Get-ChildItem -LiteralPath (Join-Path $PWD 'dist\windows') -Filter 'LabKOT-Counter-Setup-*.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not (Test-Path -LiteralPath $friendly)) {
+            throw "Missing dist/windows/LabKOT Counter Setup.exe"
+          }
+          if ($null -eq $versioned) {
+            throw "Missing dist/windows/LabKOT-Counter-Setup-{version}.exe"
+          }
+          $item = Get-Item -LiteralPath $friendly
+          if ($item.Length -lt 1MB) {
+            throw "Installer is too small ($($item.Length) bytes) — packaging likely failed"
+          }
+          $bytes = [System.IO.File]::ReadAllBytes($friendly)[0..1]
+          $mz = [System.Text.Encoding]::ASCII.GetString($bytes)
+          if ($mz -ne 'MZ') {
+            throw 'Installer is not a Windows PE executable (missing MZ header)'
+          }
+          Write-Host "OK  $($item.FullName)"
+          Write-Host "    size=$([math]::Round($item.Length / 1MB, 1)) MB"
+          Write-Host "    versioned=$($versioned.Name)"
+
+      - name: Upload LabKOT Counter Setup.exe
+        uses: actions/upload-artifact@v4
+        with:
+          name: labkot-counter-setup
+          path: dist/windows/LabKOT Counter Setup.exe
+          if-no-files-found: error
+          retention-days: 30

@@ -16,4 +16,17 @@ extension PaymentMethodX on PaymentMethod {
         return 'UPI';
     }
   }
+
+  /// Parses billing / ledger payment strings (`cash`, `card`, `upi`).
+  static PaymentMethod parse(
+    String? raw, {
+    PaymentMethod fallback = PaymentMethod.cash,
+  }) {
+    final key = raw?.trim().toLowerCase();
+    if (key == null || key.isEmpty) return fallback;
+    for (final value in PaymentMethod.values) {
+      if (value.name == key) return value;
+    }
+    return fallback;
+  }
 }

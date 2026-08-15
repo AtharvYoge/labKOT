@@ -1,21 +1,23 @@
 import 'package:flutter/material.dart';
 
 import '../../../models/order_model.dart';
+import '../../../services/configuration/configuration_service.dart';
 
 /// Subtotal / GST / Grand Total block with strong total hierarchy.
 class BillTotalsSection extends StatelessWidget {
   const BillTotalsSection({
     super.key,
     required this.order,
-    this.gstRate = 0.05,
+    this.gstRate,
   });
 
   final OrderModel order;
-  final double gstRate;
+  final double? gstRate;
 
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
+    final rate = gstRate ?? ConfigurationService.instance.taxRate;
 
     return Column(
       children: [
@@ -29,8 +31,8 @@ class BillTotalsSection extends StatelessWidget {
         const SizedBox(height: 6),
         _row(
           context,
-          'GST (${(gstRate * 100).toStringAsFixed(0)}%)',
-          order.formattedGst(rate: gstRate),
+          'GST (${(rate * 100).toStringAsFixed(0)}%)',
+          order.formattedGst(rate: rate),
         ),
         const SizedBox(height: 12),
         Container(
@@ -49,7 +51,7 @@ class BillTotalsSection extends StatelessWidget {
               ),
               const Spacer(),
               Text(
-                order.formattedFinalTotal(rate: gstRate),
+                order.formattedFinalTotal(rate: rate),
                 style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                       fontWeight: FontWeight.w800,
                       color: colorScheme.onPrimaryContainer,

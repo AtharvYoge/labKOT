@@ -1,19 +1,51 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
+import '../../release/app_release_info.dart';
+import '../../services/auth/auth_session_service.dart';
+import '../../services/auth/staff_auth_service.dart';
+import '../../services/configuration/configuration_service.dart';
+import '../../models/auth/staff_role.dart';
 import '../../services/network/network_sync_status.dart';
-import '../../services/network/server_config.dart';
+import '../../services/release/diagnostics_service.dart';
+import '../../services/release/license_service.dart';
+import '../../widgets/counter/counter_network_card.dart';
 
-/// Counter settings — display-only operational info (no config mutations).
-class SettingsPage extends StatelessWidget {
+/// Counter settings — ops info + commercial About / diagnostics.
+class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
+
+  @override
+  State<SettingsPage> createState() => _SettingsPageState();
+}
+
+class _SettingsPageState extends State<SettingsPage> {
+  String? _diagHint;
+
+  Future<void> _copyDiagnostics() async {
+    final snap = await DiagnosticsService().collect();
+    await Clipboard.setData(ClipboardData(text: snap.toPrettyJson()));
+    if (!mounted) return;
+    setState(() => _diagHint = 'Diagnostics copied');
+  }
 
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: NetworkSyncStatus.instance,
+      listenable: Listenable.merge([
+        NetworkSyncStatus.instance,
+        AuthSessionService.instance,
+        ConfigurationService.instance,
+        LicenseService.instance,
+      ]),
       builder: (context, _) {
-        final status = NetworkSyncStatus.instance;
+        final auth = AuthSessionService.instance;
+        final staffAuthOn =
+            ConfigurationService.instance.features.isEnabled('staffAuth');
+        final license = LicenseService.instance.entitlement;
 
         return ListView(
           padding: const EdgeInsets.all(20),
@@ -32,68 +64,79 @@ class SettingsPage extends StatelessWidget {
                   ),
             ),
             const SizedBox(height: 20),
-            Card(
-              child: Column(
-                children: [
-                  const ListTile(
-                    leading: Icon(Icons.dns_outlined),
-                    title: Text('LAN server'),
-                    subtitle: Text('Port ${ServerConfig.port}'),
-                  ),
-                  const Divider(height: 1),
-                  ListTile(
-                    leading: Icon(
-                      status.serverRunning
-                          ? Icons.check_circle
-                          : Icons.pending,
-                      color: status.serverRunning ? Colors.green : null,
+            if (staffAuthOn)
+              Card(
+                child: Column(
+                  children: [
+                    ListTile(
+                      leading: const Icon(Icons.badge_outlined),
+                      title: const Text('Signed in'),
+                      subtitle: Text(
+                        auth.isSignedIn
+                            ? '${auth.displayName} · ${auth.role?.label}'
+                            : 'Not signed in',
+                      ),
                     ),
-                    title: const Text('Server status'),
-                    subtitle: Text(
-                      status.serverRunning ? 'Running' : 'Starting / stopped',
-                    ),
-                  ),
-                  const Divider(height: 1),
-                  ListTile(
-                    leading: const Icon(Icons.devices),
-                    title: const Text('WebSocket clients'),
-                    subtitle: Text('${status.websocketClientCount} connected'),
-                  ),
-                  const Divider(height: 1),
-                  ListTile(
-                    leading: const Icon(Icons.lan_outlined),
-                    title: const Text('Client connection mode'),
-                    subtitle: Text(ServerConfig.deploymentDescription),
-                  ),
-                ],
+                    if (auth.isSignedIn) ...[
+                      const Divider(height: 1),
+                      ListTile(
+                        leading: const Icon(Icons.logout),
+                        title: const Text('Sign out'),
+                        onTap: () async {
+                          await StaffAuthService.instance.logout();
+                        },
+                      ),
+                    ],
+                  ],
+                ),
               ),
-            ),
+            if (staffAuthOn) const SizedBox(height: 12),
+            const CounterNetworkCard(),
             const SizedBox(height: 12),
             Card(
               child: Column(
                 children: [
                   ListTile(
                     leading: const Icon(Icons.info_outline),
-                    title: const Text('Application'),
+                    title: Text(AppReleaseInfo.productName),
                     subtitle: Text(
-                      kIsWeb
-                          ? 'Web'
-                          : defaultTargetPlatform.name,
+                      '${AppReleaseInfo.displayVersion} · '
+                      '${AppReleaseInfo.channelLabel}',
                     ),
                   ),
                   const Divider(height: 1),
-                  const ListTile(
-                    leading: Icon(Icons.palette_outlined),
-                    title: Text('Theme'),
-                    subtitle: Text('Material 3 · Indigo (LabKOT Counter)'),
+                  ListTile(
+                    leading: const Icon(Icons.devices_other_outlined),
+                    title: const Text('Platform'),
+                    subtitle: Text(
+                      kIsWeb ? 'Web' : defaultTargetPlatform.name,
+                    ),
+                  ),
+                  const Divider(height: 1),
+                  ListTile(
+                    leading: const Icon(Icons.verified_outlined),
+                    title: const Text('License'),
+                    subtitle: Text(
+                      LicenseService.instance.licensingEnabled
+                          ? license.status.name
+                          : 'Open mode (commercialLicensing off)',
+                    ),
+                  ),
+                  const Divider(height: 1),
+                  ListTile(
+                    leading: const Icon(Icons.bug_report_outlined),
+                    title: const Text('Copy diagnostics'),
+                    subtitle: Text(_diagHint ?? 'Support bundle JSON'),
+                    onTap: () => unawaited(_copyDiagnostics()),
                   ),
                 ],
               ),
             ),
             const SizedBox(height: 16),
             Text(
-              'Host/IP configuration is managed via ServerConfig in code. '
-              'Runtime settings UI is Planned.',
+              'Waiter and kitchen tablets must be on the same Wi‑Fi/LAN. '
+              'Copy the IP above, or use Find Counter on the tablet. '
+              'License and release checks live in Studio → Release.',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),

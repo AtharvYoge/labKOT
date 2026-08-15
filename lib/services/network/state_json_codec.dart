@@ -66,6 +66,8 @@ class StateJsonCodec {
   static Map<String, dynamic> encodeOrderItem(OrderItem item) {
     return {
       'menuItemId': item.menuItemId,
+      'categoryId': item.categoryId,
+      'courseId': item.courseId,
       'name': item.name,
       'quantity': item.quantity,
       'unitPrice': item.unitPrice,
@@ -75,6 +77,8 @@ class StateJsonCodec {
   static OrderItem decodeOrderItem(Map<String, dynamic> json) {
     return OrderItem(
       menuItemId: json['menuItemId'] as String?,
+      categoryId: json['categoryId'] as String?,
+      courseId: json['courseId'] as String?,
       name: json['name'] as String,
       quantity: json['quantity'] as int,
       unitPrice: (json['unitPrice'] as num).toDouble(),

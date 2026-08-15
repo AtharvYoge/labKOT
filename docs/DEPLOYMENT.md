@@ -67,19 +67,22 @@ flutter build appbundle --flavor billing -t lib/main_billing.dart
 # similarly for waiter / kitchen
 ```
 
-**Blocker:** release `signingConfig` currently uses **debug keys** (`android/app/build.gradle.kts`). Store release requires a real keystore.
+**Signing:** copy `android/key.properties.example` → `android/key.properties`. Use `-PLABKOT_REQUIRE_RELEASE_KEYSTORE=true` for commercial builds. See [RELEASE](./RELEASE.md).
 
 ---
 
 ## Windows / macOS / Linux
 
+Windows Counter (billing master) is packaged with Inno Setup. See **[WINDOWS_COUNTER.md](./WINDOWS_COUNTER.md)**.
+
 ```bash
-flutter build windows   # Needs Verification on CI hosts
+# Windows Counter — must use the billing entry (default main.dart is Waiter)
+flutter build windows --release -t lib/main_billing.dart
+powershell -ExecutionPolicy Bypass -File tool/build_windows_counter.ps1
+
 flutter build macos
 flutter build linux
 ```
-
-Desktop flavors and billing-as-service are **Planned**. Template runners exist.
 
 ---
 

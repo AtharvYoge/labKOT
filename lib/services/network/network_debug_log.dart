@@ -20,16 +20,17 @@ class NetworkDebugLog {
   static void ui(String message) => _print(_ui, message);
 
   static void error(String message, {Object? error, StackTrace? stackTrace}) {
-    _print(_error, message);
+    debugPrint('$_error $message');
     if (error != null) {
-      _print(_error, '  cause: $error');
+      debugPrint('$_error   cause: $error');
     }
     if (stackTrace != null && kDebugMode) {
-      _print(_error, '  stack: $stackTrace');
+      debugPrint('$_error   stack: $stackTrace');
     }
   }
 
   static void _print(String tag, String message) {
+    if (!kDebugMode) return;
     debugPrint('$tag $message');
   }
 }

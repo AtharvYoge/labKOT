@@ -10,18 +10,20 @@ class TableStatusPanel extends StatelessWidget {
     required this.statusCounts,
     required this.totalTables,
     required this.activeTables,
+    this.title = 'Restaurant Floor',
   });
 
   final Map<TableStatus, int> statusCounts;
   final int totalTables;
   final int activeTables;
+  final String title;
 
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
 
     return DashboardPanel(
-      title: 'Restaurant Floor',
+      title: title,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

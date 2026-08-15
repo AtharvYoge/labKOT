@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 
 import 'providers/order_provider.dart';
 import 'screens/tables/tables_screen.dart';
+import 'services/network/server_config.dart';
 import 'services/order_service.dart';
+import 'widgets/auth/staff_auth_gate.dart';
 import 'widgets/network/network_debug_banner.dart';
 import 'widgets/network/server_connection_gate.dart';
 
@@ -17,9 +19,18 @@ class WaiterApp extends StatefulWidget {
 }
 
 class _WaiterAppState extends State<WaiterApp> {
-  late final OrderService _orderService =
-      widget.orderService ?? OrderService.client();
-  late final bool _ownsService = widget.orderService == null;
+  late final OrderService _orderService;
+  late final bool _ownsService;
+
+  @override
+  void initState() {
+    super.initState();
+    _ownsService = widget.orderService == null;
+    if (_ownsService) {
+      ServerConfig.prepareFloorClient();
+    }
+    _orderService = widget.orderService ?? OrderService.client();
+  }
 
   @override
   void dispose() {
@@ -34,14 +45,21 @@ class _WaiterAppState extends State<WaiterApp> {
     return OrderProvider(
       orderService: _orderService,
       child: MaterialApp(
-        title: 'Restaurant POS - Waiter',
+        title: 'LabKOT Waiter',
         theme: ThemeData(
           colorScheme: ColorScheme.fromSeed(seedColor: Colors.teal),
           useMaterial3: true,
         ),
         initialRoute: '/',
         routes: {
-          '/': (_) => const ServerConnectionGate(child: TablesScreen()),
+          '/': (_) => const ServerConnectionGate(
+                child: StaffAuthGate(
+                  appFlavor: 'waiter',
+                  localLogin: false,
+                  title: 'Waiter Sign In',
+                  child: TablesScreen(),
+                ),
+              ),
         },
         builder: (context, child) {
           return NetworkDebugShell(child: child ?? const SizedBox.shrink());

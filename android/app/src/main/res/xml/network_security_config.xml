@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  LabKOT restaurant LAN uses cleartext HTTP/WS by design (offline-first).
+  Tighten to TLS when cloud/edge termination ships; do not expose this APK
+  on the public internet.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

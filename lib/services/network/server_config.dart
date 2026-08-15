@@ -22,7 +22,11 @@ enum ServerDeploymentMode {
 class ServerConfig {
   ServerConfig._();
 
-  static const int port = 8765;
+  static const int defaultPort = 8765;
+
+  /// Active listen/connect port (overridable via [configureHost]).
+  static int get port => _portOverride ?? defaultPort;
+  static int? _portOverride;
 
   /// Override deployment mode (optional).
   static ServerDeploymentMode? deploymentModeOverride;
@@ -55,8 +59,36 @@ class ServerConfig {
       case ServerDeploymentMode.androidEmulatorToHost:
         return '10.0.2.2';
       case ServerDeploymentMode.restaurantLan:
-        return lanHost ?? '192.168.1.1';
+        final lan = lanHost?.trim() ?? '';
+        return lan;
     }
+  }
+
+  static bool get isLoopbackHost {
+    final h = host.trim().toLowerCase();
+    return h == '127.0.0.1' || h == 'localhost' || h == '::1';
+  }
+
+  /// True when waiter/kitchen have a real Counter address to dial.
+  ///
+  /// Fresh Play Store installs have no override and must not silently
+  /// hammer [127.0.0.1].
+  static bool get isClientEndpointReady {
+    if (host.trim().isEmpty) return false;
+    if (hostOverride == null &&
+        lanHost == null &&
+        deploymentModeOverride == null) {
+      return false;
+    }
+    if (!kDebugMode && isLoopbackHost) return false;
+    return true;
+  }
+
+  /// Floor apps: wait for a LAN Counter IP unless one was already persisted.
+  static void prepareFloorClient() {
+    if (isClientEndpointReady) return;
+    deploymentModeOverride = ServerDeploymentMode.restaurantLan;
+    hostOverride = null;
   }
 
   static Uri get baseUri => Uri.http('$host:$port', '');
@@ -78,18 +110,46 @@ class ServerConfig {
   }
 
   /// Production-style: tablets on same Wi‑Fi as billing terminal.
-  static void configureRestaurantLan(String billingDeviceIp) {
+  static void configureRestaurantLan(String billingDeviceIp, {int? port}) {
     deploymentModeOverride = ServerDeploymentMode.restaurantLan;
-    lanHost = billingDeviceIp;
+    lanHost = billingDeviceIp.trim();
     hostOverride = null;
+    if (port != null) _portOverride = port;
+  }
+
+  /// Apply a waiter/kitchen endpoint typed on the device (or restored from disk).
+  static void applyClientEndpoint({required String host, int? port}) {
+    final trimmed = host.trim();
+    if (trimmed.isEmpty) return;
+    if (trimmed == '127.0.0.1' || trimmed.toLowerCase() == 'localhost') {
+      configureSameDevice();
+    } else if (trimmed == '10.0.2.2') {
+      configureAndroidEmulatorToHost();
+    } else {
+      configureRestaurantLan(trimmed);
+    }
+    if (port != null) _portOverride = port;
   }
 
   /// Direct host override (any IP/hostname).
   static void configureHost(String host, {int? portOverride}) {
     hostOverride = host;
     if (portOverride != null) {
-      // Port is const today; documented for future extension.
+      _portOverride = portOverride;
     }
+  }
+
+  /// Clears host/port overrides (tests / switching Counter).
+  static void clearClientEndpoint() {
+    hostOverride = null;
+    lanHost = null;
+    deploymentModeOverride = null;
+    _portOverride = null;
+  }
+
+  @visibleForTesting
+  static void resetOverridesForTesting() {
+    clearClientEndpoint();
   }
 
   static String get deploymentDescription {
@@ -99,7 +159,10 @@ class ServerConfig {
       case ServerDeploymentMode.androidEmulatorToHost:
         return 'emulator → host (10.0.2.2)';
       case ServerDeploymentMode.restaurantLan:
-        return 'restaurant LAN ($host)';
+        final h = host;
+        return h.isEmpty
+            ? 'waiting for Counter IP'
+            : 'restaurant LAN ($h)';
     }
   }
 }

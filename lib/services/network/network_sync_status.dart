@@ -32,12 +32,18 @@ class NetworkSyncStatus extends ChangeNotifier {
   Timer? _disconnectDebounceTimer;
 
   String? lastError;
+  String? waitingHint;
   DateTime? lastSyncAt;
   int lastOrderCount = 0;
   int lastTableCount = 0;
 
   bool waitingForServer = false;
   int connectionAttemptCount = 0;
+  List<String> lanBindAddresses = const [];
+  String? primaryLanIp;
+  bool udpBeaconAvailable = false;
+  bool databaseOpen = false;
+  String? serverBindError;
 
   /// Large banner only in debug builds for waiter/kitchen/billing LAN apps.
   bool get showDebugBanner => kDebugMode && role != NetworkRole.local;
@@ -74,8 +80,41 @@ class NetworkSyncStatus extends ChangeNotifier {
     if (running) {
       httpStatus = HttpConnectionStatus.connected;
       _displayHealth = ConnectionHealth.connected;
+      serverBindError = null;
       _cancelDisconnectDebounce();
+    } else {
+      lanBindAddresses = const [];
+      primaryLanIp = null;
     }
+    notifyListeners();
+  }
+
+  void markServerBindFailure(String message) {
+    serverRunning = false;
+    httpStatus = HttpConnectionStatus.error;
+    lastError = message;
+    serverBindError = message;
+    _displayHealth = ConnectionHealth.disconnected;
+    notifyListeners();
+  }
+
+  void setUdpBeaconAvailable(bool available) {
+    udpBeaconAvailable = available;
+    notifyListeners();
+  }
+
+  void setDatabaseOpen(bool open) {
+    databaseOpen = open;
+    notifyListeners();
+  }
+
+  void setPrimaryLanIp(String? ip) {
+    primaryLanIp = ip;
+    notifyListeners();
+  }
+
+  void setLanBindAddresses(List<String> addresses) {
+    lanBindAddresses = List.unmodifiable(addresses);
     notifyListeners();
   }
 
@@ -92,6 +131,7 @@ class NetworkSyncStatus extends ChangeNotifier {
   void markHttpSuccess() {
     httpStatus = HttpConnectionStatus.connected;
     lastError = null;
+    waitingHint = null;
     _cancelDisconnectDebounce();
     _recomputeDisplayHealth(immediate: true);
   }
@@ -103,9 +143,12 @@ class NetworkSyncStatus extends ChangeNotifier {
   }
 
   /// HTTP unavailable during initial connect loop (not yet sustained disconnect).
+  ///
+  /// Does not overwrite [lastError] so the connection screen can keep the
+  /// last real failure (refused / timeout) instead of a generic waiting line.
   void markHttpWaiting(String message) {
     httpStatus = HttpConnectionStatus.connecting;
-    lastError = message;
+    waitingHint = message;
     if (waitingForServer) {
       _displayHealth = ConnectionHealth.disconnected;
       notifyListeners();
@@ -171,11 +214,17 @@ class NetworkSyncStatus extends ChangeNotifier {
     websocketStatus = WebSocketConnectionStatus.unknown;
     _displayHealth = ConnectionHealth.disconnected;
     lastError = null;
+    waitingHint = null;
     lastSyncAt = null;
     lastOrderCount = 0;
     lastTableCount = 0;
     waitingForServer = false;
     connectionAttemptCount = 0;
+    lanBindAddresses = const [];
+    primaryLanIp = null;
+    udpBeaconAvailable = false;
+    databaseOpen = false;
+    serverBindError = null;
     notifyListeners();
   }
 

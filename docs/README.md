@@ -192,6 +192,7 @@ flutter build apk --flavor billing -t lib/main_billing.dart --release
 | [DATABASE.md](./DATABASE.md) | SQLite schema |
 | [HARDWARE.md](./HARDWARE.md) | QuiKOT hardware (Planned) |
 | [DEPLOYMENT.md](./DEPLOYMENT.md) | Builds & release |
+| [RELEASE.md](./RELEASE.md) | Commercial packaging, license, diagnostics |
 | [TESTING.md](./TESTING.md) | Test strategy |
 | [SECURITY.md](./SECURITY.md) | Threat model & controls |
 | [CONTRIBUTING.md](./CONTRIBUTING.md) | Contributor guide |

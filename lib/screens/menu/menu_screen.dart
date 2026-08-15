@@ -5,6 +5,7 @@ import '../../models/menu_category.dart';
 import '../../models/menu_item.dart';
 import '../../models/restaurant_table.dart';
 import '../../utils/menu_cart_builder.dart';
+import '../../services/configuration/configuration_service.dart';
 import '../../widgets/menu/menu_category_bar.dart';
 import '../../widgets/menu/menu_item_card.dart';
 import '../../widgets/menu/order_review_sheet.dart';
@@ -87,7 +88,11 @@ class _MenuScreenState extends State<MenuScreen> {
           onSent: () {
             setState(_quantities.clear);
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Order sent to kitchen')),
+              SnackBar(
+                content: Text(
+                  '${ConfigurationService.instance.entities.label('order')} sent to ${ConfigurationService.instance.entities.label('kitchen').toLowerCase()}',
+                ),
+              ),
             );
           },
         );
@@ -98,10 +103,14 @@ class _MenuScreenState extends State<MenuScreen> {
   @override
   Widget build(BuildContext context) {
     final cart = _cart;
+    final tableLabel =
+        ConfigurationService.instance.entities.label('table');
+    final orderLabel =
+        ConfigurationService.instance.entities.label('order');
 
     return Scaffold(
       appBar: AppBar(
-        title: Text('Table ${widget.table.number}'),
+        title: Text('$tableLabel ${widget.table.number}'),
       ),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -150,8 +159,8 @@ class _MenuScreenState extends State<MenuScreen> {
         icon: const Icon(Icons.receipt_long),
         label: Text(
           cart.totalItems > 0
-              ? 'View Order (${cart.totalItems})'
-              : 'View Order',
+              ? 'View $orderLabel (${cart.totalItems})'
+              : 'View $orderLabel',
         ),
       ),
     );

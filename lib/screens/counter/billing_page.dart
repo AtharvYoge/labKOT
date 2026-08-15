@@ -4,11 +4,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../models/billing/payment_method.dart';
+import '../../models/billing/table_check.dart';
 import '../../models/order_model.dart';
+import '../../models/printing/kitchen_print_job.dart';
 import '../../models/restaurant_table.dart';
 import '../../providers/order_provider.dart';
 import '../../services/billing/billing_workflow_service.dart';
-import '../../services/billing/printer_service.dart';
+import '../../services/configuration/configuration_service.dart';
 import '../../services/order_service.dart';
 import '../../widgets/counter/billing/bill_detail_panel.dart';
 import '../../widgets/counter/billing/pending_bill_list.dart';
@@ -17,14 +19,14 @@ import '../../widgets/counter/pending_total_bar.dart';
 /// Desktop-first billing workspace for LabKOT Counter.
 ///
 /// Two-pane layout on wide screens; stacked master-detail under 900px.
-/// Uses [BillingWorkflowService] / [PrinterService] — no business-logic changes.
+/// Uses [BillingWorkflowService] for payment and production receipt delivery.
 class BillingPage extends StatefulWidget {
   const BillingPage({super.key});
 
   static const double wideBreakpoint = 900;
   static const double largeQueueWidth = 340;
   static const double normalQueueWidth = 280;
-  static const double gstRate = 0.05;
+  static double get gstRate => ConfigurationService.instance.taxRate;
 
   @override
   State<BillingPage> createState() => _BillingPageState();
@@ -35,6 +37,7 @@ class _BillingPageState extends State<BillingPage> {
   int? _selectedTableNumber;
   PaymentMethod _paymentMethod = PaymentMethod.cash;
   bool _isPaying = false;
+  bool _isPrinting = false;
   bool _showDetailOnNarrow = false;
   Timer? _elapsedTimer;
   DateTime _now = DateTime.now();
@@ -61,25 +64,29 @@ class _BillingPageState extends State<BillingPage> {
     return widget is EditableText;
   }
 
-  List<({RestaurantTable table, OrderModel order})> _buildEntries(
-    OrderService orderService,
-  ) {
-    final entries = <({RestaurantTable table, OrderModel order})>[];
+  List<({RestaurantTable table, OrderModel order, TableCheck check})>
+      _buildEntries(OrderService orderService) {
+    final entries =
+        <({RestaurantTable table, OrderModel order, TableCheck check})>[];
     for (final table in orderService.billingTables) {
-      final order = orderService.activeOrderForTable(table.number);
-      if (order == null) continue;
-      entries.add((table: table, order: order));
+      final check = orderService.tableCheckFor(table.number);
+      if (check == null) continue;
+      entries.add((
+        table: table,
+        order: check.billingView,
+        check: check,
+      ));
     }
     entries.sort((a, b) {
-      final aTime = a.order.billRequestedAt ?? a.order.timestamp;
-      final bTime = b.order.billRequestedAt ?? b.order.timestamp;
+      final aTime = a.check.billRequestedAt ?? a.check.openedAt;
+      final bTime = b.check.billRequestedAt ?? b.check.openedAt;
       return aTime.compareTo(bTime);
     });
     return entries;
   }
 
   int? _resolveSelection(
-    List<({RestaurantTable table, OrderModel order})> entries,
+    List<({RestaurantTable table, OrderModel order, TableCheck check})> entries,
   ) {
     if (entries.isEmpty) return null;
     final stillThere = entries.any((e) => e.table.number == _selectedTableNumber);
@@ -95,7 +102,7 @@ class _BillingPageState extends State<BillingPage> {
   }
 
   void _moveSelection(
-    List<({RestaurantTable table, OrderModel order})> entries,
+    List<({RestaurantTable table, OrderModel order, TableCheck check})> entries,
     int delta,
   ) {
     if (entries.isEmpty || _isTypingInField) return;
@@ -115,27 +122,65 @@ class _BillingPageState extends State<BillingPage> {
     required RestaurantTable table,
     required OrderModel order,
   }) async {
-    if (_isTypingInField || _isPaying) return;
+    if (_isTypingInField || _isPaying || _isPrinting) return;
+    setState(() => _isPrinting = true);
     try {
-      final receipt = PrinterService().print(
+      final entries = await BillingWorkflowService.printReceipt(
         table: table,
         order: order,
         paymentMethod: _paymentMethod,
         gstRate: BillingPage.gstRate,
+        openCashDrawer: false,
       );
       if (!context.mounted) return;
-      final preview = receipt.split('\n').take(4).join(' ');
+      final printed = [
+        for (final entry in entries)
+          if (entry.status == KitchenPrintJobStatus.printed) entry,
+      ];
+      final failed = [
+        for (final entry in entries)
+          if (entry.status != KitchenPrintJobStatus.printed) entry,
+      ];
+      if (printed.isEmpty && failed.isEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('No receipt printer configured.')),
+        );
+        return;
+      }
+      if (failed.isNotEmpty && printed.isEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              failed.first.lastError ?? 'Could not print the bill.',
+            ),
+          ),
+        );
+        return;
+      }
+      final printerName =
+          printed.first.printerDisplayName ?? printed.first.printerId ?? 'printer';
+      final copyLabel = printed.length == 1
+          ? 'Printed to $printerName'
+          : 'Printed ${printed.length} copies';
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Print ready: $preview…'),
+          content: Text(copyLabel),
           duration: const Duration(seconds: 2),
         ),
       );
-    } catch (_) {
+    } catch (e) {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Could not prepare the bill for printing.')),
+        SnackBar(
+          content: Text(
+            e is StateError
+                ? e.message
+                : 'Could not print the bill.',
+          ),
+        ),
       );
+    } finally {
+      if (mounted) setState(() => _isPrinting = false);
     }
   }
 
@@ -143,9 +188,9 @@ class _BillingPageState extends State<BillingPage> {
     BuildContext context, {
     required OrderService orderService,
     required RestaurantTable table,
-    required OrderModel order,
+    required TableCheck check,
   }) async {
-    if (_isTypingInField || _isPaying) return;
+    if (_isTypingInField || _isPaying || _isPrinting) return;
     if (!BillingWorkflowService.canMarkPaid(table.status)) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('This table is not ready for payment.')),
@@ -162,10 +207,13 @@ class _BillingPageState extends State<BillingPage> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Table ${table.number}'),
+              Text(
+                'Table ${table.number}'
+                '${check.roundCount > 1 ? ' · ${check.roundCount} rounds' : ''}',
+              ),
               const SizedBox(height: 8),
               Text(
-                'Grand Total: ${order.formattedFinalTotal(rate: BillingPage.gstRate)}',
+                'Grand Total: ${check.formattedFinalTotal(rate: BillingPage.gstRate)}',
                 style: Theme.of(dialogContext).textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w700,
                     ),
@@ -210,11 +258,13 @@ class _BillingPageState extends State<BillingPage> {
         _showDetailOnNarrow = false;
         _paymentMethod = PaymentMethod.cash;
       });
-    } catch (_) {
+    } catch (e) {
       if (!mounted) return;
       messenger.showSnackBar(
-        const SnackBar(
-          content: Text('Payment could not be completed. Please try again.'),
+        SnackBar(
+          content: Text(
+            'Payment could not be completed. $e',
+          ),
         ),
       );
     } finally {
@@ -241,7 +291,8 @@ class _BillingPageState extends State<BillingPage> {
           });
         }
 
-        ({RestaurantTable table, OrderModel order})? selectedEntry;
+        ({RestaurantTable table, OrderModel order, TableCheck check})?
+            selectedEntry;
         for (final entry in entries) {
           if (entry.table.number == selectedNumber) {
             selectedEntry = entry;
@@ -251,7 +302,7 @@ class _BillingPageState extends State<BillingPage> {
 
         final pendingTotal = entries.fold<double>(
           0,
-          (sum, e) => sum + e.order.finalTotal(rate: BillingPage.gstRate),
+          (sum, e) => sum + e.check.finalTotal(rate: BillingPage.gstRate),
         );
 
         return CallbackShortcuts(
@@ -272,7 +323,7 @@ class _BillingPageState extends State<BillingPage> {
                 context,
                 orderService: orderService,
                 table: entry.table,
-                order: entry.order,
+                check: entry.check,
               );
             },
             const SingleActivator(LogicalKeyboardKey.escape): () {
@@ -302,7 +353,10 @@ class _BillingPageState extends State<BillingPage> {
                             .colorScheme
                             .surfaceContainerLow,
                         child: PendingBillList(
-                          entries: entries,
+                          entries: [
+                            for (final e in entries)
+                              (table: e.table, order: e.order),
+                          ],
                           selectedTableNumber: selectedNumber,
                           gstRate: BillingPage.gstRate,
                           now: _now,
@@ -316,7 +370,7 @@ class _BillingPageState extends State<BillingPage> {
                         order: selectedEntry?.order,
                         paymentMethod: _paymentMethod,
                         gstRate: BillingPage.gstRate,
-                        isPaying: _isPaying,
+                        isPaying: _isPaying || _isPrinting,
                         showBack: !wide && _showDetailOnNarrow,
                         onBack: () =>
                             setState(() => _showDetailOnNarrow = false),
@@ -339,7 +393,7 @@ class _BillingPageState extends State<BillingPage> {
                             context,
                             orderService: orderService,
                             table: entry.table,
-                            order: entry.order,
+                            check: entry.check,
                           );
                         },
                       );

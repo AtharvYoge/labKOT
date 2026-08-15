@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 
 import 'kitchen_app.dart';
+import 'services/network/lan_endpoint_store.dart';
+import 'services/network/server_config.dart';
 
 /// Kitchen app entry point (separate from waiter and billing apps).
-///
-/// Use the same [ServerConfig] as the waiter app (see LAN_SETUP.md).
-void main() {
-  // ServerConfig.configureRestaurantLan('192.168.1.23');
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await LanEndpointStore.instance.load();
+  ServerConfig.prepareFloorClient();
   runApp(const KitchenApp());
 }

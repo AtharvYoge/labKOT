@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../services/configuration/configuration_service.dart';
+
 /// Print + Mark Paid action row. Mark Paid is the dominant control.
 class BillingActionBar extends StatelessWidget {
   const BillingActionBar({
@@ -19,13 +21,14 @@ class BillingActionBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final billLabel = ConfigurationService.instance.entities.label('bill');
     return LayoutBuilder(
       builder: (context, constraints) {
         final stacked = constraints.maxWidth < 420;
         final printButton = OutlinedButton.icon(
           onPressed: printEnabled && !isPaying ? onPrint : null,
           icon: const Icon(Icons.print_outlined),
-          label: const Text('Print Bill'),
+          label: Text('Print $billLabel'),
           style: OutlinedButton.styleFrom(
             minimumSize: const Size(0, 48),
             padding: const EdgeInsets.symmetric(horizontal: 18),

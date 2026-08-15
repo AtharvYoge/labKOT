@@ -1,0 +1,19 @@
+# LabKOT Android release keystore — copy to android/key.properties (gitignored).
+# Do not commit real passwords.
+#
+# storePassword=***
+# keyPassword=***
+# keyAlias=labkot
+# storeFile=/absolute/path/to/labkot-upload.jks
+#
+# Generate:
+#   keytool -genkey -v -keystore labkot-upload.jks -keyalg RSA -keysize 2048 -validity 10000 -alias labkot
+#
+# Strict commercial builds:
+#   flutter build appbundle --flavor billing -t lib/main_billing.dart \
+#     -PLABKOT_REQUIRE_RELEASE_KEYSTORE=true
+
+storePassword=CHANGE_ME
+keyPassword=CHANGE_ME
+keyAlias=labkot
+storeFile=../labkot-upload.jks

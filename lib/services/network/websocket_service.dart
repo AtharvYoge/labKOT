@@ -2,6 +2,8 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
+
 import 'network_debug_log.dart';
 import 'network_sync_status.dart';
 
@@ -14,6 +16,8 @@ class WebSocketService {
   Timer? _keepAliveTimer;
 
   static const String stateUpdatedEvent = 'state_updated';
+  static const String configurationUpdatedEvent = 'configuration_updated';
+  static const String hardwareEventEvent = 'hardware_event';
   static const String pingEvent = 'ping';
 
   int get clientCount => _clients.length;
@@ -54,14 +58,52 @@ class WebSocketService {
 
   /// Pushes [state_updated] to every subscribed waiter/kitchen client.
   void broadcastStateUpdated({String reason = 'state_changed'}) {
-    final message = jsonEncode({
+    _broadcast({
       'event': stateUpdatedEvent,
       'reason': reason,
       'at': DateTime.now().millisecondsSinceEpoch,
     });
+  }
+
+  /// Pushes [configuration_updated] so clients can pull the config engine.
+  ///
+  /// Kitchen clients ignore this event; waiter/counter apply when newer.
+  void broadcastConfigurationUpdated({
+    String reason = 'config_changed',
+    int? version,
+  }) {
+    _broadcast({
+      'event': configurationUpdatedEvent,
+      'reason': reason,
+      'version': version,
+      'at': DateTime.now().millisecondsSinceEpoch,
+    });
+  }
+
+  /// Pushes [hardware_event] for QuiKOT device ↔ app synchronization (Step 7.6).
+  ///
+  /// Additive — does not change existing state/config broadcast semantics.
+  void broadcastHardwareEvent({
+    required String deviceId,
+    required String action,
+    Map<String, dynamic> payload = const {},
+  }) {
+    _broadcast({
+      'event': hardwareEventEvent,
+      'deviceId': deviceId,
+      'action': action,
+      'payload': payload,
+      'at': DateTime.now().millisecondsSinceEpoch,
+    });
+  }
+
+  void _broadcast(Map<String, Object?> payload) {
+    final event = payload['event'] as String? ?? 'unknown';
+    final reason = payload['reason'] as String? ?? '';
+    final message = jsonEncode(payload);
     final recipients = _clients.length;
     NetworkDebugLog.ws(
-      'Broadcasting $stateUpdatedEvent ($reason) → $recipients client(s)',
+      'Broadcasting $event ($reason) → $recipients client(s)',
     );
 
     if (recipients == 0) {
@@ -91,6 +133,14 @@ class WebSocketService {
     for (final client in List<WebSocket>.from(_clients)) {
       await client.close();
     }
+    _clients.clear();
+    NetworkSyncStatus.instance.setWebsocketClientCount(0);
+  }
+
+  /// Clears session clients/timers between unit tests.
+  @visibleForTesting
+  void resetForTesting() {
+    stopKeepAlive();
     _clients.clear();
     NetworkSyncStatus.instance.setWebsocketClientCount(0);
   }

@@ -20,4 +20,11 @@ class OrderProvider extends InheritedNotifier<OrderService> {
     );
     return provider!.notifier!;
   }
+
+  /// Returns null when the tree has no operational OrderService (owner shell).
+  static OrderService? maybeOf(BuildContext context) {
+    return context
+        .dependOnInheritedWidgetOfExactType<OrderProvider>()
+        ?.notifier;
+  }
 }

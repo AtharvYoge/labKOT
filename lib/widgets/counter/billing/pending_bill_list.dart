@@ -12,14 +12,14 @@ class PendingBillList extends StatelessWidget {
     required this.entries,
     required this.selectedTableNumber,
     required this.onSelect,
-    this.gstRate = 0.05,
+    this.gstRate,
     this.now,
   });
 
   final List<({RestaurantTable table, OrderModel order})> entries;
   final int? selectedTableNumber;
   final ValueChanged<int> onSelect;
-  final double gstRate;
+  final double? gstRate;
   final DateTime? now;
 
   @override

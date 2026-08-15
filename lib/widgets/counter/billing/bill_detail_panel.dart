@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../models/billing/payment_method.dart';
 import '../../../models/order_model.dart';
 import '../../../models/restaurant_table.dart';
+import '../../../services/configuration/configuration_service.dart';
 import '../../../utils/date_time_formatter.dart';
 import 'billing_action_bar.dart';
 import 'billing_empty_state.dart';
@@ -20,7 +21,7 @@ class BillDetailPanel extends StatelessWidget {
     required this.onPaymentMethodChanged,
     required this.onPrint,
     required this.onMarkPaid,
-    this.gstRate = 0.05,
+    this.gstRate,
     this.isPaying = false,
     this.showBack = false,
     this.onBack,
@@ -32,7 +33,7 @@ class BillDetailPanel extends StatelessWidget {
   final ValueChanged<PaymentMethod> onPaymentMethodChanged;
   final VoidCallback onPrint;
   final VoidCallback onMarkPaid;
-  final double gstRate;
+  final double? gstRate;
   final bool isPaying;
   final bool showBack;
   final VoidCallback? onBack;
@@ -68,7 +69,7 @@ class BillDetailPanel extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Table ${table.number}',
+                      '${ConfigurationService.instance.entities.label('table')} ${table.number}',
                       style:
                           Theme.of(context).textTheme.headlineSmall?.copyWith(
                                 fontWeight: FontWeight.w800,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../models/restaurant_table.dart';
 import '../../providers/order_provider.dart';
+import '../../services/configuration/configuration_service.dart';
 import '../../services/order_service.dart';
 import '../../services/waiter_workflow.dart';
 import '../../utils/grid_layout_helper.dart';
@@ -87,9 +88,12 @@ class _TablesView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final entities = ConfigurationService.instance.entities;
+    final tableLabel = entities.label('table');
+    final billLabel = entities.label('bill');
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Tables'),
+        title: Text('${tableLabel}s'),
         actions: const [
           NetworkDebugStatusDot(),
           SizedBox(width: 8),
@@ -137,7 +141,7 @@ class _TablesView extends StatelessWidget {
             onPressed: () => _openBillRequestQueue(context),
             icon: const Icon(Icons.receipt_long),
             label: Text(
-              'Bill Request (${orderService.billRequestQueueForWaiter(_waiterId).length})',
+              '$billLabel Request (${orderService.billRequestQueueForWaiter(_waiterId).length})',
             ),
           ),
         ],
@@ -170,7 +174,11 @@ class _TablesView extends StatelessWidget {
         WaiterWorkflow.markFoodDelivered(orderService, table.number);
         Navigator.pop(context);
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Table ${table.number} marked as Dining')),
+          SnackBar(
+            content: Text(
+              '${ConfigurationService.instance.entities.label('table')} ${table.number} marked as Dining',
+            ),
+          ),
         );
       },
     );
@@ -180,8 +188,9 @@ class _TablesView extends StatelessWidget {
     final queue = orderService.billRequestQueueForWaiter(_waiterId);
     OperationalQueueSheet.show(
       context,
-      title: 'Bill Request Queue',
-      emptyMessage: 'No dining tables waiting to request bill.',
+      title: '${ConfigurationService.instance.entities.label('bill')} Request Queue',
+      emptyMessage:
+          'No dining ${ConfigurationService.instance.entities.label('table').toLowerCase()}s waiting to request bill.',
       tables: queue,
       actionLabel: 'Request Bill',
       onTableAction: (table) {

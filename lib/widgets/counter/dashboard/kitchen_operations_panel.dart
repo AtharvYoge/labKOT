@@ -11,19 +11,21 @@ class KitchenOperationsPanel extends StatelessWidget {
     required this.preparingCount,
     required this.readyCount,
     required this.longestWait,
+    this.title = 'Kitchen',
   });
 
   final int newCount;
   final int preparingCount;
   final int readyCount;
   final Duration? longestWait;
+  final String title;
 
   int get total => newCount + preparingCount + readyCount;
 
   @override
   Widget build(BuildContext context) {
     return DashboardPanel(
-      title: 'Kitchen',
+      title: title,
       trailing: Text(
         '$total active',
         style: Theme.of(context).textTheme.labelLarge?.copyWith(
