@@ -76,30 +76,29 @@ class _DashboardBuilderPanelState extends State<DashboardBuilderPanel> {
   }
 
   OperationsSnapshot get _previewOps => OperationsSnapshot(
-        now: DateTime.now(),
-        totalTables: 12,
-        activeTables: 4,
-        statusCounts: {
-          for (final s in TableStatus.values)
-            s: s == TableStatus.available ? 8 : 1,
-        },
-        activeOrders: 3,
-        kitchenNew: 1,
-        kitchenPreparing: 1,
-        kitchenReady: 1,
-        pendingBills: 2,
-        pendingAmount: 1280,
-        oldestBillingTable: null,
-        longestKitchenWait: const Duration(minutes: 8),
-        attentionItems: const [
-          AttentionItem(
-            message: 'Preview attention item',
-            severity: AttentionSeverity.info,
-          ),
-        ],
-        systemOnline: true,
-        connectedDevices: 2,
-      );
+    now: DateTime.now(),
+    totalTables: 12,
+    activeTables: 4,
+    statusCounts: {
+      for (final s in TableStatus.values) s: s == TableStatus.available ? 8 : 1,
+    },
+    activeOrders: 3,
+    kitchenNew: 1,
+    kitchenPreparing: 1,
+    kitchenReady: 1,
+    pendingBills: 2,
+    pendingAmount: 1280,
+    oldestBillingTable: null,
+    longestKitchenWait: const Duration(minutes: 8),
+    attentionItems: const [
+      AttentionItem(
+        message: 'Preview attention item',
+        severity: AttentionSeverity.info,
+      ),
+    ],
+    systemOnline: true,
+    connectedDevices: 2,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -183,9 +182,9 @@ class _DashboardBuilderPanelState extends State<DashboardBuilderPanel> {
         children: [
           Text(
             'Canvas · 12 columns · Save to apply',
-            style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
+            style: Theme.of(
+              context,
+            ).textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 8),
           Expanded(child: DashboardBuilderCanvas(controller: _controller)),
@@ -203,10 +202,7 @@ class _DashboardBuilderPanelState extends State<DashboardBuilderPanel> {
       theme: Theme.of(context),
       screenSize: const Size(1280, 800),
       platform: defaultTargetPlatform,
-      extra: {
-        'operations': _previewOps,
-        'onOpenBilling': null,
-      },
+      extra: {'operations': _previewOps, 'onOpenBilling': null},
     );
     final body = RuntimeBootstrap.engine.dashboard.buildBody(
       renderContext,
@@ -220,16 +216,16 @@ class _DashboardBuilderPanelState extends State<DashboardBuilderPanel> {
         children: [
           Text(
             'Live Preview',
-            style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
+            style: Theme.of(
+              context,
+            ).textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 4),
           Text(
             'DashboardRuntime.buildBody · reflects draft until Save',
             style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
           ),
           const SizedBox(height: 8),
           Expanded(
@@ -256,11 +252,7 @@ class _DashboardBuilderPanelState extends State<DashboardBuilderPanel> {
 }
 
 class _Header extends StatelessWidget {
-  const _Header({
-    required this.dirty,
-    required this.onReset,
-    this.onRemove,
-  });
+  const _Header({required this.dirty, required this.onReset, this.onRemove});
 
   final bool dirty;
   final VoidCallback onReset;
@@ -280,16 +272,16 @@ class _Header extends StatelessWidget {
                 Text(
                   'Dashboard Builder',
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w800,
-                      ),
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
                 Text(
                   dirty
                       ? 'Unsaved layout — use Studio Save, or Reset to last saved'
                       : 'Palette · select · inspect · Studio Save persists layout',
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: colorScheme.onSurfaceVariant,
-                      ),
+                    color: colorScheme.onSurfaceVariant,
+                  ),
                 ),
               ],
             ),

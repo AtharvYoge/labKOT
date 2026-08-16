@@ -28,8 +28,8 @@ class ReceiptBuilderCanvas extends StatelessWidget {
               child: Text(
                 'Add blocks from the palette',
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
-                    ),
+                  color: colorScheme.onSurfaceVariant,
+                ),
               ),
             ),
           );
@@ -114,9 +114,7 @@ class ReceiptBuilderCanvas extends StatelessWidget {
                             ),
                             Text(
                               visible ? 'Visible' : 'Hidden',
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .labelSmall
+                              style: Theme.of(context).textTheme.labelSmall
                                   ?.copyWith(
                                     fontWeight: FontWeight.w600,
                                     color: visible

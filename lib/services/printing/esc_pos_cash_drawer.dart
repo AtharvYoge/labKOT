@@ -10,14 +10,14 @@ enum CashDrawerPin {
 extension CashDrawerPinX on CashDrawerPin {
   /// ESC/POS `m` parameter for `ESC p`.
   int get escPosM => switch (this) {
-        CashDrawerPin.pin2 => 0,
-        CashDrawerPin.pin5 => 1,
-      };
+    CashDrawerPin.pin2 => 0,
+    CashDrawerPin.pin5 => 1,
+  };
 
   String get label => switch (this) {
-        CashDrawerPin.pin2 => 'Pin 2',
-        CashDrawerPin.pin5 => 'Pin 5',
-      };
+    CashDrawerPin.pin2 => 'Pin 2',
+    CashDrawerPin.pin5 => 'Pin 5',
+  };
 }
 
 /// Parameters for an ESC/POS cash-drawer pulse (`ESC p m t1 t2`).
@@ -73,18 +73,16 @@ class CashDrawerResult {
 /// Does not touch ReceiptRuntime or receipt layout.
 abstract final class EscPosCashDrawer {
   /// Raw pulse command bytes (no `ESC @` init).
-  static List<int> pulseCommands([CashDrawerPulse pulse = CashDrawerPulse.standard]) {
-    return <int>[
-      0x1B,
-      0x70,
-      pulse.pin.escPosM,
-      pulse.t1,
-      pulse.t2,
-    ];
+  static List<int> pulseCommands([
+    CashDrawerPulse pulse = CashDrawerPulse.standard,
+  ]) {
+    return <int>[0x1B, 0x70, pulse.pin.escPosM, pulse.t1, pulse.t2];
   }
 
   /// Standalone job: initialize printer then pulse (safe for isolated kick).
-  static List<int> pulseJob([CashDrawerPulse pulse = CashDrawerPulse.standard]) {
+  static List<int> pulseJob([
+    CashDrawerPulse pulse = CashDrawerPulse.standard,
+  ]) {
     return <int>[
       0x1B,
       0x40, // ESC @

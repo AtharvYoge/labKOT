@@ -17,10 +17,7 @@ class LanPrinterEndpoint {
   bool get isConfigured => host.trim().isNotEmpty && port > 0 && port <= 65535;
 
   LanPrinterEndpoint copyWith({String? host, int? port}) {
-    return LanPrinterEndpoint(
-      host: host ?? this.host,
-      port: port ?? this.port,
-    );
+    return LanPrinterEndpoint(host: host ?? this.host, port: port ?? this.port);
   }
 
   @override

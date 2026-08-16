@@ -98,8 +98,9 @@ class _OwnerDashboardPageState extends State<OwnerDashboardPage> {
     try {
       late OwnerAnalyticsSnapshot next;
       var nextInsights = AiInsightsSnapshot.empty();
-      final insightsOn =
-          ConfigurationService.instance.features.isEnabled('aiInsights');
+      final insightsOn = ConfigurationService.instance.features.isEnabled(
+        'aiInsights',
+      );
 
       if (widget.mode == OwnerDashboardDataMode.remote) {
         final fetched = await _remote!.fetchAnalytics();
@@ -110,7 +111,7 @@ class _OwnerDashboardPageState extends State<OwnerDashboardPage> {
         if (insightsOn) {
           nextInsights =
               await _remoteInsights!.fetchInsights() ??
-                  AiInsightsSnapshot.empty();
+              AiInsightsSnapshot.empty();
         }
       } else {
         next = await _local.load();
@@ -157,7 +158,8 @@ class _OwnerDashboardPageState extends State<OwnerDashboardPage> {
     return ListenableBuilder(
       listenable: config,
       builder: (context, _) {
-        final enabled = config.features.isEnabled('ownerDashboard') ||
+        final enabled =
+            config.features.isEnabled('ownerDashboard') ||
             config.features.isEnabled('salesModule') ||
             config.features.isEnabled('reportsModule');
 
@@ -176,9 +178,7 @@ class _OwnerDashboardPageState extends State<OwnerDashboardPage> {
 
         final insightsOn = config.features.isEnabled('aiInsights');
         final media = MediaQuery.sizeOf(context);
-        final extra = <String, dynamic>{
-          'ownerAnalytics': _analytics,
-        };
+        final extra = <String, dynamic>{'ownerAnalytics': _analytics};
         if (insightsOn) {
           extra['aiInsights'] = _insights;
         }
@@ -213,7 +213,8 @@ class _OwnerDashboardPageState extends State<OwnerDashboardPage> {
                     now: _analytics.asOf,
                     systemOnline: _error == null,
                     titleOverride: 'Owner Overview',
-                    subtitleOverride: widget.mode == OwnerDashboardDataMode.remote
+                    subtitleOverride:
+                        widget.mode == OwnerDashboardDataMode.remote
                         ? 'Remote · ledger analytics'
                         : 'Local · ledger analytics',
                     statusOnlineLabel: 'Ledger online',

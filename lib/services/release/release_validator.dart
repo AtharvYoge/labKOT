@@ -28,14 +28,17 @@ abstract final class ReleaseValidator {
       ),
     );
 
-    final nameOk = restaurantName.trim().isNotEmpty &&
+    final nameOk =
+        restaurantName.trim().isNotEmpty &&
         restaurantName.trim() != 'LabKOT Restaurant' &&
         restaurantName.trim() != 'My Restaurant';
     checks.add(
       ReleaseCheckResult(
         id: 'restaurant_name',
         title: 'Restaurant profile',
-        severity: nameOk ? ReleaseCheckSeverity.pass : ReleaseCheckSeverity.warn,
+        severity: nameOk
+            ? ReleaseCheckSeverity.pass
+            : ReleaseCheckSeverity.warn,
         detail: nameOk
             ? 'Restaurant name set ($restaurantName)'
             : 'Update restaurant name in Studio before commercial install',
@@ -50,8 +53,8 @@ abstract final class ReleaseValidator {
           severity: license.isActive
               ? ReleaseCheckSeverity.pass
               : (strictRelease || prod
-                  ? ReleaseCheckSeverity.fail
-                  : ReleaseCheckSeverity.warn),
+                    ? ReleaseCheckSeverity.fail
+                    : ReleaseCheckSeverity.warn),
           detail: license.isActive
               ? 'Active (${license.plan})'
               : 'commercialLicensing on but license not active',

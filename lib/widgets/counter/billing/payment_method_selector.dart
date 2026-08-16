@@ -29,9 +29,9 @@ class PaymentMethodSelector extends StatelessWidget {
       children: [
         Text(
           'Payment',
-          style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
+          style: Theme.of(
+            context,
+          ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 10),
         Wrap(
@@ -110,11 +110,11 @@ class _PaymentChip extends StatelessWidget {
                   Text(
                     method.label,
                     style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.w700,
-                          color: selected
-                              ? colorScheme.onPrimary
-                              : colorScheme.onSurface,
-                        ),
+                      fontWeight: FontWeight.w700,
+                      color: selected
+                          ? colorScheme.onPrimary
+                          : colorScheme.onSurface,
+                    ),
                   ),
                 ],
               ),

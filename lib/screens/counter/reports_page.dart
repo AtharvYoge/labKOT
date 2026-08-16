@@ -15,11 +15,7 @@ import '../../widgets/counter/reports/reports_header.dart';
 
 /// Counter reporting & local export workspace (ledger-backed).
 class ReportsPage extends StatefulWidget {
-  const ReportsPage({
-    super.key,
-    this.reportService,
-    this.fileSaver,
-  });
+  const ReportsPage({super.key, this.reportService, this.fileSaver});
 
   final ReportService? reportService;
   final ReportFileSaver? fileSaver;
@@ -29,8 +25,7 @@ class ReportsPage extends StatefulWidget {
 }
 
 class _ReportsPageState extends State<ReportsPage> {
-  late final ReportService _reports =
-      widget.reportService ?? ReportService();
+  late final ReportService _reports = widget.reportService ?? ReportService();
   late final ReportFileSaver _saver =
       widget.fileSaver ?? const ReportFileSaver();
 
@@ -89,7 +84,8 @@ class _ReportsPageState extends State<ReportsPage> {
       _filter = filter;
       if (_preset != QuickReportPreset.custom) {
         final base = ReportFilter.fromPreset(_preset);
-        final datesChanged = Sale.formatPaidDate(filter.fromDate) !=
+        final datesChanged =
+            Sale.formatPaidDate(filter.fromDate) !=
                 Sale.formatPaidDate(base.fromDate) ||
             Sale.formatPaidDate(filter.toDate) !=
                 Sale.formatPaidDate(base.toDate);
@@ -134,9 +130,9 @@ class _ReportsPageState extends State<ReportsPage> {
   }
 
   void _toast(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
   @override
@@ -153,10 +149,7 @@ class _ReportsPageState extends State<ReportsPage> {
         SliverPadding(
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
           sliver: SliverToBoxAdapter(
-            child: QuickReportCards(
-              selected: _preset,
-              onSelect: _selectPreset,
-            ),
+            child: QuickReportCards(selected: _preset, onSelect: _selectPreset),
           ),
         ),
         SliverPadding(

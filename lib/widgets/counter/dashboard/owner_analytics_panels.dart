@@ -24,9 +24,7 @@ class OwnerSalesKpiRow extends StatelessWidget {
       OperationsKpiCard(
         label: "Today's Revenue",
         value: CurrencyFormatter.format(today.revenue),
-        caption: today.isEmpty
-            ? 'No sales yet'
-            : '${today.orderCount} tickets',
+        caption: today.isEmpty ? 'No sales yet' : '${today.orderCount} tickets',
         accent: Colors.teal.shade700,
       ),
       OperationsKpiCard(
@@ -96,16 +94,16 @@ class OwnerAvgBillPanel extends StatelessWidget {
         children: [
           Text(
             CurrencyFormatter.format(today.averageBill),
-            style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                  fontWeight: FontWeight.w800,
-                ),
+            style: Theme.of(
+              context,
+            ).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 4),
           Text(
             'Today · ${today.orderCount} tickets',
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
           ),
           const Divider(height: 20),
           Text(
@@ -139,16 +137,16 @@ class OwnerTransactionsPanel extends StatelessWidget {
         children: [
           Text(
             '${analytics.recentTransactionCount}',
-            style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                  fontWeight: FontWeight.w800,
-                ),
+            style: Theme.of(
+              context,
+            ).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 4),
           Text(
             analytics.presetLabel,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
           ),
           const Divider(height: 20),
           Text(
@@ -180,9 +178,9 @@ class OwnerPaymentMethodsPanel extends StatelessWidget {
       title: title,
       trailing: Text(
         analytics.presetLabel,
-        style: Theme.of(context).textTheme.labelMedium?.copyWith(
-              color: colorScheme.onSurfaceVariant,
-            ),
+        style: Theme.of(
+          context,
+        ).textTheme.labelMedium?.copyWith(color: colorScheme.onSurfaceVariant),
       ),
       child: rows.isEmpty
           ? Padding(
@@ -191,8 +189,8 @@ class OwnerPaymentMethodsPanel extends StatelessWidget {
                 child: Text(
                   'No payments in range.',
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: colorScheme.onSurfaceVariant,
-                      ),
+                    color: colorScheme.onSurfaceVariant,
+                  ),
                 ),
               ),
             )
@@ -211,17 +209,13 @@ class OwnerPaymentMethodsPanel extends StatelessWidget {
                         ),
                         Text(
                           '${row.percentage.toStringAsFixed(0)}%',
-                          style:
-                              Theme.of(context).textTheme.labelMedium?.copyWith(
-                                    color: colorScheme.onSurfaceVariant,
-                                  ),
+                          style: Theme.of(context).textTheme.labelMedium
+                              ?.copyWith(color: colorScheme.onSurfaceVariant),
                         ),
                         const SizedBox(width: 12),
                         Text(
                           CurrencyFormatter.format(row.revenue),
-                          style: Theme.of(context)
-                              .textTheme
-                              .bodyMedium
+                          style: Theme.of(context).textTheme.bodyMedium
                               ?.copyWith(fontWeight: FontWeight.w700),
                         ),
                       ],

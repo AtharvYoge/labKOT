@@ -44,15 +44,15 @@ class SalesHeader extends StatelessWidget {
               Text(
                 'Sales',
                 style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.w800,
-                    ),
+                  fontWeight: FontWeight.w800,
+                ),
               ),
               const SizedBox(height: 2),
               Text(
                 'Revenue ledger · $label',
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
-                    ),
+                  color: colorScheme.onSurfaceVariant,
+                ),
               ),
             ],
           ),
@@ -64,9 +64,9 @@ class SalesHeader extends StatelessWidget {
         ),
         Text(
           label,
-          style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
+          style: Theme.of(
+            context,
+          ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
         ),
         IconButton(
           tooltip: 'Next month',
@@ -74,10 +74,7 @@ class SalesHeader extends StatelessWidget {
           icon: const Icon(Icons.chevron_right),
         ),
         const SizedBox(width: 4),
-        OutlinedButton(
-          onPressed: onToday,
-          child: const Text('Today'),
-        ),
+        OutlinedButton(onPressed: onToday, child: const Text('Today')),
       ],
     );
   }

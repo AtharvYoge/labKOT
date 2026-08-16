@@ -31,14 +31,14 @@ class KitchenPrintService extends ChangeNotifier {
     KitchenPrintRouter? router,
     PrintHistoryService? history,
     PrintJobRepository? store,
-  })  : _documentBuilder =
-            documentBuilder ?? const KitchenPrintDocumentBuilder(),
-        _encoder = encoder ?? EscPosEncoder(),
-        _management = management ?? PrinterManagementService.instance,
-        _configuration = configuration ?? ConfigurationService.instance,
-        _router = router ?? const KitchenPrintRouter(),
-        _historyOverride = history,
-        _store = store ?? PrintJobRepository();
+  }) : _documentBuilder =
+           documentBuilder ?? const KitchenPrintDocumentBuilder(),
+       _encoder = encoder ?? EscPosEncoder(),
+       _management = management ?? PrinterManagementService.instance,
+       _configuration = configuration ?? ConfigurationService.instance,
+       _router = router ?? const KitchenPrintRouter(),
+       _historyOverride = history,
+       _store = store ?? PrintJobRepository();
 
   static final KitchenPrintService instance = KitchenPrintService();
 
@@ -59,16 +59,16 @@ class KitchenPrintService extends ChangeNotifier {
   List<KitchenPrintJob> get jobs => List.unmodifiable(_jobs);
 
   List<KitchenPrintJob> get failedJobs => [
-        for (final job in _jobs)
-          if (job.status == KitchenPrintJobStatus.failed) job,
-      ];
+    for (final job in _jobs)
+      if (job.status == KitchenPrintJobStatus.failed) job,
+  ];
 
   List<KitchenPrintJob> get activeJobs => [
-        for (final job in _jobs)
-          if (job.status == KitchenPrintJobStatus.queued ||
-              job.status == KitchenPrintJobStatus.printing)
-            job,
-      ];
+    for (final job in _jobs)
+      if (job.status == KitchenPrintJobStatus.queued ||
+          job.status == KitchenPrintJobStatus.printing)
+        job,
+  ];
 
   bool get isKitchenPrintingEnabled =>
       _configuration.features.isEnabled('kitchenPrinter');
@@ -151,10 +151,7 @@ class KitchenPrintService extends ChangeNotifier {
   }
 
   /// Resolves kitchen routes for [order] using current printer preferences.
-  List<KitchenPrintRoute> resolveRoutes(
-    OrderModel order, {
-    String? printerId,
-  }) {
+  List<KitchenPrintRoute> resolveRoutes(OrderModel order, {String? printerId}) {
     return _router.resolve(
       prefs: _configuration.printers,
       order: order,
@@ -267,7 +264,8 @@ class KitchenPrintService extends ChangeNotifier {
     final created = <KitchenPrintJob>[];
     final now = DateTime.now();
     final prefs = _configuration.printers;
-    final groupOnTicket = prefs.courseTicketsEnabled &&
+    final groupOnTicket =
+        prefs.courseTicketsEnabled &&
         !prefs.separateCourseTickets &&
         prefs.kitchenCourses.isNotEmpty;
 
@@ -284,8 +282,9 @@ class KitchenPrintService extends ChangeNotifier {
       }
 
       final routedOrder = route.applyTo(order);
-      final stationLabel = _configuration.workflow
-          .stationDisplayLabel(route.stationId);
+      final stationLabel = _configuration.workflow.stationDisplayLabel(
+        route.stationId,
+      );
       final job = KitchenPrintJob(
         id: KitchenPrintJob.nextId(),
         orderId: order.orderId,
@@ -370,10 +369,7 @@ class KitchenPrintService extends ChangeNotifier {
   }
 
   /// Re-queues a failed job (grants another attempt if exhausted).
-  Future<bool> retry(
-    String jobId, {
-    required OrderModel order,
-  }) async {
+  Future<bool> retry(String jobId, {required OrderModel order}) async {
     KitchenPrintJob? job;
     for (final candidate in _jobs) {
       if (candidate.id == jobId) {
@@ -436,9 +432,11 @@ class KitchenPrintService extends ChangeNotifier {
         ? order
         : order.copyWith(items: job.itemsSnapshot!);
     job.stationId ??= saved.stationId;
-    final stationLabel =
-        _configuration.workflow.stationDisplayLabel(job.stationId);
-    final groupOnTicket = prefs.courseTicketsEnabled &&
+    final stationLabel = _configuration.workflow.stationDisplayLabel(
+      job.stationId,
+    );
+    final groupOnTicket =
+        prefs.courseTicketsEnabled &&
         !prefs.separateCourseTickets &&
         prefs.kitchenCourses.isNotEmpty &&
         (job.courseId == null || job.courseId!.isEmpty);
@@ -455,8 +453,9 @@ class KitchenPrintService extends ChangeNotifier {
       reason: job.reason,
       groupByCourses: groupOnTicket,
       courses: prefs.kitchenCourses,
-      resolveCourse:
-          prefs.courseTicketsEnabled ? prefs.resolveCourseForItem : null,
+      resolveCourse: prefs.courseTicketsEnabled
+          ? prefs.resolveCourseForItem
+          : null,
     );
     final bytes = _encoder.encode(
       builder.buildDocument(
@@ -467,8 +466,9 @@ class KitchenPrintService extends ChangeNotifier {
         reason: job.reason,
         groupByCourses: groupOnTicket,
         courses: prefs.kitchenCourses,
-        resolveCourse:
-            prefs.courseTicketsEnabled ? prefs.resolveCourseForItem : null,
+        resolveCourse: prefs.courseTicketsEnabled
+            ? prefs.resolveCourseForItem
+            : null,
       ),
     );
     job.byteCount = bytes.length;

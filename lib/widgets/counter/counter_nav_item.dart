@@ -37,17 +37,14 @@ class CounterNavItem extends StatelessWidget {
     final label = Text(
       destination.label,
       style: Theme.of(context).textTheme.labelLarge?.copyWith(
-            color: foreground,
-            fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-          ),
+        color: foreground,
+        fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+      ),
     );
 
     Widget leading = icon;
     if (badgeCount != null && badgeCount! > 0) {
-      leading = Badge(
-        label: Text('$badgeCount'),
-        child: icon,
-      );
+      leading = Badge(label: Text('$badgeCount'), child: icon);
     }
 
     if (compact) {

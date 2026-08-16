@@ -1,10 +1,7 @@
 import '../runtime/component_id_resolver.dart';
 
 /// Input kind for a template prop field in the Workflow Builder inspector.
-enum WorkflowPropFieldKind {
-  text,
-  number,
-}
+enum WorkflowPropFieldKind { text, number }
 
 /// One editable prop declared by a [WorkflowNodeTemplate].
 class WorkflowPropField {
@@ -120,10 +117,7 @@ abstract final class WorkflowNodeTemplates {
   static WorkflowNodeTemplate forComponentId(String componentId) {
     final canonical = ComponentIdResolver.canonicalize(componentId.trim());
     return _templates[canonical] ??
-        WorkflowNodeTemplate(
-          componentId: canonical,
-          allowsDuplicates: true,
-        );
+        WorkflowNodeTemplate(componentId: canonical, allowsDuplicates: true);
   }
 
   static bool allowsDuplicates(String componentId) =>

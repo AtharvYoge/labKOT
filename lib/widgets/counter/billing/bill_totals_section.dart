@@ -5,11 +5,7 @@ import '../../../services/configuration/configuration_service.dart';
 
 /// Subtotal / GST / Grand Total block with strong total hierarchy.
 class BillTotalsSection extends StatelessWidget {
-  const BillTotalsSection({
-    super.key,
-    required this.order,
-    this.gstRate,
-  });
+  const BillTotalsSection({super.key, required this.order, this.gstRate});
 
   final OrderModel order;
   final double? gstRate;
@@ -23,11 +19,7 @@ class BillTotalsSection extends StatelessWidget {
       children: [
         Divider(color: colorScheme.outlineVariant),
         const SizedBox(height: 8),
-        _row(
-          context,
-          'Subtotal',
-          order.formattedTotal,
-        ),
+        _row(context, 'Subtotal', order.formattedTotal),
         const SizedBox(height: 6),
         _row(
           context,
@@ -45,17 +37,17 @@ class BillTotalsSection extends StatelessWidget {
             children: [
               Text(
                 'Grand Total',
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
+                style: Theme.of(
+                  context,
+                ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
               ),
               const Spacer(),
               Text(
                 order.formattedFinalTotal(rate: rate),
                 style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.w800,
-                      color: colorScheme.onPrimaryContainer,
-                    ),
+                  fontWeight: FontWeight.w800,
+                  color: colorScheme.onPrimaryContainer,
+                ),
               ),
             ],
           ),
@@ -68,15 +60,9 @@ class BillTotalsSection extends StatelessWidget {
     return Row(
       children: [
         Expanded(
-          child: Text(
-            label,
-            style: Theme.of(context).textTheme.bodyLarge,
-          ),
+          child: Text(label, style: Theme.of(context).textTheme.bodyLarge),
         ),
-        Text(
-          value,
-          style: Theme.of(context).textTheme.bodyLarge,
-        ),
+        Text(value, style: Theme.of(context).textTheme.bodyLarge),
       ],
     );
   }

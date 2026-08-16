@@ -9,10 +9,7 @@ import '../../studio/dashboard_canvas_controller.dart';
 /// Edits the Studio draft (title override, visibility, geometry). Persistence
 /// is owned by Studio Save → [ConfigurationService].
 class DashboardBuilderInspector extends StatefulWidget {
-  const DashboardBuilderInspector({
-    super.key,
-    required this.controller,
-  });
+  const DashboardBuilderInspector({super.key, required this.controller});
 
   final DashboardCanvasController controller;
 
@@ -121,16 +118,16 @@ class _EmptyState extends StatelessWidget {
         children: [
           Text(
             'Properties',
-            style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                  fontWeight: FontWeight.w800,
-                ),
+            style: Theme.of(
+              context,
+            ).textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 8),
           Text(
             'Select a canvas component to edit title, visibility, size, and position.',
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: colorScheme.onSurfaceVariant,
-                ),
+              color: colorScheme.onSurfaceVariant,
+            ),
           ),
         ],
       ),
@@ -171,29 +168,29 @@ class _InspectorBody extends StatelessWidget {
       children: [
         Text(
           'Properties',
-          style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                fontWeight: FontWeight.w800,
-              ),
+          style: Theme.of(
+            context,
+          ).textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w800),
         ),
         const SizedBox(height: 2),
         Text(
           defaultLabel,
-          style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
+          style: Theme.of(
+            context,
+          ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
         ),
         Text(
           selected.componentId,
           style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
         ),
         const SizedBox(height: 14),
         Text(
           'Title override',
-          style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
+          style: Theme.of(
+            context,
+          ).textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 6),
         TextField(
@@ -232,9 +229,9 @@ class _InspectorBody extends StatelessWidget {
         const SizedBox(height: 8),
         Text(
           'Position',
-          style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
+          style: Theme.of(
+            context,
+          ).textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 6),
         Row(
@@ -263,9 +260,9 @@ class _InspectorBody extends StatelessWidget {
         const SizedBox(height: 10),
         Text(
           'Size',
-          style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
+          style: Theme.of(
+            context,
+          ).textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 6),
         Row(
@@ -302,24 +299,15 @@ class _InspectorBody extends StatelessWidget {
         const SizedBox(height: 12),
         Text(
           'Metadata',
-          style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
+          style: Theme.of(
+            context,
+          ).textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 8),
         _MetaRow(label: 'Registry ID', value: selected.componentId),
-        _MetaRow(
-          label: 'Category',
-          value: descriptor?.category ?? '—',
-        ),
-        _MetaRow(
-          label: 'Group',
-          value: descriptor?.groupLabel ?? '—',
-        ),
-        _MetaRow(
-          label: 'Default label',
-          value: defaultLabel,
-        ),
+        _MetaRow(label: 'Category', value: descriptor?.category ?? '—'),
+        _MetaRow(label: 'Group', value: descriptor?.groupLabel ?? '—'),
+        _MetaRow(label: 'Default label', value: defaultLabel),
         _MetaRow(
           label: 'Description',
           value: (descriptor?.description?.trim().isNotEmpty ?? false)
@@ -336,9 +324,9 @@ class _InspectorBody extends StatelessWidget {
           Text(
             'Draft section metadata',
             style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
+              fontWeight: FontWeight.w700,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
           ),
           const SizedBox(height: 4),
           for (final entry in draftMetadata.entries)
@@ -368,16 +356,13 @@ class _MetaRow extends StatelessWidget {
             child: Text(
               label,
               style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    color: muted,
-                    fontWeight: FontWeight.w600,
-                  ),
+                color: muted,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
           Expanded(
-            child: Text(
-              value,
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
+            child: Text(value, style: Theme.of(context).textTheme.bodySmall),
           ),
         ],
       ),

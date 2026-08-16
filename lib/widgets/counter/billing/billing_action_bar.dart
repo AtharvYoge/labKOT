@@ -53,11 +53,7 @@ class BillingActionBar extends StatelessWidget {
         if (stacked) {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              payButton,
-              const SizedBox(height: 10),
-              printButton,
-            ],
+            children: [payButton, const SizedBox(height: 10), printButton],
           );
         }
 

@@ -54,24 +54,14 @@ class MenuData {
       name: 'Pasta Alfredo',
       price: 13.75,
     ),
-    MenuItem(
-      id: 'd1',
-      categoryId: 'drinks',
-      name: 'Iced Tea',
-      price: 2.99,
-    ),
+    MenuItem(id: 'd1', categoryId: 'drinks', name: 'Iced Tea', price: 2.99),
     MenuItem(
       id: 'd2',
       categoryId: 'drinks',
       name: 'Fresh Lime Soda',
       price: 3.50,
     ),
-    MenuItem(
-      id: 'd3',
-      categoryId: 'drinks',
-      name: 'Mango Lassi',
-      price: 4.25,
-    ),
+    MenuItem(id: 'd3', categoryId: 'drinks', name: 'Mango Lassi', price: 4.25),
     MenuItem(
       id: 'de1',
       categoryId: 'desserts',

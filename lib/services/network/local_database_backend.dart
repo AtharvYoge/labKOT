@@ -95,7 +95,10 @@ class LocalDatabaseBackend implements OrderBackend {
     final orders = await _orderRepository.fetchOrders();
     for (final order in orders) {
       if (order.tableNumber == tableNumber && order.diningStartedAt == null) {
-        await _orderRepository.updateDiningStartedAt(order.orderId, DateTime.now());
+        await _orderRepository.updateDiningStartedAt(
+          order.orderId,
+          DateTime.now(),
+        );
         break;
       }
     }

@@ -3,17 +3,11 @@ import 'order_service.dart';
 
 /// Waiter-side table lifecycle after the kitchen finishes cooking.
 class WaiterWorkflow {
-  static Future<void> markFoodDelivered(
-    OrderService service,
-    int tableNumber,
-  ) {
+  static Future<void> markFoodDelivered(OrderService service, int tableNumber) {
     return service.markFoodDelivered(tableNumber);
   }
 
-  static Future<void> markBillRequested(
-    OrderService service,
-    int tableNumber,
-  ) {
+  static Future<void> markBillRequested(OrderService service, int tableNumber) {
     return service.markBillRequested(tableNumber);
   }
 

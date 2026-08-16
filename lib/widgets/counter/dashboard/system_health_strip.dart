@@ -54,13 +54,13 @@ class _HealthChip extends StatelessWidget {
     final color = neutral
         ? Theme.of(context).colorScheme.onSurfaceVariant
         : ok
-            ? Colors.green.shade700
-            : Colors.orange.shade800;
+        ? Colors.green.shade700
+        : Colors.orange.shade800;
     final bg = neutral
         ? Theme.of(context).colorScheme.surfaceContainerHighest
         : ok
-            ? Colors.green.withValues(alpha: 0.12)
-            : Colors.orange.withValues(alpha: 0.12);
+        ? Colors.green.withValues(alpha: 0.12)
+        : Colors.orange.withValues(alpha: 0.12);
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
@@ -71,9 +71,9 @@ class _HealthChip extends StatelessWidget {
       child: Text(
         label,
         style: Theme.of(context).textTheme.labelLarge?.copyWith(
-              color: color,
-              fontWeight: FontWeight.w600,
-            ),
+          color: color,
+          fontWeight: FontWeight.w600,
+        ),
       ),
     );
   }

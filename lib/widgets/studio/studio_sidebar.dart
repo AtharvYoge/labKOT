@@ -31,10 +31,10 @@ class StudioSidebar extends StatelessWidget {
             child: Text(
               'STUDIO',
               style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    letterSpacing: 1.2,
-                    fontWeight: FontWeight.w800,
-                    color: colorScheme.onSurfaceVariant,
-                  ),
+                letterSpacing: 1.2,
+                fontWeight: FontWeight.w800,
+                color: colorScheme.onSurfaceVariant,
+              ),
             ),
           ),
           for (final section in StudioSectionX.activeSections)
@@ -49,10 +49,10 @@ class StudioSidebar extends StatelessWidget {
             child: Text(
               'COMING SOON',
               style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    letterSpacing: 1.0,
-                    fontWeight: FontWeight.w700,
-                    color: colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
-                  ),
+                letterSpacing: 1.0,
+                fontWeight: FontWeight.w700,
+                color: colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
+              ),
             ),
           ),
           for (final section in StudioSectionX.comingSoonSections)
@@ -87,8 +87,8 @@ class _NavTile extends StatelessWidget {
     final fg = !enabled
         ? colorScheme.onSurfaceVariant.withValues(alpha: 0.45)
         : selected
-            ? colorScheme.onSecondaryContainer
-            : colorScheme.onSurfaceVariant;
+        ? colorScheme.onSecondaryContainer
+        : colorScheme.onSurfaceVariant;
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
@@ -108,19 +108,17 @@ class _NavTile extends StatelessWidget {
                   child: Text(
                     section.label,
                     style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                          color: fg,
-                          fontWeight:
-                              selected ? FontWeight.w700 : FontWeight.w500,
-                        ),
+                      color: fg,
+                      fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                    ),
                   ),
                 ),
                 if (!enabled)
                   Text(
                     'Soon',
-                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          color: fg,
-                          fontSize: 10,
-                        ),
+                    style: Theme.of(
+                      context,
+                    ).textTheme.labelSmall?.copyWith(color: fg, fontSize: 10),
                   ),
               ],
             ),

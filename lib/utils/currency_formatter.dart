@@ -11,10 +11,7 @@ class CurrencyFormatter {
   /// Formats [amount] using [currency] (defaults to [CurrencyFormatter.currency]).
   ///
   /// INR examples: `₹1,250.00`, `₹48,500.00`, `₹1,25,000.00`
-  static String format(
-    double amount, {
-    RestaurantCurrency? currency,
-  }) {
+  static String format(double amount, {RestaurantCurrency? currency}) {
     final code = currency ?? CurrencyFormatter.currency;
     final negative = amount < 0;
     final abs = amount.abs();

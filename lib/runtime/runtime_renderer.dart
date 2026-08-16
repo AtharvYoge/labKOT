@@ -32,10 +32,8 @@ class _CacheKey {
 /// Invalidates caches when [configurationVersion] changes or when
 /// [invalidateCache] / [onConfigurationUpdated] is called.
 class RuntimeRenderer {
-  RuntimeRenderer({
-    RenderRegistry? registry,
-    RendererFactory? factory,
-  }) : registry = registry ?? RenderRegistry() {
+  RuntimeRenderer({RenderRegistry? registry, RendererFactory? factory})
+    : registry = registry ?? RenderRegistry() {
     this.factory = factory ?? RendererFactory(this.registry);
   }
 
@@ -61,10 +59,7 @@ class RuntimeRenderer {
   }
 
   /// Renders a single component (visibility + feature gates applied).
-  Widget? renderComponent(
-    RenderContext context,
-    RenderComponent component,
-  ) {
+  Widget? renderComponent(RenderContext context, RenderComponent component) {
     if (!_shouldRender(context, component)) return null;
     Widget? widget = factory.create(context, component);
     if (widget == null) return null;
@@ -129,13 +124,12 @@ class RuntimeRenderer {
     RenderContext context,
     List<RenderComponent> components,
   ) {
-    final filtered = components
-        .where((c) => _shouldRender(context, c))
-        .map(
-          (c) => c.copyWith(id: ComponentIdResolver.canonicalize(c.id)),
-        )
-        .toList()
-      ..sort((a, b) => a.order.compareTo(b.order));
+    final filtered =
+        components
+            .where((c) => _shouldRender(context, c))
+            .map((c) => c.copyWith(id: ComponentIdResolver.canonicalize(c.id)))
+            .toList()
+          ..sort((a, b) => a.order.compareTo(b.order));
     return List.unmodifiable(filtered);
   }
 

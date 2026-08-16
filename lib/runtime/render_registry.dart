@@ -4,10 +4,8 @@ import 'render_component.dart';
 import 'render_context.dart';
 
 /// Builds a Flutter widget from layout metadata + [RenderContext].
-typedef RenderWidgetBuilder = Widget Function(
-  RenderContext context,
-  RenderComponent component,
-);
+typedef RenderWidgetBuilder =
+    Widget Function(RenderContext context, RenderComponent component);
 
 /// Optional typed builder class for packages that prefer OOP registration.
 abstract class RenderComponentBuilder {

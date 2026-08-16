@@ -17,7 +17,10 @@ class ElapsedTimeFormatter {
   static String waitingLabel(Duration elapsed) => 'Waiting ${format(elapsed)}';
 
   /// True when the order has waited longer than [threshold].
-  static bool isLongWait(Duration elapsed, {Duration threshold = const Duration(minutes: 15)}) {
+  static bool isLongWait(
+    Duration elapsed, {
+    Duration threshold = const Duration(minutes: 15),
+  }) {
     return elapsed >= threshold;
   }
 }

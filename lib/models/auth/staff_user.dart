@@ -43,23 +43,23 @@ class StaffUser {
   }
 
   Map<String, dynamic> toJson() => {
-        'userId': userId,
-        'displayName': displayName,
-        'role': role.storageValue,
-        'isActive': isActive,
-        // Never expose hash/salt over LAN in me/login responses.
-      };
+    'userId': userId,
+    'displayName': displayName,
+    'role': role.storageValue,
+    'isActive': isActive,
+    // Never expose hash/salt over LAN in me/login responses.
+  };
 
   Map<String, Object?> toMap() => {
-        'user_id': userId,
-        'display_name': displayName,
-        'role': role.storageValue,
-        'pin_hash': pinHash,
-        'pin_salt': pinSalt,
-        'is_active': isActive ? 1 : 0,
-        'created_at': createdAt?.millisecondsSinceEpoch,
-        'updated_at': updatedAt?.millisecondsSinceEpoch,
-      };
+    'user_id': userId,
+    'display_name': displayName,
+    'role': role.storageValue,
+    'pin_hash': pinHash,
+    'pin_salt': pinSalt,
+    'is_active': isActive ? 1 : 0,
+    'created_at': createdAt?.millisecondsSinceEpoch,
+    'updated_at': updatedAt?.millisecondsSinceEpoch,
+  };
 
   factory StaffUser.fromMap(Map<String, Object?> map) {
     return StaffUser(
@@ -118,16 +118,16 @@ class StaffSession {
       StaffPermissionCatalog.allows(role, permission);
 
   Map<String, dynamic> toPublicJson() => {
-        'sessionId': sessionId,
-        'userId': userId,
-        'role': role.storageValue,
-        'displayName': displayName,
-        'token': token,
-        'createdAt': createdAt.millisecondsSinceEpoch,
-        'expiresAt': expiresAt.millisecondsSinceEpoch,
-        if (deviceLabel != null) 'deviceLabel': deviceLabel,
-        if (appFlavor != null) 'appFlavor': appFlavor,
-      };
+    'sessionId': sessionId,
+    'userId': userId,
+    'role': role.storageValue,
+    'displayName': displayName,
+    'token': token,
+    'createdAt': createdAt.millisecondsSinceEpoch,
+    'expiresAt': expiresAt.millisecondsSinceEpoch,
+    if (deviceLabel != null) 'deviceLabel': deviceLabel,
+    if (appFlavor != null) 'appFlavor': appFlavor,
+  };
 
   factory StaffSession.fromPublicJson(Map<String, dynamic> json) {
     return StaffSession(

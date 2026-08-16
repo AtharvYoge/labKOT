@@ -8,15 +8,15 @@ import '../network/server_config.dart';
 /// LAN client for remote AI insights (read-only GET).
 class AiInsightsClient {
   AiInsightsClient({http.Client? httpClient})
-      : _http = httpClient ?? http.Client(),
-        _owned = httpClient == null;
+    : _http = httpClient ?? http.Client(),
+      _owned = httpClient == null;
 
   final http.Client _http;
   final bool _owned;
 
   Uri get _uri => Uri.parse(
-        'http://${ServerConfig.host}:${ServerConfig.port}/api/owner/insights',
-      );
+    'http://${ServerConfig.host}:${ServerConfig.port}/api/owner/insights',
+  );
 
   Future<AiInsightsSnapshot?> fetchInsights({
     Duration timeout = const Duration(seconds: 8),

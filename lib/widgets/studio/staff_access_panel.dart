@@ -75,25 +75,26 @@ class _StaffAccessPanelState extends State<StaffAccessPanel> {
 
   @override
   Widget build(BuildContext context) {
-    final enabled =
-        ConfigurationService.instance.features.isEnabled('staffAuth');
+    final enabled = ConfigurationService.instance.features.isEnabled(
+      'staffAuth',
+    );
 
     return ListView(
       padding: const EdgeInsets.all(20),
       children: [
         Text(
           'Staff Access',
-          style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.w800,
-              ),
+          style: Theme.of(
+            context,
+          ).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
         ),
         const SizedBox(height: 8),
         Text(
           enabled
               ? 'Staff Auth is ON. PIN sessions are stored locally on this '
-                  'master — no cloud required.'
+                    'master — no cloud required.'
               : 'Staff Auth is OFF. Enable it under Features to require PIN '
-                  'sign-in. Local restaurant workflows stay open until then.',
+                    'sign-in. Local restaurant workflows stay open until then.',
           style: Theme.of(context).textTheme.bodyMedium,
         ),
         const SizedBox(height: 16),
@@ -117,9 +118,9 @@ class _StaffAccessPanelState extends State<StaffAccessPanel> {
           else ...[
             Text(
               'Roster',
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
+              style: Theme.of(
+                context,
+              ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 8),
             for (final user in _users)
@@ -144,9 +145,9 @@ class _StaffAccessPanelState extends State<StaffAccessPanel> {
             const SizedBox(height: 16),
             Text(
               'Add staff',
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
+              style: Theme.of(
+                context,
+              ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 8),
             TextField(
@@ -187,16 +188,10 @@ class _StaffAccessPanelState extends State<StaffAccessPanel> {
               },
             ),
             const SizedBox(height: 12),
-            FilledButton(
-              onPressed: _addUser,
-              child: const Text('Add user'),
-            ),
+            FilledButton(onPressed: _addUser, child: const Text('Add user')),
           ],
         ],
-        if (_message != null) ...[
-          const SizedBox(height: 12),
-          Text(_message!),
-        ],
+        if (_message != null) ...[const SizedBox(height: 12), Text(_message!)],
       ],
     );
   }

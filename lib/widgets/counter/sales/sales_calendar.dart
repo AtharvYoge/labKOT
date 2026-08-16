@@ -27,11 +27,17 @@ class SalesCalendar extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final today = DateTime.now();
     final todayDate = DateTime(today.year, today.month, today.day);
-    final daysInMonth =
-        DateTime(visibleMonth.year, visibleMonth.month + 1, 0).day;
+    final daysInMonth = DateTime(
+      visibleMonth.year,
+      visibleMonth.month + 1,
+      0,
+    ).day;
     // Monday = 1 … Sunday = 7 → leading blanks for Mon-start grid.
-    final firstWeekday =
-        DateTime(visibleMonth.year, visibleMonth.month, 1).weekday;
+    final firstWeekday = DateTime(
+      visibleMonth.year,
+      visibleMonth.month,
+      1,
+    ).weekday;
     final leading = firstWeekday - 1;
     final totalCells = leading + daysInMonth;
     final rows = (totalCells / 7).ceil();
@@ -48,9 +54,9 @@ class SalesCalendar extends StatelessWidget {
                     day,
                     textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          fontWeight: FontWeight.w700,
-                          color: colorScheme.onSurfaceVariant,
-                        ),
+                      fontWeight: FontWeight.w700,
+                      color: colorScheme.onSurfaceVariant,
+                    ),
                   ),
                 ),
             ],
@@ -97,7 +103,8 @@ class SalesCalendar extends StatelessWidget {
     final date = DateTime(visibleMonth.year, visibleMonth.month, dayNum);
     final isFuture = date.isAfter(todayDate);
     final isToday = date == todayDate;
-    final isSelected = date.year == selectedDate.year &&
+    final isSelected =
+        date.year == selectedDate.year &&
         date.month == selectedDate.month &&
         date.day == selectedDate.day;
     final stats = dayStats[dayNum];
@@ -138,39 +145,39 @@ class SalesCalendar extends StatelessWidget {
                 Text(
                   '$dayNum',
                   style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: isFuture
-                            ? colorScheme.onSurfaceVariant
-                                .withValues(alpha: 0.45)
-                            : colorScheme.onSurface,
-                      ),
+                    fontWeight: FontWeight.w700,
+                    color: isFuture
+                        ? colorScheme.onSurfaceVariant.withValues(alpha: 0.45)
+                        : colorScheme.onSurface,
+                  ),
                 ),
                 const Spacer(),
                 if (!isFuture && hasSales) ...[
                   Text(
                     CurrencyFormatter.format(stats!.revenue),
                     style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          fontWeight: FontWeight.w600,
-                          fontSize: 10,
-                          color: colorScheme.onSurface,
-                        ),
+                      fontWeight: FontWeight.w600,
+                      fontSize: 10,
+                      color: colorScheme.onSurface,
+                    ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
                   Text(
                     '${stats.orderCount}',
                     style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          fontSize: 9,
-                          color: colorScheme.onSurfaceVariant,
-                        ),
+                      fontSize: 9,
+                      color: colorScheme.onSurfaceVariant,
+                    ),
                   ),
                 ] else if (!isFuture)
                   Text(
                     '—',
                     style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          color: colorScheme.onSurfaceVariant
-                              .withValues(alpha: 0.5),
-                        ),
+                      color: colorScheme.onSurfaceVariant.withValues(
+                        alpha: 0.5,
+                      ),
+                    ),
                   ),
               ],
             ),

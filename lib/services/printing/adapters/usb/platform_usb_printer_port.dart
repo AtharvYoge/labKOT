@@ -9,7 +9,7 @@ import 'usb_printer_port.dart';
 /// Other platforms: [isSupported] is false; list/open/write fail clearly.
 class PlatformUsbPrinterPort implements UsbPrinterPort {
   PlatformUsbPrinterPort({MethodChannel? channel})
-      : _channel = channel ?? const MethodChannel(_channelName);
+    : _channel = channel ?? const MethodChannel(_channelName);
 
   static const _channelName = 'labkot/usb_printer';
 
@@ -50,10 +50,9 @@ class PlatformUsbPrinterPort implements UsbPrinterPort {
   @override
   Future<bool> requestPermission(String deviceId) async {
     try {
-      final result = await _channel.invokeMethod<bool>(
-        'requestPermission',
-        {'deviceId': deviceId},
-      );
+      final result = await _channel.invokeMethod<bool>('requestPermission', {
+        'deviceId': deviceId,
+      });
       return result ?? false;
     } on MissingPluginException {
       return false;
@@ -69,13 +68,10 @@ class PlatformUsbPrinterPort implements UsbPrinterPort {
 
   @override
   Future<int> write(String deviceId, Uint8List bytes) async {
-    final result = await _channel.invokeMethod<int>(
-      'write',
-      {
-        'deviceId': deviceId,
-        'bytes': bytes,
-      },
-    );
+    final result = await _channel.invokeMethod<int>('write', {
+      'deviceId': deviceId,
+      'bytes': bytes,
+    });
     return result ?? 0;
   }
 

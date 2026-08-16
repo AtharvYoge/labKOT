@@ -26,8 +26,7 @@ class QuikotHealthReport {
   final String? ackId;
   final String? message;
 
-  bool get isHealthy =>
-      connected && paired && heartbeatOk && commandOk;
+  bool get isHealthy => connected && paired && heartbeatOk && commandOk;
 
   List<String> get failingChecks {
     final out = <String>[];
@@ -53,6 +52,5 @@ class QuikotOnboardingResult {
   final QuikotHealthReport? health;
   final String? message;
 
-  bool get succeeded =>
-      paired && (health == null || health!.isHealthy);
+  bool get succeeded => paired && (health == null || health!.isHealthy);
 }

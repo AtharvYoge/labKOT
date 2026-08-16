@@ -7,10 +7,7 @@ import '../../studio/workflow_canvas_controller.dart';
 ///
 /// Catalog lives in workflow metadata; printers assign via [SavedPrinter.stationId].
 class KitchenStationsEditor extends StatelessWidget {
-  const KitchenStationsEditor({
-    super.key,
-    required this.controller,
-  });
+  const KitchenStationsEditor({super.key, required this.controller});
 
   final WorkflowCanvasController controller;
 
@@ -131,8 +128,7 @@ class KitchenStationsEditor extends StatelessWidget {
                   for (final station in stations)
                     InputChip(
                       label: Text('${station.label} (${station.id})'),
-                      onPressed: () =>
-                          _editStation(context, existing: station),
+                      onPressed: () => _editStation(context, existing: station),
                       onDeleted: () =>
                           controller.removeKitchenStation(station.id),
                     ),

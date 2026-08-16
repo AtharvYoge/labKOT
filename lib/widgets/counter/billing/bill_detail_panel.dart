@@ -70,10 +70,8 @@ class BillDetailPanel extends StatelessWidget {
                   children: [
                     Text(
                       '${ConfigurationService.instance.entities.label('table')} ${table.number}',
-                      style:
-                          Theme.of(context).textTheme.headlineSmall?.copyWith(
-                                fontWeight: FontWeight.w800,
-                              ),
+                      style: Theme.of(context).textTheme.headlineSmall
+                          ?.copyWith(fontWeight: FontWeight.w800),
                     ),
                     const SizedBox(height: 2),
                     Text(
@@ -84,8 +82,8 @@ class BillDetailPanel extends StatelessWidget {
                           'Bill ${DateTimeFormatter.to12HourTime(order.billRequestedAt!)}',
                       ].join(' · '),
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: colorScheme.onSurfaceVariant,
-                          ),
+                        color: colorScheme.onSurfaceVariant,
+                      ),
                     ),
                   ],
                 ),
@@ -117,9 +115,7 @@ class BillDetailPanel extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
           decoration: BoxDecoration(
             color: colorScheme.surface,
-            border: Border(
-              top: BorderSide(color: colorScheme.outlineVariant),
-            ),
+            border: Border(top: BorderSide(color: colorScheme.outlineVariant)),
           ),
           child: BillingActionBar(
             onPrint: onPrint,

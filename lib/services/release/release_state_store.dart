@@ -50,8 +50,9 @@ class ReleaseStateStore {
       }
       final onb = map['onboarding'];
       if (onb is Map) {
-        _onboarding =
-            OnboardingProgress.fromJson(Map<String, dynamic>.from(onb));
+        _onboarding = OnboardingProgress.fromJson(
+          Map<String, dynamic>.from(onb),
+        );
       }
     } catch (_) {
       // Corrupt file — keep defaults; do not block boot.

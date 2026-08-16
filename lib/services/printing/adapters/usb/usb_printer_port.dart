@@ -28,12 +28,12 @@ class UsbPrinterDeviceInfo {
   }
 
   Map<String, Object?> toMap() => {
-        'deviceId': deviceId,
-        'displayName': displayName,
-        'vendorId': vendorId,
-        'productId': productId,
-        'hasPermission': hasPermission,
-      };
+    'deviceId': deviceId,
+    'displayName': displayName,
+    'vendorId': vendorId,
+    'productId': productId,
+    'hasPermission': hasPermission,
+  };
 }
 
 /// Low-level USB transport for already-encoded ESC/POS bytes.

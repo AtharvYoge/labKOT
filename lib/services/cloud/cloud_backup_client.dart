@@ -69,8 +69,8 @@ class MemoryCloudBackupClient implements CloudBackupClient {
   @override
   Future<void> putSale(Map<String, dynamic> saleJson) async {
     _maybeFail();
-    final saleId = saleJson['sale_id']?.toString() ??
-        saleJson['saleId']?.toString();
+    final saleId =
+        saleJson['sale_id']?.toString() ?? saleJson['saleId']?.toString();
     if (saleId == null || saleId.isEmpty) {
       throw StateError('sale payload missing sale_id');
     }
@@ -117,15 +117,17 @@ class HttpCloudBackupClient implements CloudBackupClient {
 
   @override
   Future<CloudConfigHead?> fetchConfigurationHead() async {
-    final response =
-        await _http.get(_uri('/configuration/head')).timeout(timeout);
+    final response = await _http
+        .get(_uri('/configuration/head'))
+        .timeout(timeout);
     if (response.statusCode == 404) return null;
     if (response.statusCode != 200) {
       throw StateError('cloud head failed: HTTP ${response.statusCode}');
     }
     final body = jsonDecode(response.body) as Map<String, dynamic>;
     return CloudConfigHead(
-      configurationVersion: (body['configurationVersion'] as num?)?.toInt() ?? 0,
+      configurationVersion:
+          (body['configurationVersion'] as num?)?.toInt() ?? 0,
       updatedAt: body['updatedAt'] == null
           ? null
           : DateTime.fromMillisecondsSinceEpoch(
@@ -138,8 +140,7 @@ class HttpCloudBackupClient implements CloudBackupClient {
 
   @override
   Future<CloudConfigEnvelope?> fetchConfiguration() async {
-    final response =
-        await _http.get(_uri('/configuration')).timeout(timeout);
+    final response = await _http.get(_uri('/configuration')).timeout(timeout);
     if (response.statusCode == 404) return null;
     if (response.statusCode != 200) {
       throw StateError('cloud config get failed: HTTP ${response.statusCode}');
@@ -170,9 +171,8 @@ class HttpCloudBackupClient implements CloudBackupClient {
 
   @override
   Future<void> putSale(Map<String, dynamic> saleJson) async {
-    final saleId = saleJson['sale_id']?.toString() ??
-        saleJson['saleId']?.toString() ??
-        '';
+    final saleId =
+        saleJson['sale_id']?.toString() ?? saleJson['saleId']?.toString() ?? '';
     if (saleId.isEmpty) {
       throw StateError('sale payload missing sale_id');
     }

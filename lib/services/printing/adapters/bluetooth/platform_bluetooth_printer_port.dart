@@ -8,7 +8,7 @@ import 'bluetooth_printer_port.dart';
 /// Android: BluetoothAdapter + RFCOMM SPP UUID. Other platforms: unsupported.
 class PlatformBluetoothPrinterPort implements BluetoothPrinterPort {
   PlatformBluetoothPrinterPort({MethodChannel? channel})
-      : _channel = channel ?? const MethodChannel(_channelName);
+    : _channel = channel ?? const MethodChannel(_channelName);
 
   static const _channelName = 'labkot/bt_printer';
 
@@ -36,13 +36,10 @@ class PlatformBluetoothPrinterPort implements BluetoothPrinterPort {
     Duration scanDuration = const Duration(seconds: 4),
   }) async {
     try {
-      final raw = await _channel.invokeMethod<List<dynamic>>(
-        'listDevices',
-        {
-          'includeUnbondedScan': includeUnbondedScan,
-          'scanMs': scanDuration.inMilliseconds,
-        },
-      );
+      final raw = await _channel.invokeMethod<List<dynamic>>('listDevices', {
+        'includeUnbondedScan': includeUnbondedScan,
+        'scanMs': scanDuration.inMilliseconds,
+      });
       if (raw == null) return const [];
       return [
         for (final entry in raw)
@@ -73,10 +70,9 @@ class PlatformBluetoothPrinterPort implements BluetoothPrinterPort {
   @override
   Future<bool> pair(String address) async {
     try {
-      final result = await _channel.invokeMethod<bool>(
-        'pair',
-        {'address': address},
-      );
+      final result = await _channel.invokeMethod<bool>('pair', {
+        'address': address,
+      });
       return result ?? false;
     } on MissingPluginException {
       return false;
@@ -88,10 +84,9 @@ class PlatformBluetoothPrinterPort implements BluetoothPrinterPort {
   @override
   Future<bool> isBonded(String address) async {
     try {
-      final result = await _channel.invokeMethod<bool>(
-        'isBonded',
-        {'address': address},
-      );
+      final result = await _channel.invokeMethod<bool>('isBonded', {
+        'address': address,
+      });
       return result ?? false;
     } on MissingPluginException {
       return false;
@@ -105,13 +100,10 @@ class PlatformBluetoothPrinterPort implements BluetoothPrinterPort {
     String address, {
     Duration timeout = const Duration(seconds: 8),
   }) async {
-    await _channel.invokeMethod<void>(
-      'open',
-      {
-        'address': address,
-        'timeoutMs': timeout.inMilliseconds,
-      },
-    );
+    await _channel.invokeMethod<void>('open', {
+      'address': address,
+      'timeoutMs': timeout.inMilliseconds,
+    });
   }
 
   @override
@@ -120,14 +112,11 @@ class PlatformBluetoothPrinterPort implements BluetoothPrinterPort {
     Uint8List bytes, {
     Duration timeout = const Duration(seconds: 5),
   }) async {
-    final result = await _channel.invokeMethod<int>(
-      'write',
-      {
-        'address': address,
-        'bytes': bytes,
-        'timeoutMs': timeout.inMilliseconds,
-      },
-    );
+    final result = await _channel.invokeMethod<int>('write', {
+      'address': address,
+      'bytes': bytes,
+      'timeoutMs': timeout.inMilliseconds,
+    });
     return result ?? 0;
   }
 
@@ -176,8 +165,7 @@ class FakeBluetoothPrinterPort implements BluetoothPrinterPort {
     if (!includeUnbondedScan) {
       return [
         for (final d in devices)
-          if (d.bonded || bondedAddresses.contains(d.address.toUpperCase()))
-            d,
+          if (d.bonded || bondedAddresses.contains(d.address.toUpperCase())) d,
       ];
     }
     return List.unmodifiable(devices);

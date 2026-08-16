@@ -25,8 +25,7 @@ class SalesPage extends StatefulWidget {
 }
 
 class _SalesPageState extends State<SalesPage> {
-  late final SaleRepository _sales =
-      widget.saleRepository ?? SaleRepository();
+  late final SaleRepository _sales = widget.saleRepository ?? SaleRepository();
 
   OrderService? _orderService;
 
@@ -87,11 +86,7 @@ class _SalesPageState extends State<SalesPage> {
       _error = null;
     });
     try {
-      await Future.wait([
-        _loadToday(),
-        _loadMonth(),
-        _loadSelectedDay(),
-      ]);
+      await Future.wait([_loadToday(), _loadMonth(), _loadSelectedDay()]);
       if (!mounted || gen != _loadGeneration) return;
       setState(() => _loading = false);
     } catch (e) {
@@ -147,8 +142,7 @@ class _SalesPageState extends State<SalesPage> {
 
   Future<void> _shiftMonth(int delta) async {
     setState(() {
-      _visibleMonth =
-          DateTime(_visibleMonth.year, _visibleMonth.month + delta);
+      _visibleMonth = DateTime(_visibleMonth.year, _visibleMonth.month + delta);
     });
     await _loadMonth();
   }
@@ -192,8 +186,8 @@ class _SalesPageState extends State<SalesPage> {
         final kpiColumns = wide
             ? 4
             : medium
-                ? 2
-                : 1;
+            ? 2
+            : 1;
 
         return CustomScrollView(
           slivers: [

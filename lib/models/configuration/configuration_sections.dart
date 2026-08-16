@@ -5,11 +5,7 @@ import '../order_item.dart';
 import '../printing/printer_types.dart';
 
 /// Theme preference stored in branding configuration.
-enum AppThemeMode {
-  light,
-  dark,
-  system,
-}
+enum AppThemeMode { light, dark, system }
 
 /// Restaurant identity & compliance profile (Part 1).
 class RestaurantConfiguration {
@@ -58,6 +54,18 @@ class RestaurantConfiguration {
     return taxPercent / 100.0;
   }
 
+  /// Chrome-safe restaurant name from the saved Studio snapshot.
+  ///
+  /// Empty, whitespace-only, or factory-default values fall back to LabKOT.
+  /// This is derived from [name] — it is not a second configuration field.
+  String get displayName {
+    final trimmed = name.trim();
+    if (trimmed.isEmpty || trimmed == RestaurantConfiguration.defaults().name) {
+      return 'LabKOT';
+    }
+    return trimmed;
+  }
+
   final String invoicePrefix;
   final String invoiceFooter;
 
@@ -77,41 +85,41 @@ class RestaurantConfiguration {
   final String? paymentQrBase64;
 
   factory RestaurantConfiguration.defaults() => const RestaurantConfiguration(
-        name: 'LabKOT Restaurant',
-        address: '',
-        gstNumber: '',
-        fssaiNumber: '',
-        phone: '',
-        email: '',
-        website: '',
-        currencyCode: 'INR',
-        timezone: 'Asia/Kolkata',
-        taxPercent: 5.0,
-        invoicePrefix: 'INV-',
-        invoiceFooter: 'Thank you for dining with us.',
-        businessHoursJson: '{}',
-      );
+    name: 'LabKOT Restaurant',
+    address: '',
+    gstNumber: '',
+    fssaiNumber: '',
+    phone: '',
+    email: '',
+    website: '',
+    currencyCode: 'INR',
+    timezone: 'Asia/Kolkata',
+    taxPercent: 5.0,
+    invoicePrefix: 'INV-',
+    invoiceFooter: 'Thank you for dining with us.',
+    businessHoursJson: '{}',
+  );
 
   Map<String, dynamic> toJson() => {
-        'name': name,
-        'logoBase64': logoBase64,
-        'address': address,
-        'gstNumber': gstNumber,
-        'fssaiNumber': fssaiNumber,
-        'phone': phone,
-        'email': email,
-        'website': website,
-        'currencyCode': currencyCode,
-        'timezone': timezone,
-        'taxPercent': taxPercent,
-        'invoicePrefix': invoicePrefix,
-        'invoiceFooter': invoiceFooter,
-        'businessHoursJson': businessHoursJson,
-        'upiPa': upiPa,
-        'upiPn': upiPn,
-        'paymentUri': paymentUri,
-        'paymentQrBase64': paymentQrBase64,
-      };
+    'name': name,
+    'logoBase64': logoBase64,
+    'address': address,
+    'gstNumber': gstNumber,
+    'fssaiNumber': fssaiNumber,
+    'phone': phone,
+    'email': email,
+    'website': website,
+    'currencyCode': currencyCode,
+    'timezone': timezone,
+    'taxPercent': taxPercent,
+    'invoicePrefix': invoicePrefix,
+    'invoiceFooter': invoiceFooter,
+    'businessHoursJson': businessHoursJson,
+    'upiPa': upiPa,
+    'upiPn': upiPn,
+    'paymentUri': paymentUri,
+    'paymentQrBase64': paymentQrBase64,
+  };
 
   factory RestaurantConfiguration.fromJson(Map<String, dynamic> json) {
     final defaults = RestaurantConfiguration.defaults();
@@ -126,7 +134,8 @@ class RestaurantConfiguration {
       website: json['website'] as String? ?? defaults.website,
       currencyCode: json['currencyCode'] as String? ?? defaults.currencyCode,
       timezone: json['timezone'] as String? ?? defaults.timezone,
-      taxPercent: (json['taxPercent'] as num?)?.toDouble() ?? defaults.taxPercent,
+      taxPercent:
+          (json['taxPercent'] as num?)?.toDouble() ?? defaults.taxPercent,
       invoicePrefix: json['invoicePrefix'] as String? ?? defaults.invoicePrefix,
       invoiceFooter: json['invoiceFooter'] as String? ?? defaults.invoiceFooter,
       businessHoursJson:
@@ -181,8 +190,9 @@ class RestaurantConfiguration {
       upiPa: clearUpiPa ? null : (upiPa ?? this.upiPa),
       upiPn: clearUpiPn ? null : (upiPn ?? this.upiPn),
       paymentUri: clearPaymentUri ? null : (paymentUri ?? this.paymentUri),
-      paymentQrBase64:
-          clearPaymentQr ? null : (paymentQrBase64 ?? this.paymentQrBase64),
+      paymentQrBase64: clearPaymentQr
+          ? null
+          : (paymentQrBase64 ?? this.paymentQrBase64),
     );
   }
 }
@@ -207,19 +217,19 @@ class BrandingConfiguration {
   final String appName;
 
   factory BrandingConfiguration.defaults() => const BrandingConfiguration(
-        primaryBrandColor: '#0D9488',
-        secondaryColor: '#134E4A',
-        themeMode: AppThemeMode.system,
-        defaultLanguage: 'en',
-      );
+    primaryBrandColor: '#0D9488',
+    secondaryColor: '#134E4A',
+    themeMode: AppThemeMode.system,
+    defaultLanguage: 'en',
+  );
 
   Map<String, dynamic> toJson() => {
-        'primaryBrandColor': primaryBrandColor,
-        'secondaryColor': secondaryColor,
-        'themeMode': themeMode.name,
-        'defaultLanguage': defaultLanguage,
-        'appName': appName,
-      };
+    'primaryBrandColor': primaryBrandColor,
+    'secondaryColor': secondaryColor,
+    'themeMode': themeMode.name,
+    'defaultLanguage': defaultLanguage,
+    'appName': appName,
+  };
 
   factory BrandingConfiguration.fromJson(Map<String, dynamic> json) {
     final defaults = BrandingConfiguration.defaults();
@@ -282,18 +292,21 @@ class FeatureConfiguration {
   ];
 
   factory FeatureConfiguration.defaults() => FeatureConfiguration(
-        flags: {
-          for (final key in knownKeys)
-            key: key == 'salesModule' ||
-                key == 'reportsModule' ||
-                key == 'kitchenDisplay',
-        },
-      );
+    flags: {
+      for (final key in knownKeys)
+        key:
+            key == 'salesModule' ||
+            key == 'reportsModule' ||
+            key == 'kitchenDisplay',
+    },
+  );
 
   bool isEnabled(String key) => flags[key] ?? false;
 
   FeatureConfiguration copyWith({Map<String, bool>? flags}) {
-    return FeatureConfiguration(flags: flags ?? Map<String, bool>.from(this.flags));
+    return FeatureConfiguration(
+      flags: flags ?? Map<String, bool>.from(this.flags),
+    );
   }
 
   FeatureConfiguration withFlag(String key, bool enabled) {
@@ -354,16 +367,16 @@ class EntityConfiguration {
   ];
 
   factory EntityConfiguration.defaults() => const EntityConfiguration(
-        labels: {
-          'table': 'Table',
-          'waiter': 'Waiter',
-          'kitchen': 'Kitchen',
-          'counter': 'Counter',
-          'customer': 'Customer',
-          'order': 'Order',
-          'bill': 'Bill',
-        },
-      );
+    labels: {
+      'table': 'Table',
+      'waiter': 'Waiter',
+      'kitchen': 'Kitchen',
+      'counter': 'Counter',
+      'customer': 'Customer',
+      'order': 'Order',
+      'bill': 'Bill',
+    },
+  );
 
   String label(String key) => labels[key] ?? key;
 
@@ -436,13 +449,13 @@ class WorkflowNode {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'componentId': componentId,
-        'x': x,
-        'y': y,
-        'enabled': enabled,
-        if (props.isNotEmpty) 'props': props,
-      };
+    'id': id,
+    'componentId': componentId,
+    'x': x,
+    'y': y,
+    'enabled': enabled,
+    if (props.isNotEmpty) 'props': props,
+  };
 
   factory WorkflowNode.fromJson(Map<String, dynamic> json) {
     final propsRaw = json['props'];
@@ -468,8 +481,9 @@ class WorkflowNode {
     final rawComponent = (json['componentId'] ?? json['type'] ?? '')
         .toString()
         .trim();
-    final componentId =
-        WorkflowConfiguration._canonicalizeComponentId(rawComponent);
+    final componentId = WorkflowConfiguration._canonicalizeComponentId(
+      rawComponent,
+    );
     // Preserve unrecognized legacy step types under props.kind.
     if (componentId == 'workflow.action' &&
         rawComponent.isNotEmpty &&
@@ -507,15 +521,13 @@ class WorkflowNode {
 
   @override
   int get hashCode => Object.hash(
-        id,
-        componentId,
-        x,
-        y,
-        enabled,
-        Object.hashAll(
-          props.entries.map((e) => Object.hash(e.key, e.value)),
-        ),
-      );
+    id,
+    componentId,
+    x,
+    y,
+    enabled,
+    Object.hashAll(props.entries.map((e) => Object.hash(e.key, e.value))),
+  );
 }
 
 /// Directed edge between two [WorkflowNode]s in a workflow graph.
@@ -550,26 +562,22 @@ class WorkflowEdge {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'fromNodeId': fromNodeId,
-        'toNodeId': toNodeId,
-        if (label != null && label!.trim().isNotEmpty) 'label': label!.trim(),
-      };
+    'id': id,
+    'fromNodeId': fromNodeId,
+    'toNodeId': toNodeId,
+    if (label != null && label!.trim().isNotEmpty) 'label': label!.trim(),
+  };
 
   factory WorkflowEdge.fromJson(Map<String, dynamic> json) {
     final labelRaw = (json['label'] ?? json['name'])?.toString().trim();
     return WorkflowEdge(
       id: (json['id'] ?? '').toString().trim(),
-      fromNodeId: (json['fromNodeId'] ??
-              json['from'] ??
-              json['source'] ??
-              '')
+      fromNodeId: (json['fromNodeId'] ?? json['from'] ?? json['source'] ?? '')
           .toString()
           .trim(),
-      toNodeId:
-          (json['toNodeId'] ?? json['to'] ?? json['target'] ?? '')
-              .toString()
-              .trim(),
+      toNodeId: (json['toNodeId'] ?? json['to'] ?? json['target'] ?? '')
+          .toString()
+          .trim(),
       label: (labelRaw == null || labelRaw.isEmpty) ? null : labelRaw,
     );
   }
@@ -593,10 +601,7 @@ class WorkflowEdge {
 /// Does not introduce a separate print router; [KitchenPrintRouter] still fans
 /// out by category, while [stationId] labels the KOT ticket.
 class KitchenStation {
-  const KitchenStation({
-    required this.id,
-    required this.label,
-  });
+  const KitchenStation({required this.id, required this.label});
 
   /// Stable id used for printer / device assignment (e.g. `grill`).
   final String id;
@@ -605,24 +610,15 @@ class KitchenStation {
   final String label;
 
   KitchenStation copyWith({String? id, String? label}) {
-    return KitchenStation(
-      id: id ?? this.id,
-      label: label ?? this.label,
-    );
+    return KitchenStation(id: id ?? this.id, label: label ?? this.label);
   }
 
-  Map<String, dynamic> toJson() => {
-        'id': id,
-        'label': label,
-      };
+  Map<String, dynamic> toJson() => {'id': id, 'label': label};
 
   factory KitchenStation.fromJson(Map<String, dynamic> json) {
     final id = (json['id'] ?? '').toString().trim();
     final label = (json['label'] ?? id).toString().trim();
-    return KitchenStation(
-      id: id,
-      label: label.isEmpty ? id : label,
-    );
+    return KitchenStation(id: id, label: label.isEmpty ? id : label);
   }
 
   /// Parses [WorkflowConfiguration.metadata] `kitchenStations` entries.
@@ -680,11 +676,11 @@ class WorkflowConfiguration {
 
   /// Empty graph — Studio Workflow Builder starts here.
   factory WorkflowConfiguration.defaults() => const WorkflowConfiguration(
-        version: 1,
-        nodes: [],
-        edges: [],
-        metadata: {},
-      );
+    version: 1,
+    nodes: [],
+    edges: [],
+    metadata: {},
+  );
 
   /// Kitchen stations configured for this restaurant (workflow metadata).
   List<KitchenStation> get kitchenStations =>
@@ -714,8 +710,9 @@ class WorkflowConfiguration {
     if (normalized.isEmpty) {
       next.remove(kitchenStationsMetadataKey);
     } else {
-      next[kitchenStationsMetadataKey] =
-          normalized.map((s) => s.toJson()).toList();
+      next[kitchenStationsMetadataKey] = normalized
+          .map((s) => s.toJson())
+          .toList();
     }
     return copyWith(metadata: next);
   }
@@ -758,11 +755,11 @@ class WorkflowConfiguration {
   }
 
   Map<String, dynamic> toJson() => {
-        'version': version,
-        'nodes': nodes.map((e) => e.toJson()).toList(),
-        'edges': edges.map((e) => e.toJson()).toList(),
-        'metadata': metadata,
-      };
+    'version': version,
+    'nodes': nodes.map((e) => e.toJson()).toList(),
+    'edges': edges.map((e) => e.toJson()).toList(),
+    'metadata': metadata,
+  };
 
   /// Accepts typed `nodes`/`edges`, legacy `definitionJson`, or top-level `steps`.
   factory WorkflowConfiguration.fromJson(Map<String, dynamic> json) {
@@ -778,15 +775,15 @@ class WorkflowConfiguration {
       final edgesRaw = json['edges'];
       final edges = edgesRaw is List
           ? edgesRaw
-              .whereType<Map>()
-              .map((e) => WorkflowEdge.fromJson(Map<String, dynamic>.from(e)))
-              .where(
-                (e) =>
-                    e.id.isNotEmpty &&
-                    e.fromNodeId.isNotEmpty &&
-                    e.toNodeId.isNotEmpty,
-              )
-              .toList()
+                .whereType<Map>()
+                .map((e) => WorkflowEdge.fromJson(Map<String, dynamic>.from(e)))
+                .where(
+                  (e) =>
+                      e.id.isNotEmpty &&
+                      e.fromNodeId.isNotEmpty &&
+                      e.toNodeId.isNotEmpty,
+                )
+                .toList()
           : const <WorkflowEdge>[];
       final metadataRaw = json['metadata'];
       // Empty typed payload (or wiped graph) is a valid empty workflow.
@@ -836,8 +833,8 @@ class WorkflowConfiguration {
       final map = decoded is Map<String, dynamic>
           ? decoded
           : decoded is Map
-              ? Map<String, dynamic>.from(decoded)
-              : const <String, dynamic>{};
+          ? Map<String, dynamic>.from(decoded)
+          : const <String, dynamic>{};
       final steps = map['steps'];
       if (steps is! List) {
         return WorkflowConfiguration(
@@ -956,13 +953,11 @@ class WorkflowConfiguration {
 
   @override
   int get hashCode => Object.hash(
-        version,
-        Object.hashAll(nodes),
-        Object.hashAll(edges),
-        Object.hashAll(
-          metadata.entries.map((e) => Object.hash(e.key, e.value)),
-        ),
-      );
+    version,
+    Object.hashAll(nodes),
+    Object.hashAll(edges),
+    Object.hashAll(metadata.entries.map((e) => Object.hash(e.key, e.value))),
+  );
 }
 
 /// One dashboard component placement in a grid layout (Component Registry ID only).
@@ -1009,21 +1004,22 @@ class DashboardComponentLayout {
       width: width ?? this.width,
       height: height ?? this.height,
       visible: visible ?? this.visible,
-      titleOverride:
-          clearTitleOverride ? null : (titleOverride ?? this.titleOverride),
+      titleOverride: clearTitleOverride
+          ? null
+          : (titleOverride ?? this.titleOverride),
     );
   }
 
   Map<String, dynamic> toJson() => {
-        'componentId': componentId,
-        'x': x,
-        'y': y,
-        'width': width,
-        'height': height,
-        'visible': visible,
-        if (titleOverride != null && titleOverride!.trim().isNotEmpty)
-          'titleOverride': titleOverride!.trim(),
-      };
+    'componentId': componentId,
+    'x': x,
+    'y': y,
+    'width': width,
+    'height': height,
+    'visible': visible,
+    if (titleOverride != null && titleOverride!.trim().isNotEmpty)
+      'titleOverride': titleOverride!.trim(),
+  };
 
   factory DashboardComponentLayout.fromJson(Map<String, dynamic> json) {
     final id = (json['componentId'] ?? json['id'] ?? '').toString().trim();
@@ -1035,8 +1031,7 @@ class DashboardComponentLayout {
       width: (json['width'] as num?)?.toInt() ?? 1,
       height: (json['height'] as num?)?.toInt() ?? 1,
       visible: json['visible'] as bool? ?? true,
-      titleOverride:
-          (titleRaw == null || titleRaw.isEmpty) ? null : titleRaw,
+      titleOverride: (titleRaw == null || titleRaw.isEmpty) ? null : titleRaw,
     );
   }
 
@@ -1084,48 +1079,49 @@ class DashboardConfiguration {
   /// - Floor (~7) + Kitchen (~5) on the next row
   /// - Pending bills on the right half below
   factory DashboardConfiguration.defaults() => const DashboardConfiguration(
-        version: 1,
-        layout: [
-          DashboardComponentLayout(
-            componentId: 'dashboard.revenue',
-            x: 0,
-            y: 0,
-            width: 12,
-            height: 2,
-            visible: true,
-          ),
-          DashboardComponentLayout(
-            componentId: 'dashboard.floor',
-            x: 0,
-            y: 2,
-            width: 7,
-            height: 4,
-            visible: true,
-          ),
-          DashboardComponentLayout(
-            componentId: 'dashboard.kitchen',
-            x: 7,
-            y: 2,
-            width: 5,
-            height: 4,
-            visible: true,
-          ),
-          DashboardComponentLayout(
-            componentId: 'dashboard.pendingBills',
-            x: 6,
-            y: 6,
-            width: 6,
-            height: 4,
-            visible: true,
-          ),
-        ],
-        metadata: {},
-      );
+    version: 1,
+    layout: [
+      DashboardComponentLayout(
+        componentId: 'dashboard.revenue',
+        x: 0,
+        y: 0,
+        width: 12,
+        height: 2,
+        visible: true,
+      ),
+      DashboardComponentLayout(
+        componentId: 'dashboard.floor',
+        x: 0,
+        y: 2,
+        width: 7,
+        height: 4,
+        visible: true,
+      ),
+      DashboardComponentLayout(
+        componentId: 'dashboard.kitchen',
+        x: 7,
+        y: 2,
+        width: 5,
+        height: 4,
+        visible: true,
+      ),
+      DashboardComponentLayout(
+        componentId: 'dashboard.pendingBills',
+        x: 6,
+        y: 6,
+        width: 6,
+        height: 4,
+        visible: true,
+      ),
+    ],
+    metadata: {},
+  );
 
   /// Default layout for the remote owner dashboard (ledger analytics only).
   ///
   /// Kept separate from [defaults] so restaurant ops composition is unchanged.
-  factory DashboardConfiguration.ownerDefaults() => const DashboardConfiguration(
+  factory DashboardConfiguration.ownerDefaults() =>
+      const DashboardConfiguration(
         version: 1,
         layout: [
           DashboardComponentLayout(
@@ -1181,9 +1177,8 @@ class DashboardConfiguration {
       final layout = raw
           .whereType<Map>()
           .map(
-            (e) => DashboardComponentLayout.fromJson(
-              Map<String, dynamic>.from(e),
-            ),
+            (e) =>
+                DashboardComponentLayout.fromJson(Map<String, dynamic>.from(e)),
           )
           .where((c) => c.componentId.isNotEmpty)
           .map(
@@ -1216,10 +1211,10 @@ class DashboardConfiguration {
   }
 
   Map<String, dynamic> toJson() => {
-        'version': version,
-        'layout': layout.map((e) => e.toJson()).toList(),
-        'metadata': metadata,
-      };
+    'version': version,
+    'layout': layout.map((e) => e.toJson()).toList(),
+    'metadata': metadata,
+  };
 
   /// Accepts the typed `layout` format or legacy `widgets` maps.
   factory DashboardConfiguration.fromJson(Map<String, dynamic> json) {
@@ -1229,9 +1224,10 @@ class DashboardConfiguration {
     if (layoutRaw is List) {
       final layout = layoutRaw
           .whereType<Map>()
-          .map((e) => DashboardComponentLayout.fromJson(
-                Map<String, dynamic>.from(e),
-              ))
+          .map(
+            (e) =>
+                DashboardComponentLayout.fromJson(Map<String, dynamic>.from(e)),
+          )
           .where((c) => c.componentId.isNotEmpty)
           .map(
             (c) => c.copyWith(
@@ -1345,12 +1341,10 @@ class DashboardConfiguration {
 
   @override
   int get hashCode => Object.hash(
-        version,
-        Object.hashAll(layout),
-        Object.hashAll(
-          metadata.entries.map((e) => Object.hash(e.key, e.value)),
-        ),
-      );
+    version,
+    Object.hashAll(layout),
+    Object.hashAll(metadata.entries.map((e) => Object.hash(e.key, e.value))),
+  );
 }
 
 /// How the receipt Payment Block sources its QR payload.
@@ -1366,9 +1360,9 @@ extension PaymentQrModeX on PaymentQrMode {
   String get storageValue => name;
 
   String get label => switch (this) {
-        PaymentQrMode.uri => 'Generated URI',
-        PaymentQrMode.asset => 'Uploaded QR',
-      };
+    PaymentQrMode.uri => 'Generated URI',
+    PaymentQrMode.asset => 'Uploaded QR',
+  };
 
   static PaymentQrMode parse(String? raw) {
     for (final value in PaymentQrMode.values) {
@@ -1416,11 +1410,11 @@ class PaymentQrConfig {
   }
 
   Map<String, dynamic> toJson() => {
-        'mode': mode.storageValue,
-        'includeAmount': includeAmount,
-        'currencyCode': currencyCode,
-        'note': note,
-      };
+    'mode': mode.storageValue,
+    'includeAmount': includeAmount,
+    'currencyCode': currencyCode,
+    'note': note,
+  };
 
   factory PaymentQrConfig.fromJson(Map<String, dynamic>? json) {
     if (json == null || json.isEmpty) return PaymentQrConfig.defaults();
@@ -1450,10 +1444,10 @@ enum ReceiptCopyKind { customer, merchant, kitchen }
 
 extension ReceiptCopyKindX on ReceiptCopyKind {
   String get label => switch (this) {
-        ReceiptCopyKind.customer => 'Customer',
-        ReceiptCopyKind.merchant => 'Merchant',
-        ReceiptCopyKind.kitchen => 'Kitchen',
-      };
+    ReceiptCopyKind.customer => 'Customer',
+    ReceiptCopyKind.merchant => 'Merchant',
+    ReceiptCopyKind.kitchen => 'Kitchen',
+  };
 
   String get storageValue => name;
 
@@ -1511,40 +1505,40 @@ class ReceiptCopyProfile {
   final bool includeItems;
 
   factory ReceiptCopyProfile.customer() => const ReceiptCopyProfile(
-        kind: ReceiptCopyKind.customer,
-        enabled: true,
-        headerLabel: 'CUSTOMER COPY',
-      );
+    kind: ReceiptCopyKind.customer,
+    enabled: true,
+    headerLabel: 'CUSTOMER COPY',
+  );
 
   factory ReceiptCopyProfile.merchant() => const ReceiptCopyProfile(
-        kind: ReceiptCopyKind.merchant,
-        enabled: false,
-        headerLabel: 'MERCHANT COPY',
-        includeLogo: false,
-        includePaymentQr: false,
-      );
+    kind: ReceiptCopyKind.merchant,
+    enabled: false,
+    headerLabel: 'MERCHANT COPY',
+    includeLogo: false,
+    includePaymentQr: false,
+  );
 
   /// Kitchen **bill** copy (not a KOT) — same Receipt Runtime, no prices/QR.
   factory ReceiptCopyProfile.kitchen() => const ReceiptCopyProfile(
-        kind: ReceiptCopyKind.kitchen,
-        enabled: false,
-        targetPrinterRole: PrinterRole.kitchen,
-        headerLabel: 'KITCHEN COPY',
-        includeLogo: false,
-        includeAddress: false,
-        includeGst: false,
-        includePaymentQr: false,
-        includeFooter: false,
-        includePrices: false,
-        includePaymentMethod: false,
-      );
+    kind: ReceiptCopyKind.kitchen,
+    enabled: false,
+    targetPrinterRole: PrinterRole.kitchen,
+    headerLabel: 'KITCHEN COPY',
+    includeLogo: false,
+    includeAddress: false,
+    includeGst: false,
+    includePaymentQr: false,
+    includeFooter: false,
+    includePrices: false,
+    includePaymentMethod: false,
+  );
 
   /// Default catalog: customer on; merchant/kitchen off.
   static List<ReceiptCopyProfile> defaultsCatalog() => [
-        ReceiptCopyProfile.customer(),
-        ReceiptCopyProfile.merchant(),
-        ReceiptCopyProfile.kitchen(),
-      ];
+    ReceiptCopyProfile.customer(),
+    ReceiptCopyProfile.merchant(),
+    ReceiptCopyProfile.kitchen(),
+  ];
 
   ReceiptCopyProfile copyWith({
     ReceiptCopyKind? kind,
@@ -1570,8 +1564,7 @@ class ReceiptCopyProfile {
       copies: copies ?? this.copies,
       targetPrinterRole: targetPrinterRole ?? this.targetPrinterRole,
       printerId: clearPrinterId ? null : (printerId ?? this.printerId),
-      headerLabel:
-          clearHeaderLabel ? null : (headerLabel ?? this.headerLabel),
+      headerLabel: clearHeaderLabel ? null : (headerLabel ?? this.headerLabel),
       includeLogo: includeLogo ?? this.includeLogo,
       includeAddress: includeAddress ?? this.includeAddress,
       includeGst: includeGst ?? this.includeGst,
@@ -1584,21 +1577,21 @@ class ReceiptCopyProfile {
   }
 
   Map<String, dynamic> toJson() => {
-        'kind': kind.storageValue,
-        'enabled': enabled,
-        'copies': copies,
-        'targetPrinterRole': targetPrinterRole.storageValue,
-        'printerId': printerId,
-        'headerLabel': headerLabel,
-        'includeLogo': includeLogo,
-        'includeAddress': includeAddress,
-        'includeGst': includeGst,
-        'includePaymentQr': includePaymentQr,
-        'includeFooter': includeFooter,
-        'includePrices': includePrices,
-        'includePaymentMethod': includePaymentMethod,
-        'includeItems': includeItems,
-      };
+    'kind': kind.storageValue,
+    'enabled': enabled,
+    'copies': copies,
+    'targetPrinterRole': targetPrinterRole.storageValue,
+    'printerId': printerId,
+    'headerLabel': headerLabel,
+    'includeLogo': includeLogo,
+    'includeAddress': includeAddress,
+    'includeGst': includeGst,
+    'includePaymentQr': includePaymentQr,
+    'includeFooter': includeFooter,
+    'includePrices': includePrices,
+    'includePaymentMethod': includePaymentMethod,
+    'includeItems': includeItems,
+  };
 
   factory ReceiptCopyProfile.fromJson(Map<String, dynamic> json) {
     final kind = ReceiptCopyKindX.parse(json['kind']?.toString());
@@ -1611,9 +1604,8 @@ class ReceiptCopyProfile {
       kind: kind,
       enabled: json['enabled'] as bool? ?? fallback.enabled,
       copies: (json['copies'] as num?)?.toInt() ?? fallback.copies,
-      targetPrinterRole: PrinterRoleX.tryParse(
-            json['targetPrinterRole']?.toString(),
-          ) ??
+      targetPrinterRole:
+          PrinterRoleX.tryParse(json['targetPrinterRole']?.toString()) ??
           fallback.targetPrinterRole,
       printerId: json['printerId'] as String? ?? fallback.printerId,
       headerLabel: json['headerLabel'] as String? ?? fallback.headerLabel,
@@ -1625,7 +1617,8 @@ class ReceiptCopyProfile {
           json['includePaymentQr'] as bool? ?? fallback.includePaymentQr,
       includeFooter: json['includeFooter'] as bool? ?? fallback.includeFooter,
       includePrices: json['includePrices'] as bool? ?? fallback.includePrices,
-      includePaymentMethod: json['includePaymentMethod'] as bool? ??
+      includePaymentMethod:
+          json['includePaymentMethod'] as bool? ??
           fallback.includePaymentMethod,
       includeItems: json['includeItems'] as bool? ?? fallback.includeItems,
     );
@@ -1652,21 +1645,21 @@ class ReceiptCopyProfile {
 
   @override
   int get hashCode => Object.hash(
-        kind,
-        enabled,
-        copies,
-        targetPrinterRole,
-        printerId,
-        headerLabel,
-        includeLogo,
-        includeAddress,
-        includeGst,
-        includePaymentQr,
-        includeFooter,
-        includePrices,
-        includePaymentMethod,
-        includeItems,
-      );
+    kind,
+    enabled,
+    copies,
+    targetPrinterRole,
+    printerId,
+    headerLabel,
+    includeLogo,
+    includeAddress,
+    includeGst,
+    includePaymentQr,
+    includeFooter,
+    includePrices,
+    includePaymentMethod,
+    includeItems,
+  );
 }
 
 /// Receipt / invoice section visibility & order for Studio receipt builder.
@@ -1715,23 +1708,23 @@ class ReceiptConfiguration {
   final bool includeItems;
 
   factory ReceiptConfiguration.defaults() => ReceiptConfiguration(
-        sections: const [
-          'header',
-          'logo',
-          'address',
-          'items',
-          'totals',
-          'gst',
-          'footer',
-        ],
-        showLogo: true,
-        showAddress: true,
-        showGst: true,
-        showQr: false,
-        showFooter: true,
-        paymentQr: const PaymentQrConfig(),
-        copyProfiles: ReceiptCopyProfile.defaultsCatalog(),
-      );
+    sections: const [
+      'header',
+      'logo',
+      'address',
+      'items',
+      'totals',
+      'gst',
+      'footer',
+    ],
+    showLogo: true,
+    showAddress: true,
+    showGst: true,
+    showQr: false,
+    showFooter: true,
+    paymentQr: const PaymentQrConfig(),
+    copyProfiles: ReceiptCopyProfile.defaultsCatalog(),
+  );
 
   /// Enabled profiles in catalog order (falls back to a single customer copy).
   List<ReceiptCopyProfile> get enabledCopyProfiles {
@@ -1799,31 +1792,27 @@ class ReceiptConfiguration {
       showFooter: showFooter ?? this.showFooter,
       paymentQr: paymentQr ?? this.paymentQr,
       copyProfiles: copyProfiles ?? this.copyProfiles,
-      headerLabel:
-          clearHeaderLabel ? null : (headerLabel ?? this.headerLabel),
+      headerLabel: clearHeaderLabel ? null : (headerLabel ?? this.headerLabel),
       includePrices: includePrices ?? this.includePrices,
-      includePaymentMethod:
-          includePaymentMethod ?? this.includePaymentMethod,
+      includePaymentMethod: includePaymentMethod ?? this.includePaymentMethod,
       includeItems: includeItems ?? this.includeItems,
     );
   }
 
   Map<String, dynamic> toJson() => {
-        'sections': sections,
-        'showLogo': showLogo,
-        'showAddress': showAddress,
-        'showGst': showGst,
-        'showQr': showQr,
-        'showFooter': showFooter,
-        'paymentQr': paymentQr.toJson(),
-        'copyProfiles': [
-          for (final profile in copyProfiles) profile.toJson(),
-        ],
-        if (headerLabel != null) 'headerLabel': headerLabel,
-        'includePrices': includePrices,
-        'includePaymentMethod': includePaymentMethod,
-        'includeItems': includeItems,
-      };
+    'sections': sections,
+    'showLogo': showLogo,
+    'showAddress': showAddress,
+    'showGst': showGst,
+    'showQr': showQr,
+    'showFooter': showFooter,
+    'paymentQr': paymentQr.toJson(),
+    'copyProfiles': [for (final profile in copyProfiles) profile.toJson()],
+    if (headerLabel != null) 'headerLabel': headerLabel,
+    'includePrices': includePrices,
+    'includePaymentMethod': includePaymentMethod,
+    'includeItems': includeItems,
+  };
 
   factory ReceiptConfiguration.fromJson(Map<String, dynamic> json) {
     final defaults = ReceiptConfiguration.defaults();
@@ -1854,12 +1843,13 @@ class ReceiptConfiguration {
       paymentQr: paymentRaw is Map<String, dynamic>
           ? PaymentQrConfig.fromJson(paymentRaw)
           : paymentRaw is Map
-              ? PaymentQrConfig.fromJson(Map<String, dynamic>.from(paymentRaw))
-              : defaults.paymentQr,
+          ? PaymentQrConfig.fromJson(Map<String, dynamic>.from(paymentRaw))
+          : defaults.paymentQr,
       copyProfiles: profiles,
       headerLabel: json['headerLabel'] as String? ?? defaults.headerLabel,
       includePrices: json['includePrices'] as bool? ?? defaults.includePrices,
-      includePaymentMethod: json['includePaymentMethod'] as bool? ??
+      includePaymentMethod:
+          json['includePaymentMethod'] as bool? ??
           defaults.includePaymentMethod,
       includeItems: json['includeItems'] as bool? ?? defaults.includeItems,
     );
@@ -1893,19 +1883,19 @@ class ReceiptConfiguration {
 
   @override
   int get hashCode => Object.hash(
-        Object.hashAll(sections),
-        showLogo,
-        showAddress,
-        showGst,
-        showQr,
-        showFooter,
-        paymentQr,
-        Object.hashAll(copyProfiles),
-        headerLabel,
-        includePrices,
-        includePaymentMethod,
-        includeItems,
-      );
+    Object.hashAll(sections),
+    showLogo,
+    showAddress,
+    showGst,
+    showQr,
+    showFooter,
+    paymentQr,
+    Object.hashAll(copyProfiles),
+    headerLabel,
+    includePrices,
+    includePaymentMethod,
+    includeItems,
+  );
 }
 
 /// Waiter app layout preferences (Studio-editable).
@@ -1935,26 +1925,26 @@ class WaiterConfiguration {
   final bool notificationVibration;
 
   factory WaiterConfiguration.defaults() => const WaiterConfiguration(
-        gridColumns: 3,
-        buttonSize: 'medium',
-        defaultScreen: 'tables',
-        quickBillButton: true,
-        notificationsEnabled: true,
-        menuLayout: 'categories',
-      );
+    gridColumns: 3,
+    buttonSize: 'medium',
+    defaultScreen: 'tables',
+    quickBillButton: true,
+    notificationsEnabled: true,
+    menuLayout: 'categories',
+  );
 
   Map<String, dynamic> toJson() => {
-        'gridColumns': gridColumns,
-        'buttonSize': buttonSize,
-        'defaultScreen': defaultScreen,
-        'quickBillButton': quickBillButton,
-        'notificationsEnabled': notificationsEnabled,
-        'menuLayout': menuLayout,
-        'compactMode': compactMode,
-        'menuDensity': menuDensity,
-        'notificationSound': notificationSound,
-        'notificationVibration': notificationVibration,
-      };
+    'gridColumns': gridColumns,
+    'buttonSize': buttonSize,
+    'defaultScreen': defaultScreen,
+    'quickBillButton': quickBillButton,
+    'notificationsEnabled': notificationsEnabled,
+    'menuLayout': menuLayout,
+    'compactMode': compactMode,
+    'menuDensity': menuDensity,
+    'notificationSound': notificationSound,
+    'notificationVibration': notificationVibration,
+  };
 
   factory WaiterConfiguration.fromJson(Map<String, dynamic> json) {
     final defaults = WaiterConfiguration.defaults();
@@ -1964,14 +1954,16 @@ class WaiterConfiguration {
       defaultScreen: json['defaultScreen'] as String? ?? defaults.defaultScreen,
       quickBillButton:
           json['quickBillButton'] as bool? ?? defaults.quickBillButton,
-      notificationsEnabled: json['notificationsEnabled'] as bool? ??
+      notificationsEnabled:
+          json['notificationsEnabled'] as bool? ??
           defaults.notificationsEnabled,
       menuLayout: json['menuLayout'] as String? ?? defaults.menuLayout,
       compactMode: json['compactMode'] as bool? ?? defaults.compactMode,
       menuDensity: json['menuDensity'] as String? ?? defaults.menuDensity,
       notificationSound:
           json['notificationSound'] as bool? ?? defaults.notificationSound,
-      notificationVibration: json['notificationVibration'] as bool? ??
+      notificationVibration:
+          json['notificationVibration'] as bool? ??
           defaults.notificationVibration,
     );
   }
@@ -2031,31 +2023,31 @@ class CounterConfiguration {
   final String desktopDensity;
 
   factory CounterConfiguration.defaults() => const CounterConfiguration(
-        defaultPage: 'dashboard',
-        sidebarStyle: 'expanded',
-        compactMode: false,
-        dashboardWidgetIds: [
-          'kpi_row',
-          'floor_status',
-          'kitchen_ops',
-          'pending_bills',
-        ],
-        keyboardShortcutsJson: '{}',
-        billingLayout: 'two_pane',
-      );
+    defaultPage: 'dashboard',
+    sidebarStyle: 'expanded',
+    compactMode: false,
+    dashboardWidgetIds: [
+      'kpi_row',
+      'floor_status',
+      'kitchen_ops',
+      'pending_bills',
+    ],
+    keyboardShortcutsJson: '{}',
+    billingLayout: 'two_pane',
+  );
 
   Map<String, dynamic> toJson() => {
-        'defaultPage': defaultPage,
-        'sidebarStyle': sidebarStyle,
-        'compactMode': compactMode,
-        'dashboardWidgetIds': dashboardWidgetIds,
-        'keyboardShortcutsJson': keyboardShortcutsJson,
-        'billingLayout': billingLayout,
-        'dashboardDensity': dashboardDensity,
-        'keyboardShortcutsEnabled': keyboardShortcutsEnabled,
-        'themePreference': themePreference,
-        'desktopDensity': desktopDensity,
-      };
+    'defaultPage': defaultPage,
+    'sidebarStyle': sidebarStyle,
+    'compactMode': compactMode,
+    'dashboardWidgetIds': dashboardWidgetIds,
+    'keyboardShortcutsJson': keyboardShortcutsJson,
+    'billingLayout': billingLayout,
+    'dashboardDensity': dashboardDensity,
+    'keyboardShortcutsEnabled': keyboardShortcutsEnabled,
+    'themePreference': themePreference,
+    'desktopDensity': desktopDensity,
+  };
 
   factory CounterConfiguration.fromJson(Map<String, dynamic> json) {
     final defaults = CounterConfiguration.defaults();
@@ -2067,12 +2059,14 @@ class CounterConfiguration {
       dashboardWidgetIds: ids is List
           ? ids.map((e) => e.toString()).toList()
           : defaults.dashboardWidgetIds,
-      keyboardShortcutsJson: json['keyboardShortcutsJson'] as String? ??
+      keyboardShortcutsJson:
+          json['keyboardShortcutsJson'] as String? ??
           defaults.keyboardShortcutsJson,
       billingLayout: json['billingLayout'] as String? ?? defaults.billingLayout,
       dashboardDensity:
           json['dashboardDensity'] as String? ?? defaults.dashboardDensity,
-      keyboardShortcutsEnabled: json['keyboardShortcutsEnabled'] as bool? ??
+      keyboardShortcutsEnabled:
+          json['keyboardShortcutsEnabled'] as bool? ??
           defaults.keyboardShortcutsEnabled,
       themePreference:
           json['themePreference'] as String? ?? defaults.themePreference,
@@ -2143,12 +2137,12 @@ class PrinterPreferences {
   final List<KitchenCourse> kitchenCourses;
 
   factory PrinterPreferences.defaults() => const PrinterPreferences(
-        printers: [],
-        autoDiscoverOnLaunch: false,
-        courseTicketsEnabled: false,
-        separateCourseTickets: true,
-        kitchenCourses: [],
-      );
+    printers: [],
+    autoDiscoverOnLaunch: false,
+    courseTicketsEnabled: false,
+    separateCourseTickets: true,
+    kitchenCourses: [],
+  );
 
   SavedPrinter? printerById(String id) {
     for (final printer in printers) {
@@ -2234,9 +2228,9 @@ class PrinterPreferences {
 
   /// Kitchen printers only (role filter for routing / Studio).
   List<SavedPrinter> get kitchenPrinters => [
-        for (final printer in printers)
-          if (printer.role == PrinterRole.kitchen) printer,
-      ];
+    for (final printer in printers)
+      if (printer.role == PrinterRole.kitchen) printer,
+  ];
 
   /// Updates station / category routing on a saved kitchen printer.
   PrinterPreferences updateRouting(
@@ -2344,25 +2338,25 @@ class PrinterPreferences {
     }
     return switch (role) {
       PrinterRole.receipt => copyWith(
-          defaultReceiptPrinterId: printerId,
-          clearDefaultReceiptPrinterId: printerId == null,
-        ),
+        defaultReceiptPrinterId: printerId,
+        clearDefaultReceiptPrinterId: printerId == null,
+      ),
       PrinterRole.kitchen => copyWith(
-          defaultKitchenPrinterId: printerId,
-          clearDefaultKitchenPrinterId: printerId == null,
-        ),
+        defaultKitchenPrinterId: printerId,
+        clearDefaultKitchenPrinterId: printerId == null,
+      ),
     };
   }
 
   Map<String, dynamic> toJson() => {
-        'printers': printers.map((p) => p.toJson()).toList(),
-        'defaultReceiptPrinterId': defaultReceiptPrinterId,
-        'defaultKitchenPrinterId': defaultKitchenPrinterId,
-        'autoDiscoverOnLaunch': autoDiscoverOnLaunch,
-        'courseTicketsEnabled': courseTicketsEnabled,
-        'separateCourseTickets': separateCourseTickets,
-        'kitchenCourses': kitchenCourses.map((c) => c.toJson()).toList(),
-      };
+    'printers': printers.map((p) => p.toJson()).toList(),
+    'defaultReceiptPrinterId': defaultReceiptPrinterId,
+    'defaultKitchenPrinterId': defaultKitchenPrinterId,
+    'autoDiscoverOnLaunch': autoDiscoverOnLaunch,
+    'courseTicketsEnabled': courseTicketsEnabled,
+    'separateCourseTickets': separateCourseTickets,
+    'kitchenCourses': kitchenCourses.map((c) => c.toJson()).toList(),
+  };
 
   factory PrinterPreferences.fromJson(Map<String, dynamic> json) {
     final defaults = PrinterPreferences.defaults();
@@ -2374,23 +2368,29 @@ class PrinterPreferences {
           final printer = SavedPrinter.fromJson(entry);
           if (printer.id.isNotEmpty) printers.add(printer);
         } else if (entry is Map) {
-          final printer =
-              SavedPrinter.fromJson(Map<String, dynamic>.from(entry));
+          final printer = SavedPrinter.fromJson(
+            Map<String, dynamic>.from(entry),
+          );
           if (printer.id.isNotEmpty) printers.add(printer);
         }
       }
     }
     return PrinterPreferences(
       printers: printers,
-      defaultReceiptPrinterId: json['defaultReceiptPrinterId'] as String? ??
+      defaultReceiptPrinterId:
+          json['defaultReceiptPrinterId'] as String? ??
           defaults.defaultReceiptPrinterId,
-      defaultKitchenPrinterId: json['defaultKitchenPrinterId'] as String? ??
+      defaultKitchenPrinterId:
+          json['defaultKitchenPrinterId'] as String? ??
           defaults.defaultKitchenPrinterId,
-      autoDiscoverOnLaunch: json['autoDiscoverOnLaunch'] as bool? ??
+      autoDiscoverOnLaunch:
+          json['autoDiscoverOnLaunch'] as bool? ??
           defaults.autoDiscoverOnLaunch,
-      courseTicketsEnabled: json['courseTicketsEnabled'] as bool? ??
+      courseTicketsEnabled:
+          json['courseTicketsEnabled'] as bool? ??
           defaults.courseTicketsEnabled,
-      separateCourseTickets: json['separateCourseTickets'] as bool? ??
+      separateCourseTickets:
+          json['separateCourseTickets'] as bool? ??
           defaults.separateCourseTickets,
       kitchenCourses: KitchenCourse.parseList(json['kitchenCourses']),
     );
@@ -2415,10 +2415,8 @@ class PrinterPreferences {
       defaultKitchenPrinterId: clearDefaultKitchenPrinterId
           ? null
           : (defaultKitchenPrinterId ?? this.defaultKitchenPrinterId),
-      autoDiscoverOnLaunch:
-          autoDiscoverOnLaunch ?? this.autoDiscoverOnLaunch,
-      courseTicketsEnabled:
-          courseTicketsEnabled ?? this.courseTicketsEnabled,
+      autoDiscoverOnLaunch: autoDiscoverOnLaunch ?? this.autoDiscoverOnLaunch,
+      courseTicketsEnabled: courseTicketsEnabled ?? this.courseTicketsEnabled,
       separateCourseTickets:
           separateCourseTickets ?? this.separateCourseTickets,
       kitchenCourses: kitchenCourses ?? this.kitchenCourses,
@@ -2448,14 +2446,14 @@ class PrinterPreferences {
 
   @override
   int get hashCode => Object.hash(
-        Object.hashAll(printers),
-        defaultReceiptPrinterId,
-        defaultKitchenPrinterId,
-        autoDiscoverOnLaunch,
-        courseTicketsEnabled,
-        separateCourseTickets,
-        Object.hashAll(kitchenCourses),
-      );
+    Object.hashAll(printers),
+    defaultReceiptPrinterId,
+    defaultKitchenPrinterId,
+    autoDiscoverOnLaunch,
+    courseTicketsEnabled,
+    separateCourseTickets,
+    Object.hashAll(kitchenCourses),
+  );
 }
 
 /// Persisted QuiKOT device inventory (Studio / pairing).
@@ -2473,10 +2471,8 @@ class QuikotDevicePreferences {
   /// Reserved — discovery remains manual/stub until transports land.
   final bool autoDiscoverOnLaunch;
 
-  factory QuikotDevicePreferences.defaults() => const QuikotDevicePreferences(
-        devices: [],
-        autoDiscoverOnLaunch: false,
-      );
+  factory QuikotDevicePreferences.defaults() =>
+      const QuikotDevicePreferences(devices: [], autoDiscoverOnLaunch: false);
 
   SavedQuikotDevice? deviceById(String id) {
     for (final device in devices) {
@@ -2486,9 +2482,9 @@ class QuikotDevicePreferences {
   }
 
   List<SavedQuikotDevice> devicesForRole(QuikotDeviceRole role) => [
-        for (final device in devices)
-          if (device.role == role) device,
-      ];
+    for (final device in devices)
+      if (device.role == role) device,
+  ];
 
   QuikotDevicePreferences remember(SavedQuikotDevice device) {
     final next = [
@@ -2560,9 +2556,9 @@ class QuikotDevicePreferences {
   }
 
   Map<String, dynamic> toJson() => {
-        'devices': devices.map((d) => d.toJson()).toList(),
-        'autoDiscoverOnLaunch': autoDiscoverOnLaunch,
-      };
+    'devices': devices.map((d) => d.toJson()).toList(),
+    'autoDiscoverOnLaunch': autoDiscoverOnLaunch,
+  };
 
   factory QuikotDevicePreferences.fromJson(Map<String, dynamic> json) {
     final defaults = QuikotDevicePreferences.defaults();
@@ -2574,15 +2570,17 @@ class QuikotDevicePreferences {
           final device = SavedQuikotDevice.fromJson(entry);
           if (device.id.isNotEmpty) devices.add(device);
         } else if (entry is Map) {
-          final device =
-              SavedQuikotDevice.fromJson(Map<String, dynamic>.from(entry));
+          final device = SavedQuikotDevice.fromJson(
+            Map<String, dynamic>.from(entry),
+          );
           if (device.id.isNotEmpty) devices.add(device);
         }
       }
     }
     return QuikotDevicePreferences(
       devices: devices,
-      autoDiscoverOnLaunch: json['autoDiscoverOnLaunch'] as bool? ??
+      autoDiscoverOnLaunch:
+          json['autoDiscoverOnLaunch'] as bool? ??
           defaults.autoDiscoverOnLaunch,
     );
   }
@@ -2593,8 +2591,7 @@ class QuikotDevicePreferences {
   }) {
     return QuikotDevicePreferences(
       devices: devices ?? this.devices,
-      autoDiscoverOnLaunch:
-          autoDiscoverOnLaunch ?? this.autoDiscoverOnLaunch,
+      autoDiscoverOnLaunch: autoDiscoverOnLaunch ?? this.autoDiscoverOnLaunch,
     );
   }
 

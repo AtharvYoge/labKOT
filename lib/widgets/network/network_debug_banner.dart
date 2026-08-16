@@ -39,11 +39,7 @@ class NetworkDebugBanner extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      Icon(
-                        _iconFor(health),
-                        color: Colors.white,
-                        size: 18,
-                      ),
+                      Icon(_iconFor(health), color: Colors.white, size: 18),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
@@ -59,7 +55,10 @@ class NetworkDebugBanner extends StatelessWidget {
                       ),
                       Text(
                         _roleLabel(status.role),
-                        style: const TextStyle(color: Colors.white70, fontSize: 11),
+                        style: const TextStyle(
+                          color: Colors.white70,
+                          fontSize: 11,
+                        ),
                       ),
                     ],
                   ),
@@ -82,7 +81,10 @@ class NetworkDebugBanner extends StatelessWidget {
                     Text(
                       'Last sync ${DateTimeFormatter.to12HourTime(status.lastSyncAt!)} • '
                       '${status.lastOrderCount} orders • ${status.lastTableCount} tables',
-                      style: const TextStyle(color: Colors.white70, fontSize: 11),
+                      style: const TextStyle(
+                        color: Colors.white70,
+                        fontSize: 11,
+                      ),
                     ),
                   if (status.lastError != null)
                     Text(

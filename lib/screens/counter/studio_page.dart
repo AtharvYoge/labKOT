@@ -89,12 +89,14 @@ class _StudioPageState extends State<StudioPage> {
       return false;
     }
     if (StudioValidators.gst(_draft.restaurant.gstNumber) != null) return false;
-    if (!StudioValidators.parseHexColor(_draft.branding.primaryBrandColor)
-        .isValid) {
+    if (!StudioValidators.parseHexColor(
+      _draft.branding.primaryBrandColor,
+    ).isValid) {
       return false;
     }
-    if (!StudioValidators.parseHexColor(_draft.branding.secondaryColor)
-        .isValid) {
+    if (!StudioValidators.parseHexColor(
+      _draft.branding.secondaryColor,
+    ).isValid) {
       return false;
     }
     return true;
@@ -120,9 +122,7 @@ class _StudioPageState extends State<StudioPage> {
       });
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(
-            'Saved · configuration v${saved.configurationVersion}',
-          ),
+          content: Text('Saved · configuration v${saved.configurationVersion}'),
         ),
       );
     } catch (e) {
@@ -145,7 +145,8 @@ class _StudioPageState extends State<StudioPage> {
   @override
   Widget build(BuildContext context) {
     final wide = MediaQuery.sizeOf(context).width >= 1200;
-    final isSurfaceBuilder = _section == StudioSection.dashboardBuilder ||
+    final isSurfaceBuilder =
+        _section == StudioSection.dashboardBuilder ||
         _section == StudioSection.receiptBuilder ||
         _section == StudioSection.workflowBuilder;
     // Builders have their own live Runtime preview.
@@ -218,48 +219,40 @@ class _StudioPageState extends State<StudioPage> {
       case StudioSection.restaurant:
         return RestaurantProfileEditor(
           value: _draft.restaurant,
-          onChanged: (v) => setState(
-            () => _draft = _draft.copyWith(restaurant: v),
-          ),
+          onChanged: (v) =>
+              setState(() => _draft = _draft.copyWith(restaurant: v)),
         );
       case StudioSection.brand:
         return BrandingEditor(
           branding: _draft.branding,
           restaurant: _draft.restaurant,
-          onBrandingChanged: (v) => setState(
-            () => _draft = _draft.copyWith(branding: v),
-          ),
-          onRestaurantChanged: (v) => setState(
-            () => _draft = _draft.copyWith(restaurant: v),
-          ),
+          onBrandingChanged: (v) =>
+              setState(() => _draft = _draft.copyWith(branding: v)),
+          onRestaurantChanged: (v) =>
+              setState(() => _draft = _draft.copyWith(restaurant: v)),
         );
       case StudioSection.features:
         return FeaturesEditor(
           value: _draft.features,
-          onChanged: (v) => setState(
-            () => _draft = _draft.copyWith(features: v),
-          ),
+          onChanged: (v) =>
+              setState(() => _draft = _draft.copyWith(features: v)),
         );
       case StudioSection.terminology:
         return TerminologyEditor(
           value: _draft.entities,
-          onChanged: (v) => setState(
-            () => _draft = _draft.copyWith(entities: v),
-          ),
+          onChanged: (v) =>
+              setState(() => _draft = _draft.copyWith(entities: v)),
         );
       case StudioSection.waiter:
         return WaiterSettingsEditor(
           value: _draft.waiter,
-          onChanged: (v) => setState(
-            () => _draft = _draft.copyWith(waiter: v),
-          ),
+          onChanged: (v) => setState(() => _draft = _draft.copyWith(waiter: v)),
         );
       case StudioSection.counter:
         return CounterSettingsEditor(
           value: _draft.counter,
-          onChanged: (v) => setState(
-            () => _draft = _draft.copyWith(counter: v),
-          ),
+          onChanged: (v) =>
+              setState(() => _draft = _draft.copyWith(counter: v)),
         );
       case StudioSection.fleet:
         return DeviceFleetPanel(
@@ -269,17 +262,14 @@ class _StudioPageState extends State<StudioPage> {
         return PrintersPanel(
           value: _draft.printers,
           kitchenStations: _draft.workflow.kitchenStations,
-          onChanged: (v) => setState(
-            () => _draft = _draft.copyWith(printers: v),
-          ),
+          onChanged: (v) =>
+              setState(() => _draft = _draft.copyWith(printers: v)),
         );
       case StudioSection.quikot:
         return QuikotPanel(
           value: _draft.quikot,
           kitchenStations: _draft.workflow.kitchenStations,
-          onChanged: (v) => setState(
-            () => _draft = _draft.copyWith(quikot: v),
-          ),
+          onChanged: (v) => setState(() => _draft = _draft.copyWith(quikot: v)),
         );
       case StudioSection.dashboardBuilder:
         return DashboardBuilderPanel(

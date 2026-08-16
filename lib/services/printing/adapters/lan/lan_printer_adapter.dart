@@ -22,17 +22,17 @@ class LanPrinterAdapter implements PrinterAdapter {
     this.writeTimeout = const Duration(seconds: 5),
     this.probeTimeout = const Duration(seconds: 2),
     this.maxReconnectAttempts = 1,
-  })  : _endpoint = LanPrinterEndpoint(host: host, port: port),
-        _port = portTransport ?? defaultTcpLanPrinterPort,
-        _capabilities = PrinterCapabilities(
-          defaultCharactersPerLine: charactersPerLine,
-          supportsQr: true,
-          supportsCut: true,
-          supportsBold: true,
-          supportsBitmap: true,
-          supportsCashDrawer: true,
-          isStub: false,
-        );
+  }) : _endpoint = LanPrinterEndpoint(host: host, port: port),
+       _port = portTransport ?? defaultTcpLanPrinterPort,
+       _capabilities = PrinterCapabilities(
+         defaultCharactersPerLine: charactersPerLine,
+         supportsQr: true,
+         supportsCut: true,
+         supportsBold: true,
+         supportsBitmap: true,
+         supportsCashDrawer: true,
+         isStub: false,
+       );
 
   @override
   final String id;
@@ -56,8 +56,7 @@ class LanPrinterAdapter implements PrinterAdapter {
   /// Extra connect attempts after a failed mid-session write.
   final int maxReconnectAttempts;
 
-  PrinterConnectionState _connectionState =
-      PrinterConnectionState.disconnected;
+  PrinterConnectionState _connectionState = PrinterConnectionState.disconnected;
   String? _lastError;
   List<int> _lastWrittenBytes = const [];
   int _writeCount = 0;
@@ -88,10 +87,7 @@ class LanPrinterAdapter implements PrinterAdapter {
   int get reconnectCount => _reconnectCount;
 
   /// Updates host/port; disconnects if the endpoint changes while connected.
-  Future<void> configureEndpoint({
-    String? host,
-    int? port,
-  }) async {
+  Future<void> configureEndpoint({String? host, int? port}) async {
     final next = _endpoint.copyWith(host: host, port: port);
     if (next == _endpoint) return;
     if (_connectionState.isConnected) {

@@ -6,9 +6,9 @@ enum FleetDeviceKind { printer, quikot }
 
 extension FleetDeviceKindX on FleetDeviceKind {
   String get label => switch (this) {
-        FleetDeviceKind.printer => 'Printer',
-        FleetDeviceKind.quikot => 'QuiKOT',
-      };
+    FleetDeviceKind.printer => 'Printer',
+    FleetDeviceKind.quikot => 'QuiKOT',
+  };
 }
 
 /// Stable reference into the printer or QuiKOT registry.
@@ -36,20 +36,20 @@ enum FleetLiveStatus { unknown, online, busy, offline, error }
 
 extension FleetLiveStatusX on FleetLiveStatus {
   String get label => switch (this) {
-        FleetLiveStatus.unknown => 'Unknown',
-        FleetLiveStatus.online => 'Online',
-        FleetLiveStatus.busy => 'Busy',
-        FleetLiveStatus.offline => 'Offline',
-        FleetLiveStatus.error => 'Error',
-      };
+    FleetLiveStatus.unknown => 'Unknown',
+    FleetLiveStatus.online => 'Online',
+    FleetLiveStatus.busy => 'Busy',
+    FleetLiveStatus.offline => 'Offline',
+    FleetLiveStatus.error => 'Error',
+  };
 
   static FleetLiveStatus fromPrinter(PrinterStatus status) => switch (status) {
-        PrinterStatus.ready => FleetLiveStatus.online,
-        PrinterStatus.busy => FleetLiveStatus.busy,
-        PrinterStatus.offline => FleetLiveStatus.offline,
-        PrinterStatus.error => FleetLiveStatus.error,
-        PrinterStatus.unknown => FleetLiveStatus.unknown,
-      };
+    PrinterStatus.ready => FleetLiveStatus.online,
+    PrinterStatus.busy => FleetLiveStatus.busy,
+    PrinterStatus.offline => FleetLiveStatus.offline,
+    PrinterStatus.error => FleetLiveStatus.error,
+    PrinterStatus.unknown => FleetLiveStatus.unknown,
+  };
 
   static FleetLiveStatus fromQuikot(QuikotDeviceStatus status) =>
       switch (status) {
@@ -154,13 +154,13 @@ class FleetHealthSummary {
   }
 
   Map<String, Object?> toDiagnostics() => {
-        'printerCount': printerCount,
-        'quikotCount': quikotCount,
-        'online': online,
-        'offline': offline,
-        'error': error,
-        'unknown': unknown,
-        'busy': busy,
-        'total': total,
-      };
+    'printerCount': printerCount,
+    'quikotCount': quikotCount,
+    'online': online,
+    'offline': offline,
+    'error': error,
+    'unknown': unknown,
+    'busy': busy,
+    'total': total,
+  };
 }

@@ -19,10 +19,7 @@ enum EscPosLogoMode {
 
 /// Result of [EscPosLogoRenderer.render].
 class EscPosLogoRenderResult {
-  const EscPosLogoRenderResult({
-    required this.mode,
-    required this.bytes,
-  });
+  const EscPosLogoRenderResult({required this.mode, required this.bytes});
 
   final EscPosLogoMode mode;
   final List<int> bytes;
@@ -127,7 +124,8 @@ class EscPosLogoRenderer {
       );
     }
 
-    final width = maxWidthDots ?? EscPosRaster.maxWidthDotsFor(charactersPerLine);
+    final width =
+        maxWidthDots ?? EscPosRaster.maxWidthDotsFor(charactersPerLine);
     final key = EscPosLogoCache.keyFor(
       sourceBytes: imageBytes,
       maxWidthDots: width,
@@ -142,10 +140,7 @@ class EscPosLogoRenderer {
       );
     }
 
-    final raster = preprocessToRaster(
-      imageBytes,
-      maxWidthDots: width,
-    );
+    final raster = preprocessToRaster(imageBytes, maxWidthDots: width);
     if (raster == null || raster.isEmpty) {
       return EscPosLogoRenderResult(
         mode: EscPosLogoMode.textFallback,
@@ -179,8 +174,14 @@ class EscPosLogoRenderer {
     );
   }
 
-  static List<int> utf8LogoMarker() =>
-      const [0x5B, 0x6C, 0x6F, 0x67, 0x6F, 0x5D]; // [logo]
+  static List<int> utf8LogoMarker() => const [
+    0x5B,
+    0x6C,
+    0x6F,
+    0x67,
+    0x6F,
+    0x5D,
+  ]; // [logo]
 
   /// Simple threshold to black/white (0 or 255).
   img.Image _threshold(img.Image gray, int cutoff) {
@@ -199,10 +200,7 @@ class EscPosLogoRenderer {
   img.Image _floydSteinberg(img.Image gray) {
     final w = gray.width;
     final h = gray.height;
-    final buffer = List.generate(
-      h,
-      (y) => Float64List(w),
-    );
+    final buffer = List.generate(h, (y) => Float64List(w));
     for (var y = 0; y < h; y++) {
       for (var x = 0; x < w; x++) {
         buffer[y][x] = img.getLuminance(gray.getPixel(x, y)).toDouble();

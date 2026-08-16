@@ -41,14 +41,14 @@ class WindowsCounterPaths {
 
   /// Previous FFI default (CWD-relative) used by unpackaged `flutter run`.
   static File legacyFfiDatabase() => File(
-        p.join(
-          Directory.current.path,
-          '.dart_tool',
-          'sqflite_common_ffi',
-          'databases',
-          dbFileName,
-        ),
-      );
+    p.join(
+      Directory.current.path,
+      '.dart_tool',
+      'sqflite_common_ffi',
+      'databases',
+      dbFileName,
+    ),
+  );
 
   /// Creates the data directory, migrates a legacy FFI DB once, never overwrites.
   static Future<File> prepareDatabaseFile({
@@ -83,12 +83,13 @@ class WindowsCounterPaths {
   }
 
   static Future<void> _trimBackups(Directory backups) async {
-    final files = backups
-        .listSync()
-        .whereType<File>()
-        .where((f) => f.path.endsWith('.db'))
-        .toList()
-      ..sort((a, b) => b.path.compareTo(a.path));
+    final files =
+        backups
+            .listSync()
+            .whereType<File>()
+            .where((f) => f.path.endsWith('.db'))
+            .toList()
+          ..sort((a, b) => b.path.compareTo(a.path));
     if (files.length <= maxDailyBackups) return;
     for (final extra in files.skip(maxDailyBackups)) {
       try {

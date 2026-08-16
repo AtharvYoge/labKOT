@@ -14,9 +14,9 @@ class StaffAuthService {
     AuthSessionService? sessions,
     ConfigurationService? configuration,
     this.sessionTtl = const Duration(hours: 12),
-  })  : _repository = repository ?? StaffRepository(),
-        _sessions = sessions ?? AuthSessionService.instance,
-        _configuration = configuration ?? ConfigurationService.instance;
+  }) : _repository = repository ?? StaffRepository(),
+       _sessions = sessions ?? AuthSessionService.instance,
+       _configuration = configuration ?? ConfigurationService.instance;
 
   static final StaffAuthService instance = StaffAuthService();
 
@@ -25,8 +25,7 @@ class StaffAuthService {
   final ConfigurationService _configuration;
   final Duration sessionTtl;
 
-  bool get staffAuthEnabled =>
-      _configuration.features.isEnabled('staffAuth');
+  bool get staffAuthEnabled => _configuration.features.isEnabled('staffAuth');
 
   /// Seeds a bootstrap owner when the roster is empty (offline first-run).
   Future<StaffUser> ensureBootstrapOwner({
@@ -57,7 +56,8 @@ class StaffAuthService {
     required String pin,
     String? userId,
   }) {
-    final id = userId ??
+    final id =
+        userId ??
         'staff_${DateTime.now().millisecondsSinceEpoch}_'
             '${PinHasher.newSalt(bytes: 4)}';
     return _repository.createUser(
@@ -129,7 +129,8 @@ class StaffAuthService {
     String? appFlavor,
   }) async {
     final now = DateTime.now();
-    final sessionId = 'sess_${now.millisecondsSinceEpoch}_'
+    final sessionId =
+        'sess_${now.millisecondsSinceEpoch}_'
         '${PinHasher.newSalt(bytes: 4)}';
     final token = PinHasher.newToken();
     final expires = now.add(sessionTtl);

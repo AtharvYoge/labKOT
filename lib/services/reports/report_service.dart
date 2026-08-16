@@ -5,7 +5,7 @@ import '../database/sale_repository.dart';
 /// Builds [SalesReport] snapshots from the immutable sales ledger.
 class ReportService {
   ReportService({SaleRepository? saleRepository})
-      : _sales = saleRepository ?? SaleRepository();
+    : _sales = saleRepository ?? SaleRepository();
 
   final SaleRepository _sales;
 

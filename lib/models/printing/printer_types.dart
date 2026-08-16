@@ -5,9 +5,9 @@ enum PrinterRole { receipt, kitchen }
 
 extension PrinterRoleX on PrinterRole {
   String get label => switch (this) {
-        PrinterRole.receipt => 'Receipt',
-        PrinterRole.kitchen => 'Kitchen',
-      };
+    PrinterRole.receipt => 'Receipt',
+    PrinterRole.kitchen => 'Kitchen',
+  };
 
   String get storageValue => name;
 
@@ -25,12 +25,12 @@ enum PrinterStatus { unknown, ready, busy, offline, error }
 
 extension PrinterStatusX on PrinterStatus {
   String get label => switch (this) {
-        PrinterStatus.unknown => 'Unknown',
-        PrinterStatus.ready => 'Ready',
-        PrinterStatus.busy => 'Busy',
-        PrinterStatus.offline => 'Offline',
-        PrinterStatus.error => 'Error',
-      };
+    PrinterStatus.unknown => 'Unknown',
+    PrinterStatus.ready => 'Ready',
+    PrinterStatus.busy => 'Busy',
+    PrinterStatus.offline => 'Offline',
+    PrinterStatus.error => 'Error',
+  };
 }
 
 /// Transport label — adapters specialize by kind.
@@ -38,11 +38,11 @@ enum PrinterTransportKind { simulated, usb, bluetooth, lan }
 
 extension PrinterTransportKindX on PrinterTransportKind {
   String get label => switch (this) {
-        PrinterTransportKind.simulated => 'Simulated',
-        PrinterTransportKind.usb => 'USB',
-        PrinterTransportKind.bluetooth => 'Bluetooth',
-        PrinterTransportKind.lan => 'LAN',
-      };
+    PrinterTransportKind.simulated => 'Simulated',
+    PrinterTransportKind.usb => 'USB',
+    PrinterTransportKind.bluetooth => 'Bluetooth',
+    PrinterTransportKind.lan => 'LAN',
+  };
 
   String get storageValue => name;
 
@@ -136,17 +136,17 @@ class SavedPrinter {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'displayName': displayName,
-        'role': role.storageValue,
-        'transport': transport.storageValue,
-        'charactersPerLine': charactersPerLine,
-        'host': host,
-        'port': port,
-        'bluetoothAddress': bluetoothAddress,
-        'stationId': stationId,
-        'categoryIds': categoryIds,
-      };
+    'id': id,
+    'displayName': displayName,
+    'role': role.storageValue,
+    'transport': transport.storageValue,
+    'charactersPerLine': charactersPerLine,
+    'host': host,
+    'port': port,
+    'bluetoothAddress': bluetoothAddress,
+    'stationId': stationId,
+    'categoryIds': categoryIds,
+  };
 
   factory SavedPrinter.fromJson(Map<String, dynamic> json) {
     final rawCategories = json['categoryIds'];
@@ -160,7 +160,8 @@ class SavedPrinter {
     return SavedPrinter(
       id: json['id']?.toString() ?? '',
       displayName: json['displayName']?.toString() ?? 'Printer',
-      role: PrinterRoleX.tryParse(json['role']?.toString()) ??
+      role:
+          PrinterRoleX.tryParse(json['role']?.toString()) ??
           PrinterRole.receipt,
       transport: PrinterTransportKindX.parse(json['transport']?.toString()),
       charactersPerLine: json['charactersPerLine'] as int? ?? 32,
@@ -195,17 +196,17 @@ class SavedPrinter {
 
   @override
   int get hashCode => Object.hash(
-        id,
-        displayName,
-        role,
-        transport,
-        charactersPerLine,
-        host,
-        port,
-        bluetoothAddress,
-        stationId,
-        Object.hashAll(categoryIds),
-      );
+    id,
+    displayName,
+    role,
+    transport,
+    charactersPerLine,
+    host,
+    port,
+    bluetoothAddress,
+    stationId,
+    Object.hashAll(categoryIds),
+  );
 }
 
 /// Session discovery result — not written to ConfigurationSnapshot.
@@ -302,11 +303,11 @@ class KitchenCourse {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'label': label,
-        'sortOrder': sortOrder,
-        'categoryIds': categoryIds,
-      };
+    'id': id,
+    'label': label,
+    'sortOrder': sortOrder,
+    'categoryIds': categoryIds,
+  };
 
   factory KitchenCourse.fromJson(Map<String, dynamic> json) {
     final rawCategories = json['categoryIds'];
@@ -348,31 +349,31 @@ class KitchenCourse {
 
   /// Sensible starter catalog mapped to [MenuData] category ids.
   static List<KitchenCourse> defaultsCatalog() => const [
-        KitchenCourse(
-          id: 'appetizer',
-          label: 'Appetizer',
-          sortOrder: 0,
-          categoryIds: ['starters'],
-        ),
-        KitchenCourse(
-          id: 'main',
-          label: 'Main',
-          sortOrder: 1,
-          categoryIds: ['mains'],
-        ),
-        KitchenCourse(
-          id: 'dessert',
-          label: 'Dessert',
-          sortOrder: 2,
-          categoryIds: ['desserts'],
-        ),
-        KitchenCourse(
-          id: 'beverage',
-          label: 'Beverage',
-          sortOrder: 3,
-          categoryIds: ['drinks'],
-        ),
-      ];
+    KitchenCourse(
+      id: 'appetizer',
+      label: 'Appetizer',
+      sortOrder: 0,
+      categoryIds: ['starters'],
+    ),
+    KitchenCourse(
+      id: 'main',
+      label: 'Main',
+      sortOrder: 1,
+      categoryIds: ['mains'],
+    ),
+    KitchenCourse(
+      id: 'dessert',
+      label: 'Dessert',
+      sortOrder: 2,
+      categoryIds: ['desserts'],
+    ),
+    KitchenCourse(
+      id: 'beverage',
+      label: 'Beverage',
+      sortOrder: 3,
+      categoryIds: ['drinks'],
+    ),
+  ];
 
   static const otherId = 'other';
 

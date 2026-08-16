@@ -33,7 +33,10 @@ class ReportTransactionTable extends StatelessWidget {
       title: 'Transactions',
       trailing: TextButton.icon(
         onPressed: sales.isEmpty ? null : onToggleSort,
-        icon: Icon(ascending ? Icons.arrow_upward : Icons.arrow_downward, size: 16),
+        icon: Icon(
+          ascending ? Icons.arrow_upward : Icons.arrow_downward,
+          size: 16,
+        ),
         label: const Text('Time'),
       ),
       child: sales.isEmpty
@@ -43,8 +46,8 @@ class ReportTransactionTable extends StatelessWidget {
                 child: Text(
                   'No sales found for selected period.',
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: colorScheme.onSurfaceVariant,
-                      ),
+                    color: colorScheme.onSurfaceVariant,
+                  ),
                 ),
               ),
             )
@@ -84,7 +87,9 @@ class ReportTransactionTable extends StatelessWidget {
                           DataCell(
                             Text(
                               CurrencyFormatter.format(sale.grandTotal),
-                              style: const TextStyle(fontWeight: FontWeight.w700),
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
                           ),
                         ],

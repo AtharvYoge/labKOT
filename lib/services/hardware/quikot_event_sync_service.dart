@@ -47,9 +47,9 @@ class QuikotEventSyncService extends ChangeNotifier {
     QuikotDeviceManagementService? devices,
     ConfigurationService? configuration,
     KitchenPrintService? kitchenPrint,
-  })  : _devices = devices ?? QuikotDeviceManagementService.instance,
-        _configuration = configuration ?? ConfigurationService.instance,
-        _kitchenPrint = kitchenPrint ?? KitchenPrintService.instance;
+  }) : _devices = devices ?? QuikotDeviceManagementService.instance,
+       _configuration = configuration ?? ConfigurationService.instance,
+       _kitchenPrint = kitchenPrint ?? KitchenPrintService.instance;
 
   static final QuikotEventSyncService instance = QuikotEventSyncService();
 
@@ -67,22 +67,20 @@ class QuikotEventSyncService extends ChangeNotifier {
   /// Step 7.7 acceptance uses this as the stable hardware status bag; surfaces
   /// may merge it into [RenderContext.extra] without changing Runtime shape.
   Map<String, Object?> runtimeExtra() => {
-        'enabled': isEnabled,
-        'pairedCount': _devices.preferences.devices.length,
-        'onlineCount': [
-          for (final adapter in _devices.adapters.all)
-            if (adapter.connectionState.isConnected) adapter.id,
-        ].length,
-        'recentActions': [
-          for (final r in _records.take(8)) r.action,
-        ],
-        'lastHeartbeatAgesMs': {
-          for (final entry in _devices.heartbeats.entries)
-            entry.key: entry.value.age().inMilliseconds,
-        },
-        // Read-only fleet rollup (same config inventory; no new registry).
-        ...DeviceFleetService.instance.toDiagnostics(),
-      };
+    'enabled': isEnabled,
+    'pairedCount': _devices.preferences.devices.length,
+    'onlineCount': [
+      for (final adapter in _devices.adapters.all)
+        if (adapter.connectionState.isConnected) adapter.id,
+    ].length,
+    'recentActions': [for (final r in _records.take(8)) r.action],
+    'lastHeartbeatAgesMs': {
+      for (final entry in _devices.heartbeats.entries)
+        entry.key: entry.value.age().inMilliseconds,
+    },
+    // Read-only fleet rollup (same config inventory; no new registry).
+    ...DeviceFleetService.instance.toDiagnostics(),
+  };
 
   /// Handle an inbound QuiKOT event (call waiter, bump, manager alert).
   Future<QuikotSyncRecord?> handleDeviceEvent(
@@ -100,8 +98,7 @@ class QuikotEventSyncService extends ChangeNotifier {
     final workflowComponentId = switch (event.action) {
       QuikotEventAction.callWaiter => 'workflow.notify',
       QuikotEventAction.bumpTicket ||
-      QuikotEventAction.ackTicket =>
-        'workflow.quikotBump',
+      QuikotEventAction.ackTicket => 'workflow.quikotBump',
       QuikotEventAction.managerAlert => 'workflow.quikotAlert',
       _ => 'workflow.quikotEvent',
     };
@@ -265,8 +262,9 @@ class QuikotEventSyncService extends ChangeNotifier {
   }) async {
     if (!isEnabled) return null;
     final results = <QuikotDeliveryResult>[];
-    for (final saved
-        in _devices.preferences.devicesForRole(QuikotDeviceRole.waiterCall)) {
+    for (final saved in _devices.preferences.devicesForRole(
+      QuikotDeviceRole.waiterCall,
+    )) {
       if (saved.tableNumber != null && saved.tableNumber != tableNumber) {
         continue;
       }

@@ -12,9 +12,7 @@ Future<void> main() async {
   if (!kIsWeb && defaultTargetPlatform == TargetPlatform.windows) {
     FlutterError.onError = (details) {
       FlutterError.presentError(details);
-      CounterFileLog.error(
-        'Flutter error: ${details.exceptionAsString()}',
-      );
+      CounterFileLog.error('Flutter error: ${details.exceptionAsString()}');
     };
     WidgetsBinding.instance.platformDispatcher.onError = (error, stack) {
       CounterFileLog.error('Uncaught error', error: error);

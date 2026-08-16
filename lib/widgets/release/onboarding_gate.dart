@@ -6,6 +6,7 @@ import '../../services/configuration/configuration_service.dart';
 import '../../services/network/server_config.dart';
 import '../../services/release/onboarding_service.dart';
 import '../../release/app_release_info.dart';
+import '../branding/labkot_loading.dart';
 
 /// First-run checklist overlay for Counter when `firstRunOnboarding` is on.
 class OnboardingGate extends StatefulWidget {
@@ -60,9 +61,7 @@ class _OnboardingGateState extends State<OnboardingGate> {
       ]),
       builder: (context, _) {
         if (!_ready) {
-          return const Scaffold(
-            body: Center(child: CircularProgressIndicator()),
-          );
+          return const LabkotLoading.screen(caption: 'Starting Counter');
         }
         if (!OnboardingService.instance.shouldShowOnboarding) {
           return widget.child;

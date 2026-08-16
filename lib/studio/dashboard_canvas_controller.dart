@@ -12,8 +12,8 @@ class DashboardCanvasController extends ChangeNotifier {
   DashboardCanvasController(
     DashboardConfiguration source, {
     DashboardConfiguration? draft,
-  })  : _source = _clone(source),
-        _draft = _clone(draft ?? source);
+  }) : _source = _clone(source),
+       _draft = _clone(draft ?? source);
 
   DashboardConfiguration _source;
   DashboardConfiguration _draft;
@@ -28,9 +28,7 @@ class DashboardCanvasController extends ChangeNotifier {
   bool get isDirty => _draft != _source;
 
   /// Component IDs already on the draft canvas (duplicate prevention).
-  Set<String> get placedIds => {
-        for (final c in _draft.layout) c.componentId,
-      };
+  Set<String> get placedIds => {for (final c in _draft.layout) c.componentId};
 
   DashboardComponentLayout? get selected {
     final i = _selectedIndex;
@@ -93,10 +91,7 @@ class DashboardCanvasController extends ChangeNotifier {
     final i = _selectedIndex;
     if (i == null) return;
     final current = _draft.layout[i];
-    _replace(
-      i,
-      DashboardGridMath.clamp(current.copyWith(x: toX, y: toY)),
-    );
+    _replace(i, DashboardGridMath.clamp(current.copyWith(x: toX, y: toY)));
   }
 
   void resizeSelected({required int width, required int height}) {
@@ -105,9 +100,7 @@ class DashboardCanvasController extends ChangeNotifier {
     final current = _draft.layout[i];
     _replace(
       i,
-      DashboardGridMath.clamp(
-        current.copyWith(width: width, height: height),
-      ),
+      DashboardGridMath.clamp(current.copyWith(width: width, height: height)),
     );
   }
 
@@ -120,7 +113,8 @@ class DashboardCanvasController extends ChangeNotifier {
     final i = _selectedIndex;
     if (i == null) return;
     final id = _draft.layout[i].componentId;
-    final baseline = _layoutForId(_source.layout, id) ??
+    final baseline =
+        _layoutForId(_source.layout, id) ??
         _layoutForId(DashboardConfiguration.defaults().layout, id) ??
         const DashboardComponentLayout(
           componentId: '_',

@@ -77,31 +77,31 @@ class DashboardHeader extends StatelessWidget {
               Text(
                 _greeting,
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
-                    ),
+                  color: colorScheme.onSurfaceVariant,
+                ),
               ),
               const SizedBox(height: 2),
               Text(
                 titleOverride ?? 'Restaurant Overview',
                 style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.w800,
-                    ),
+                  fontWeight: FontWeight.w800,
+                ),
               ),
               if (subtitleOverride != null) ...[
                 const SizedBox(height: 2),
                 Text(
                   subtitleOverride!,
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: colorScheme.onSurfaceVariant,
-                      ),
+                    color: colorScheme.onSurfaceVariant,
+                  ),
                 ),
               ],
               const SizedBox(height: 4),
               Text(
                 '$_dateLabel · ${DateTimeFormatter.to12HourTime(now)}',
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
-                    ),
+                  color: colorScheme.onSurfaceVariant,
+                ),
               ),
             ],
           ),
@@ -120,17 +120,19 @@ class DashboardHeader extends StatelessWidget {
               Icon(
                 systemOnline ? Icons.check_circle : Icons.warning_amber,
                 size: 16,
-                color: systemOnline ? Colors.green.shade700 : Colors.orange.shade800,
+                color: systemOnline
+                    ? Colors.green.shade700
+                    : Colors.orange.shade800,
               ),
               const SizedBox(width: 6),
               Text(
                 systemOnline ? statusOnlineLabel : statusOfflineLabel,
                 style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
-                      color: systemOnline
-                          ? Colors.green.shade800
-                          : Colors.orange.shade900,
-                    ),
+                  fontWeight: FontWeight.w600,
+                  color: systemOnline
+                      ? Colors.green.shade800
+                      : Colors.orange.shade900,
+                ),
               ),
             ],
           ),

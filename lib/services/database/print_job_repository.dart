@@ -42,9 +42,7 @@ class PrintJobRepository {
       'kitchen_print_jobs',
       orderBy: 'created_at DESC',
     );
-    return [
-      for (final row in rows) KitchenPrintJob.fromMap(_decodeRow(row)),
-    ];
+    return [for (final row in rows) KitchenPrintJob.fromMap(_decodeRow(row))];
   }
 
   Future<void> upsertHistoryEntry(PrintHistoryEntry entry) async {
@@ -68,9 +66,7 @@ class PrintJobRepository {
       orderBy: 'created_at DESC',
       limit: limit,
     );
-    return [
-      for (final row in rows) PrintHistoryEntry.fromMap(_decodeRow(row)),
-    ];
+    return [for (final row in rows) PrintHistoryEntry.fromMap(_decodeRow(row))];
   }
 
   Future<void> trimHistory({required int keep}) async {

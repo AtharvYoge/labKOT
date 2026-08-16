@@ -33,9 +33,9 @@ class SalesTransactionList extends StatelessWidget {
       trailing: Text(
         '${sales.length}',
         style: Theme.of(context).textTheme.labelMedium?.copyWith(
-              color: colorScheme.onSurfaceVariant,
-              fontWeight: FontWeight.w700,
-            ),
+          color: colorScheme.onSurfaceVariant,
+          fontWeight: FontWeight.w700,
+        ),
       ),
       child: sales.isEmpty
           ? Padding(
@@ -44,8 +44,8 @@ class SalesTransactionList extends StatelessWidget {
                 child: Text(
                   'No sales recorded.',
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: colorScheme.onSurfaceVariant,
-                      ),
+                    color: colorScheme.onSurfaceVariant,
+                  ),
                 ),
               ),
             )
@@ -61,8 +61,9 @@ class SalesTransactionList extends StatelessWidget {
                       _SaleRow(
                         sale: sale,
                         expanded: sale.saleId == expandedSaleId,
-                        items:
-                            sale.saleId == expandedSaleId ? expandedItems : null,
+                        items: sale.saleId == expandedSaleId
+                            ? expandedItems
+                            : null,
                         loadingDetail:
                             sale.saleId == expandedSaleId && loadingDetail,
                         onTap: () => onToggleExpand(sale.saleId),
@@ -78,9 +79,9 @@ class SalesTransactionList extends StatelessWidget {
 
   Widget _header(BuildContext context) {
     final style = Theme.of(context).textTheme.labelSmall?.copyWith(
-          fontWeight: FontWeight.w700,
-          color: Theme.of(context).colorScheme.onSurfaceVariant,
-        );
+      fontWeight: FontWeight.w700,
+      color: Theme.of(context).colorScheme.onSurfaceVariant,
+    );
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(
@@ -235,9 +236,9 @@ class _SaleDetail extends StatelessWidget {
     if (items.isEmpty) {
       return Text(
         'No line items.',
-        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: colorScheme.onSurfaceVariant,
-            ),
+        style: Theme.of(
+          context,
+        ).textTheme.bodySmall?.copyWith(color: colorScheme.onSurfaceVariant),
       );
     }
 
@@ -258,8 +259,8 @@ class _SaleDetail extends StatelessWidget {
                 Text(
                   '${item.quantity} × ${CurrencyFormatter.format(item.unitPrice)}',
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: colorScheme.onSurfaceVariant,
-                      ),
+                    color: colorScheme.onSurfaceVariant,
+                  ),
                 ),
                 const SizedBox(width: 16),
                 SizedBox(
@@ -268,8 +269,8 @@ class _SaleDetail extends StatelessWidget {
                     CurrencyFormatter.format(item.lineTotal),
                     textAlign: TextAlign.right,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
               ],
@@ -286,9 +287,9 @@ class _SaleDetail extends StatelessWidget {
             const SizedBox(width: 20),
             Text(
               'Total  ${CurrencyFormatter.format(sale.grandTotal)}',
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    fontWeight: FontWeight.w800,
-                  ),
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w800),
             ),
           ],
         ),

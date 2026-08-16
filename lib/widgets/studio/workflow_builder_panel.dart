@@ -158,18 +158,18 @@ class _WorkflowBuilderPanelState extends State<WorkflowBuilderPanel> {
         children: [
           Text(
             'Canvas · nodes & edges · Save to apply',
-            style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
+            style: Theme.of(
+              context,
+            ).textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w700),
           ),
           if (_controller.isConnecting) ...[
             const SizedBox(height: 4),
             Text(
               'Tap a target node to connect from ${_controller.connectFromNodeId}',
               style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    color: Theme.of(context).colorScheme.tertiary,
-                    fontWeight: FontWeight.w600,
-                  ),
+                color: Theme.of(context).colorScheme.tertiary,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ],
           const SizedBox(height: 8),
@@ -180,8 +180,7 @@ class _WorkflowBuilderPanelState extends State<WorkflowBuilderPanel> {
   }
 
   Widget _livePreview() {
-    final graph =
-        RuntimeBootstrap.engine.workflow.resolve(_controller.draft);
+    final graph = RuntimeBootstrap.engine.workflow.resolve(_controller.draft);
 
     return Padding(
       padding: const EdgeInsets.all(12),
@@ -190,16 +189,16 @@ class _WorkflowBuilderPanelState extends State<WorkflowBuilderPanel> {
         children: [
           Text(
             'Live Preview',
-            style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
+            style: Theme.of(
+              context,
+            ).textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 4),
           Text(
             'WorkflowRuntime.resolve · Studio only',
             style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
           ),
           const SizedBox(height: 8),
           Expanded(
@@ -216,10 +215,8 @@ class _WorkflowBuilderPanelState extends State<WorkflowBuilderPanel> {
                       child: Text(
                         'Empty execution graph',
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: Theme.of(context)
-                                  .colorScheme
-                                  .onSurfaceVariant,
-                            ),
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
                       ),
                     )
                   : ListView(
@@ -238,10 +235,8 @@ class _WorkflowBuilderPanelState extends State<WorkflowBuilderPanel> {
                         const SizedBox(height: 8),
                         Text(
                           'Order',
-                          style:
-                              Theme.of(context).textTheme.labelMedium?.copyWith(
-                                    fontWeight: FontWeight.w700,
-                                  ),
+                          style: Theme.of(context).textTheme.labelMedium
+                              ?.copyWith(fontWeight: FontWeight.w700),
                         ),
                         const SizedBox(height: 6),
                         for (var i = 0; i < graph.orderedNodes.length; i++) ...[
@@ -251,9 +246,9 @@ class _WorkflowBuilderPanelState extends State<WorkflowBuilderPanel> {
                               child: Icon(
                                 Icons.arrow_downward,
                                 size: 14,
-                                color: Theme.of(context)
-                                    .colorScheme
-                                    .onSurfaceVariant,
+                                color: Theme.of(
+                                  context,
+                                ).colorScheme.onSurfaceVariant,
                               ),
                             ),
                           _OrderTile(node: graph.orderedNodes[i]),
@@ -285,9 +280,9 @@ class _PreviewStat extends StatelessWidget {
             child: Text(
               label,
               style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    fontWeight: FontWeight.w600,
-                  ),
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
           Expanded(
@@ -306,14 +301,12 @@ class _OrderTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final label = ComponentRegistry.find(node.componentId)?.label ??
-        node.componentId;
+    final label =
+        ComponentRegistry.find(node.componentId)?.label ?? node.componentId;
     return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(
-          color: Theme.of(context).colorScheme.outlineVariant,
-        ),
+        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
@@ -322,22 +315,22 @@ class _OrderTile extends StatelessWidget {
           children: [
             Text(
               label,
-              style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
+              style: Theme.of(
+                context,
+              ).textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700),
             ),
             Text(
               node.componentId,
               style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             ),
             Text(
               node.id,
               style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    fontSize: 10,
-                  ),
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+                fontSize: 10,
+              ),
             ),
           ],
         ),
@@ -373,20 +366,20 @@ class _Header extends StatelessWidget {
                 Text(
                   'Workflow Builder',
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w800,
-                      ),
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
                 Text(
                   dirty
                       ? 'Unsaved workflow — use Studio Save, or Reset to last saved'
                       : connecting
-                          ? 'Connect mode — tap a target node'
-                          : 'Palette · canvas · edges · Studio Save persists',
+                      ? 'Connect mode — tap a target node'
+                      : 'Palette · canvas · edges · Studio Save persists',
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: dirty
-                            ? colorScheme.tertiary
-                            : colorScheme.onSurfaceVariant,
-                      ),
+                    color: dirty
+                        ? colorScheme.tertiary
+                        : colorScheme.onSurfaceVariant,
+                  ),
                 ),
               ],
             ),

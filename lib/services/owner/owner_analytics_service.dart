@@ -13,9 +13,10 @@ class OwnerAnalyticsService {
     SaleRepository? saleRepository,
     ReportService? reportService,
     ConfigurationService? configuration,
-  })  : _sales = saleRepository ?? SaleRepository(),
-        _reports = reportService ?? ReportService(saleRepository: saleRepository),
-        _configuration = configuration ?? ConfigurationService.instance;
+  }) : _sales = saleRepository ?? SaleRepository(),
+       _reports =
+           reportService ?? ReportService(saleRepository: saleRepository),
+       _configuration = configuration ?? ConfigurationService.instance;
 
   final SaleRepository _sales;
   final ReportService _reports;

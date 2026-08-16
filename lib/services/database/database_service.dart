@@ -248,12 +248,8 @@ CREATE TABLE sale_items (
 )
 ''');
 
-    await db.execute(
-      'CREATE INDEX idx_sales_paid_at ON sales(paid_at)',
-    );
-    await db.execute(
-      'CREATE INDEX idx_sales_paid_date ON sales(paid_date)',
-    );
+    await db.execute('CREATE INDEX idx_sales_paid_at ON sales(paid_at)');
+    await db.execute('CREATE INDEX idx_sales_paid_date ON sales(paid_date)');
     await db.execute(
       'CREATE INDEX idx_sales_payment_method ON sales(payment_method)',
     );
@@ -292,19 +288,13 @@ CREATE TABLE configuration_sections (
   static Future<void> createV4OrderItemCategorySchema(
     DatabaseExecutor db,
   ) async {
-    await db.execute(
-      'ALTER TABLE order_items ADD COLUMN category_id TEXT',
-    );
+    await db.execute('ALTER TABLE order_items ADD COLUMN category_id TEXT');
   }
 
   /// Adds course column on order lines (version 5).
   @visibleForTesting
-  static Future<void> createV5OrderItemCourseSchema(
-    DatabaseExecutor db,
-  ) async {
-    await db.execute(
-      'ALTER TABLE order_items ADD COLUMN course_id TEXT',
-    );
+  static Future<void> createV5OrderItemCourseSchema(DatabaseExecutor db) async {
+    await db.execute('ALTER TABLE order_items ADD COLUMN course_id TEXT');
   }
 
   /// Optional cloud backup outbox (version 6) — additive, offline-first.

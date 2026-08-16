@@ -9,10 +9,7 @@ import '../../studio/studio_section.dart';
 /// Inventory is config-backed; live ops delegate to existing management
 /// services. Deep editing stays on Printers / QuiKOT sections.
 class DeviceFleetPanel extends StatefulWidget {
-  const DeviceFleetPanel({
-    super.key,
-    this.onOpenSection,
-  });
+  const DeviceFleetPanel({super.key, this.onOpenSection});
 
   /// Optional navigation to detail Studio sections.
   final ValueChanged<StudioSection>? onOpenSection;
@@ -74,18 +71,18 @@ class _DeviceFleetPanelState extends State<DeviceFleetPanel> {
       children: [
         Text(
           'Device Fleet',
-          style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.w800,
-              ),
+          style: Theme.of(
+            context,
+          ).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
         ),
         const SizedBox(height: 8),
         Text(
           'Central view of remembered printers and QuiKOT devices. '
           'Inventory is saved with Studio; live status is session-local on '
           'this master.',
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: colorScheme.onSurfaceVariant,
-              ),
+          style: Theme.of(
+            context,
+          ).textTheme.bodyMedium?.copyWith(color: colorScheme.onSurfaceVariant),
         ),
         const SizedBox(height: 16),
         Wrap(
@@ -163,10 +160,7 @@ class _DeviceFleetPanelState extends State<DeviceFleetPanel> {
             ),
           ],
         ),
-        if (_message != null) ...[
-          const SizedBox(height: 12),
-          Text(_message!),
-        ],
+        if (_message != null) ...[const SizedBox(height: 12), Text(_message!)],
         const SizedBox(height: 16),
         if (rows.isEmpty)
           Card(
@@ -176,8 +170,8 @@ class _DeviceFleetPanelState extends State<DeviceFleetPanel> {
                 'No devices remembered yet. Use Discover, then remember '
                 'devices under Printers or QuiKOT and Save.',
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
-                    ),
+                  color: colorScheme.onSurfaceVariant,
+                ),
               ),
             ),
           )
@@ -237,8 +231,9 @@ class _DeviceFleetPanelState extends State<DeviceFleetPanel> {
                               }, okMessage: 'Test print sent');
                             case 'health':
                               await _run(row.ref, () async {
-                                final report =
-                                    await _fleet.verifyHealth(row.ref);
+                                final report = await _fleet.verifyHealth(
+                                  row.ref,
+                                );
                                 if (report == null || !report.isHealthy) {
                                   throw StateError(
                                     report?.message ?? 'Health check failed',
@@ -246,8 +241,9 @@ class _DeviceFleetPanelState extends State<DeviceFleetPanel> {
                                 }
                               }, okMessage: 'Health OK');
                             case 'printers':
-                              widget.onOpenSection
-                                  ?.call(StudioSection.printers);
+                              widget.onOpenSection?.call(
+                                StudioSection.printers,
+                              );
                             case 'quikot':
                               widget.onOpenSection?.call(StudioSection.quikot);
                           }
@@ -274,9 +270,7 @@ class _DeviceFleetPanelState extends State<DeviceFleetPanel> {
                           PopupMenuItem(
                             value: row.isPrinter ? 'printers' : 'quikot',
                             child: Text(
-                              row.isPrinter
-                                  ? 'Open Printers'
-                                  : 'Open QuiKOT',
+                              row.isPrinter ? 'Open Printers' : 'Open QuiKOT',
                             ),
                           ),
                         ],
@@ -324,17 +318,17 @@ class _SummaryChip extends StatelessWidget {
           Text(
             label,
             style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                  color: color,
-                  fontWeight: FontWeight.w600,
-                ),
+              color: color,
+              fontWeight: FontWeight.w600,
+            ),
           ),
           const SizedBox(width: 8),
           Text(
             value,
             style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w800,
-                  color: color,
-                ),
+              fontWeight: FontWeight.w800,
+              color: color,
+            ),
           ),
         ],
       ),

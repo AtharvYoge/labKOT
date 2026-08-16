@@ -8,6 +8,7 @@ import '../../providers/order_provider.dart';
 import '../../services/auth/auth_session_service.dart';
 import '../../services/configuration/configuration_service.dart';
 import '../../services/network/network_sync_status.dart';
+import '../../services/updates/counter_update_service.dart';
 import '../../widgets/counter/counter_app_bar.dart';
 import '../../widgets/counter/counter_lan_status_chip.dart';
 import '../../widgets/counter/counter_sidebar.dart';
@@ -56,7 +57,6 @@ class _CounterShellState extends State<CounterShell> {
     final orderService = OrderProvider.of(context);
     final config = ConfigurationService.instance;
     final auth = AuthSessionService.instance;
-    final counterLabel = config.entities.label('counter');
 
     return ListenableBuilder(
       listenable: Listenable.merge([
@@ -64,13 +64,14 @@ class _CounterShellState extends State<CounterShell> {
         config,
         auth,
         NetworkSyncStatus.instance,
+        CounterUpdateService.instance,
       ]),
       builder: (context, _) {
         final features = config.features;
-        final destination = _destination.isEnabled(
-          features,
-          allowsPermission: _allows,
-        )
+        final counterLabel = config.entities.label('counter');
+        final restaurantName = config.restaurant.displayName;
+        final destination =
+            _destination.isEnabled(features, allowsPermission: _allows)
             ? _destination
             : CounterNavDestination.billing;
         if (destination != _destination) {
@@ -80,8 +81,7 @@ class _CounterShellState extends State<CounterShell> {
           });
         }
         final billingCount = orderService.billingTables.length;
-        final sessionLabel =
-            auth.isSignedIn ? ' · ${auth.displayName}' : '';
+        final sessionLabel = auth.isSignedIn ? ' · ${auth.displayName}' : '';
 
         return LayoutBuilder(
           builder: (context, constraints) {
@@ -91,7 +91,8 @@ class _CounterShellState extends State<CounterShell> {
             final showSidebar = !useDrawer;
             final isWindows =
                 !kIsWeb && defaultTargetPlatform == TargetPlatform.windows;
-            final showSetupBanner = isWindows &&
+            final showSetupBanner =
+                isWindows &&
                 !_dismissedSetupBanner &&
                 config.restaurant.name ==
                     RestaurantConfiguration.defaults().name;
@@ -110,7 +111,7 @@ class _CounterShellState extends State<CounterShell> {
                   : null,
               appBar: CounterAppBar(
                 title: destination.title,
-                subtitle: 'LabKOT $counterLabel$sessionLabel',
+                subtitle: '$restaurantName $counterLabel$sessionLabel',
                 leading: useDrawer
                     ? IconButton(
                         icon: const Icon(Icons.menu),
@@ -119,6 +120,18 @@ class _CounterShellState extends State<CounterShell> {
                       )
                     : null,
                 actions: [
+                  if (isWindows &&
+                      CounterUpdateService.instance.updateAvailable &&
+                      destination != CounterNavDestination.settings)
+                    Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: ActionChip(
+                        avatar: const Icon(Icons.system_update_alt, size: 18),
+                        label: const Text('Update available'),
+                        onPressed: () =>
+                            _select(CounterNavDestination.settings),
+                      ),
+                    ),
                   if (isWindows) const CounterLanStatusChip(),
                   if (billingCount > 0 &&
                       destination != CounterNavDestination.billing)
@@ -127,8 +140,7 @@ class _CounterShellState extends State<CounterShell> {
                       child: ActionChip(
                         avatar: const Icon(Icons.receipt_long, size: 18),
                         label: Text('$billingCount pending'),
-                        onPressed: () =>
-                            _select(CounterNavDestination.billing),
+                        onPressed: () => _select(CounterNavDestination.billing),
                       ),
                     ),
                   const SizedBox(width: 8),

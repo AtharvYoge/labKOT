@@ -43,8 +43,7 @@ class RenderContext {
   EntityConfiguration get entities => snapshot.entities;
   int get configurationVersion => snapshot.configurationVersion;
 
-  String get language =>
-      locale?.languageCode ?? branding.defaultLanguage;
+  String get language => locale?.languageCode ?? branding.defaultLanguage;
 
   /// Resolves entity terminology (e.g. `table` → `Cabana`).
   String label(String entityKey) => entities.label(entityKey);
@@ -59,8 +58,8 @@ class RenderContext {
   ///
   /// Checks [explicitFeatureKey] first, then the default gate for [componentId].
   bool isComponentAllowed(String componentId, {String? explicitFeatureKey}) {
-    final key = explicitFeatureKey ??
-        ComponentIdResolver.featureKeyFor(componentId);
+    final key =
+        explicitFeatureKey ?? ComponentIdResolver.featureKeyFor(componentId);
     if (key == null) return true;
     return isFeatureEnabled(key);
   }

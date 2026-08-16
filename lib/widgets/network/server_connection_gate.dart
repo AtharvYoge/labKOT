@@ -11,6 +11,7 @@ import '../../services/network/lan_endpoint_store.dart';
 import '../../services/network/network_sync_status.dart';
 import '../../services/network/server_config.dart';
 import '../../services/order_service.dart';
+import '../branding/labkot_loading.dart';
 
 /// Shows a Counter connection screen until the billing master is reachable.
 class ServerConnectionGate extends StatelessWidget {
@@ -27,9 +28,7 @@ class ServerConnectionGate extends StatelessWidget {
         if (_shouldShowContent(orderService)) {
           return child;
         }
-        return _CounterConnectionView(
-          status: NetworkSyncStatus.instance,
-        );
+        return _CounterConnectionView(status: NetworkSyncStatus.instance);
       },
     );
   }
@@ -63,6 +62,9 @@ class _CounterConnectionViewState extends State<_CounterConnectionView> {
   late final TextEditingController _portController;
   String? _formError;
   bool _connecting = false;
+  bool _manualAddressOpen = false;
+
+  bool get _developerUi => kDebugMode;
 
   @override
   void initState() {
@@ -101,21 +103,24 @@ class _CounterConnectionViewState extends State<_CounterConnectionView> {
     if (trimmed.isEmpty) {
       setState(() {
         _formError =
-            'Enter the Counter IP from LabKOT Counter → Settings, or tap Find Counter.';
+            'Find Counter on this Wi‑Fi, or enter the Counter address.';
       });
       return;
     }
     if (!kDebugMode && _isLoopback(trimmed)) {
       setState(() {
         _formError =
-            'Use the Counter Wi‑Fi IP from LabKOT Counter → Settings. Do not use 127.0.0.1.';
+            'Connect to the restaurant Counter on Wi‑Fi, not this device.';
       });
       return;
     }
     final parsedPort =
-        port ?? int.tryParse(_portController.text.trim()) ?? ServerConfig.port;
+        port ??
+        (_developerUi
+            ? int.tryParse(_portController.text.trim()) ?? ServerConfig.port
+            : ServerConfig.defaultPort);
     if (parsedPort < 1 || parsedPort > 65535) {
-      setState(() => _formError = 'Port must be between 1 and 65535.');
+      setState(() => _formError = 'Could not connect to Counter. Try again.');
       return;
     }
 
@@ -131,7 +136,7 @@ class _CounterConnectionViewState extends State<_CounterConnectionView> {
       setState(() {
         _connecting = false;
         _formError =
-            'That address is not a restaurant Counter. Copy the Wi‑Fi IP from LabKOT Counter → Settings.';
+            'That is not a restaurant Counter. Find Counter on this Wi‑Fi.';
       });
       return;
     }
@@ -153,9 +158,30 @@ class _CounterConnectionViewState extends State<_CounterConnectionView> {
     await LanEndpointStore.instance.clear();
     _hostController.clear();
     _portController.text = '${ServerConfig.defaultPort}';
-    setState(() => _formError = null);
+    setState(() {
+      _formError = null;
+      _manualAddressOpen = false;
+    });
     if (!mounted) return;
     await OrderProvider.of(context).retargetClientEndpoint();
+  }
+
+  String? _errorText({required bool endpointReady}) {
+    if (_formError != null) return _formError;
+    final status = widget.status;
+    if (status.httpStatus != HttpConnectionStatus.error) return null;
+    if (!endpointReady && status.lastError == null) return null;
+    return friendlyCounterConnectionError(
+      raw: status.lastError,
+      host: ServerConfig.host,
+      port: ServerConfig.port,
+    );
+  }
+
+  String _discoveredTitle(DiscoveredCounter counter, int index, int total) {
+    if (_developerUi) return counter.label;
+    if (total == 1) return 'LabKOT Counter';
+    return 'Counter ${index + 1}';
   }
 
   @override
@@ -163,20 +189,17 @@ class _CounterConnectionViewState extends State<_CounterConnectionView> {
     final status = widget.status;
     final theme = Theme.of(context);
     final endpointReady = ServerConfig.isClientEndpointReady;
-    final targetHost = ServerConfig.host.trim();
-    final targetLabel = targetHost.isEmpty
-        ? 'Counter'
-        : '$targetHost:${ServerConfig.port}';
-    final errorText = _formError ??
-        (status.httpStatus == HttpConnectionStatus.error ||
-                (status.lastError != null && endpointReady)
-            ? friendlyCounterConnectionError(
-                raw: status.lastError,
-                host: targetHost,
-                port: ServerConfig.port,
-              )
-            : null);
+    final errorText = _errorText(endpointReady: endpointReady);
     final discovered = LanCounterDiscovery.instance.counters;
+    final scanning = LanCounterDiscovery.instance.isScanning;
+
+    if (endpointReady && !_developerUi) {
+      return _ConnectingScreen(
+        errorText: errorText,
+        connecting: _connecting,
+        onUseDifferent: _useDifferentCounter,
+      );
+    }
 
     return Scaffold(
       body: SafeArea(
@@ -188,35 +211,37 @@ class _CounterConnectionViewState extends State<_CounterConnectionView> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Icon(
-                    Icons.wifi_tethering,
-                    size: 48,
-                    color: theme.colorScheme.primary,
-                  ),
-                  const SizedBox(height: 16),
+                  const LabkotMark(),
+                  const SizedBox(height: 28),
                   Text(
                     'Connect to Counter',
                     style: theme.textTheme.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: -0.2,
                     ),
                     textAlign: TextAlign.center,
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 10),
                   Text(
-                    'Start LabKOT Counter on the billing computer, join the same restaurant Wi‑Fi, then find the Counter or type the IP from Counter → Settings.',
+                    'Start LabKOT Counter on the billing computer, join the same restaurant Wi‑Fi, then find Counter.',
                     textAlign: TextAlign.center,
-                    style: TextStyle(color: theme.colorScheme.onSurfaceVariant),
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                      height: 1.4,
+                    ),
                   ),
                   if (endpointReady) ...[
-                    const SizedBox(height: 24),
-                    const Center(child: CircularProgressIndicator()),
+                    const SizedBox(height: 28),
+                    const Center(child: LabkotLoading.compact()),
                     const SizedBox(height: 16),
                     Text(
-                      'Connecting to $targetLabel',
+                      _developerUi
+                          ? 'Connecting to ${ServerConfig.host}:${ServerConfig.port}'
+                          : 'Connecting to Counter',
                       textAlign: TextAlign.center,
                       style: const TextStyle(fontWeight: FontWeight.w600),
                     ),
-                    if (status.connectionAttemptCount > 0) ...[
+                    if (_developerUi && status.connectionAttemptCount > 0) ...[
                       const SizedBox(height: 8),
                       Text(
                         'Attempt ${status.connectionAttemptCount}',
@@ -224,7 +249,7 @@ class _CounterConnectionViewState extends State<_CounterConnectionView> {
                         style: const TextStyle(fontSize: 13),
                       ),
                     ],
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 8),
                     TextButton(
                       onPressed: _connecting ? null : _useDifferentCounter,
                       child: const Text('Use a different Counter'),
@@ -233,70 +258,71 @@ class _CounterConnectionViewState extends State<_CounterConnectionView> {
                   const SizedBox(height: 20),
                   OutlinedButton.icon(
                     onPressed: () => LanCounterDiscovery.instance.start(),
-                    icon: LanCounterDiscovery.instance.isScanning
-                        ? const SizedBox(
-                            width: 16,
-                            height: 16,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
+                    icon: scanning
+                        ? const LabkotLoading.inline()
                         : const Icon(Icons.search),
                     label: Text(
-                      LanCounterDiscovery.instance.isScanning
-                          ? 'Searching this Wi‑Fi…'
-                          : 'Find Counter',
+                      scanning ? 'Searching this Wi‑Fi…' : 'Find Counter',
                     ),
                   ),
                   if (discovered.isNotEmpty) ...[
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 16),
                     Text(
-                      'Found on this network',
+                      'Found on this Wi‑Fi',
                       style: theme.textTheme.labelLarge,
                     ),
-                    const SizedBox(height: 8),
-                    for (final counter in discovered)
+                    const SizedBox(height: 4),
+                    for (var i = 0; i < discovered.length; i++)
                       ListTile(
                         contentPadding: EdgeInsets.zero,
-                        leading: const Icon(Icons.point_of_sale),
-                        title: Text(counter.label),
+                        leading: Icon(
+                          Icons.point_of_sale_outlined,
+                          color: theme.colorScheme.primary,
+                        ),
+                        title: Text(
+                          _discoveredTitle(discovered[i], i, discovered.length),
+                        ),
+                        subtitle: _developerUi
+                            ? Text(discovered[i].label)
+                            : const Text('On this restaurant network'),
                         trailing: const Icon(Icons.chevron_right),
                         onTap: _connecting
                             ? null
                             : () => _applyHost(
-                                  counter.host,
-                                  port: counter.port,
-                                ),
+                                discovered[i].host,
+                                port: discovered[i].port,
+                              ),
                       ),
                   ],
-                  const SizedBox(height: 16),
-                  TextField(
-                    controller: _hostController,
-                    enabled: !_connecting,
-                    keyboardType: TextInputType.url,
-                    decoration: const InputDecoration(
-                      labelText: 'Counter IP',
-                      hintText: '192.168.1.23',
-                      border: OutlineInputBorder(),
+                  const SizedBox(height: 8),
+                  if (_developerUi)
+                    _DeveloperAddressFields(
+                      hostController: _hostController,
+                      portController: _portController,
+                      connecting: _connecting,
+                      onSubmit: _applyTypedEndpoint,
+                    )
+                  else
+                    _ProductionAddressFields(
+                      hostController: _hostController,
+                      expanded: _manualAddressOpen,
+                      connecting: _connecting,
+                      onToggle: () {
+                        setState(
+                          () => _manualAddressOpen = !_manualAddressOpen,
+                        );
+                      },
+                      onSubmit: _applyTypedEndpoint,
                     ),
-                    onSubmitted: (_) => _applyTypedEndpoint(),
-                  ),
-                  const SizedBox(height: 12),
-                  TextField(
-                    controller: _portController,
-                    enabled: !_connecting,
-                    keyboardType: TextInputType.number,
-                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                    decoration: const InputDecoration(
-                      labelText: 'Port',
-                      hintText: '8765',
-                      border: OutlineInputBorder(),
+                  if (_developerUi || _manualAddressOpen) ...[
+                    const SizedBox(height: 12),
+                    FilledButton(
+                      onPressed: _connecting ? null : _applyTypedEndpoint,
+                      child: _connecting
+                          ? const LabkotLoading.inline()
+                          : const Text('Connect'),
                     ),
-                    onSubmitted: (_) => _applyTypedEndpoint(),
-                  ),
-                  const SizedBox(height: 12),
-                  FilledButton(
-                    onPressed: _connecting ? null : _applyTypedEndpoint,
-                    child: Text(_connecting ? 'Connecting…' : 'Connect'),
-                  ),
+                  ],
                   if (errorText != null) ...[
                     const SizedBox(height: 16),
                     Text(
@@ -304,6 +330,7 @@ class _CounterConnectionViewState extends State<_CounterConnectionView> {
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 13,
+                        height: 1.4,
                         color: theme.colorScheme.error,
                       ),
                     ),
@@ -314,6 +341,144 @@ class _CounterConnectionViewState extends State<_CounterConnectionView> {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _ConnectingScreen extends StatelessWidget {
+  const _ConnectingScreen({
+    required this.errorText,
+    required this.connecting,
+    required this.onUseDifferent,
+  });
+
+  final String? errorText;
+  final bool connecting;
+  final VoidCallback onUseDifferent;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Scaffold(
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(24, 24, 24, 16),
+          child: Column(
+            children: [
+              const Expanded(
+                child: Center(
+                  child: LabkotLoading.compact(
+                    caption: 'Connecting to Counter',
+                  ),
+                ),
+              ),
+              if (errorText != null) ...[
+                Text(
+                  errorText!,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 13,
+                    height: 1.4,
+                    color: theme.colorScheme.error,
+                  ),
+                ),
+                const SizedBox(height: 16),
+              ],
+              TextButton(
+                onPressed: connecting ? null : onUseDifferent,
+                child: const Text('Use a different Counter'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ProductionAddressFields extends StatelessWidget {
+  const _ProductionAddressFields({
+    required this.hostController,
+    required this.expanded,
+    required this.connecting,
+    required this.onToggle,
+    required this.onSubmit,
+  });
+
+  final TextEditingController hostController;
+  final bool expanded;
+  final bool connecting;
+  final VoidCallback onToggle;
+  final VoidCallback onSubmit;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        TextButton(
+          onPressed: connecting ? null : onToggle,
+          child: Text(expanded ? 'Hide address' : 'Enter address'),
+        ),
+        if (expanded) ...[
+          TextField(
+            controller: hostController,
+            enabled: !connecting,
+            keyboardType: TextInputType.url,
+            decoration: const InputDecoration(
+              labelText: 'Counter address',
+              border: OutlineInputBorder(),
+            ),
+            onSubmitted: (_) => onSubmit(),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+class _DeveloperAddressFields extends StatelessWidget {
+  const _DeveloperAddressFields({
+    required this.hostController,
+    required this.portController,
+    required this.connecting,
+    required this.onSubmit,
+  });
+
+  final TextEditingController hostController;
+  final TextEditingController portController;
+  final bool connecting;
+  final VoidCallback onSubmit;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        TextField(
+          controller: hostController,
+          enabled: !connecting,
+          keyboardType: TextInputType.url,
+          decoration: const InputDecoration(
+            labelText: 'Counter IP',
+            hintText: '192.168.1.23',
+            border: OutlineInputBorder(),
+          ),
+          onSubmitted: (_) => onSubmit(),
+        ),
+        const SizedBox(height: 12),
+        TextField(
+          controller: portController,
+          enabled: !connecting,
+          keyboardType: TextInputType.number,
+          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+          decoration: const InputDecoration(
+            labelText: 'Port',
+            hintText: '8765',
+            border: OutlineInputBorder(),
+          ),
+          onSubmitted: (_) => onSubmit(),
+        ),
+      ],
     );
   }
 }

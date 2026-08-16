@@ -102,9 +102,7 @@ class WebSocketService {
     final reason = payload['reason'] as String? ?? '';
     final message = jsonEncode(payload);
     final recipients = _clients.length;
-    NetworkDebugLog.ws(
-      'Broadcasting $event ($reason) → $recipients client(s)',
-    );
+    NetworkDebugLog.ws('Broadcasting $event ($reason) → $recipients client(s)');
 
     if (recipients == 0) {
       NetworkDebugLog.ws(

@@ -134,9 +134,7 @@ extension CounterNavDestinationX on CounterNavDestination {
     bool Function(StaffPermission permission)? allowsPermission,
   }) {
     return CounterNavDestination.values
-        .where(
-          (d) => d.isEnabled(features, allowsPermission: allowsPermission),
-        )
+        .where((d) => d.isEnabled(features, allowsPermission: allowsPermission))
         .toList();
   }
 }

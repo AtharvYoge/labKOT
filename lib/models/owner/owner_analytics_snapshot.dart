@@ -34,10 +34,7 @@ class OwnerAnalyticsSnapshot {
   bool get hasTodaySales => !today.isEmpty;
   bool get hasRangeSales => !range.isEmpty;
 
-  factory OwnerAnalyticsSnapshot.empty({
-    DateTime? asOf,
-    String? locationId,
-  }) {
+  factory OwnerAnalyticsSnapshot.empty({DateTime? asOf, String? locationId}) {
     final now = asOf ?? DateTime.now();
     final key = Sale.formatPaidDate(now);
     return OwnerAnalyticsSnapshot(
@@ -52,39 +49,39 @@ class OwnerAnalyticsSnapshot {
   }
 
   Map<String, dynamic> toJson() => {
-        'asOf': asOf.millisecondsSinceEpoch,
-        'today': {
-          'paidDate': today.paidDate,
-          'revenue': today.revenue,
-          'subtotal': today.subtotal,
-          'taxCollected': today.taxCollected,
-          'orderCount': today.orderCount,
-          'averageBill': today.averageBill,
-          'highestBill': today.highestBill,
-          'lowestBill': today.lowestBill,
+    'asOf': asOf.millisecondsSinceEpoch,
+    'today': {
+      'paidDate': today.paidDate,
+      'revenue': today.revenue,
+      'subtotal': today.subtotal,
+      'taxCollected': today.taxCollected,
+      'orderCount': today.orderCount,
+      'averageBill': today.averageBill,
+      'highestBill': today.highestBill,
+      'lowestBill': today.lowestBill,
+    },
+    'range': {
+      'fromDate': range.fromDate,
+      'toDate': range.toDate,
+      'revenue': range.revenue,
+      'subtotal': range.subtotal,
+      'taxCollected': range.taxCollected,
+      'orderCount': range.orderCount,
+      'averageBill': range.averageBill,
+    },
+    'paymentBreakdown': [
+      for (final row in paymentBreakdown)
+        {
+          'method': row.method,
+          'revenue': row.revenue,
+          'transactionCount': row.transactionCount,
+          'percentage': row.percentage,
         },
-        'range': {
-          'fromDate': range.fromDate,
-          'toDate': range.toDate,
-          'revenue': range.revenue,
-          'subtotal': range.subtotal,
-          'taxCollected': range.taxCollected,
-          'orderCount': range.orderCount,
-          'averageBill': range.averageBill,
-        },
-        'paymentBreakdown': [
-          for (final row in paymentBreakdown)
-            {
-              'method': row.method,
-              'revenue': row.revenue,
-              'transactionCount': row.transactionCount,
-              'percentage': row.percentage,
-            },
-        ],
-        'recentTransactionCount': recentTransactionCount,
-        'presetLabel': presetLabel,
-        if (locationId != null) 'locationId': locationId,
-      };
+    ],
+    'recentTransactionCount': recentTransactionCount,
+    'presetLabel': presetLabel,
+    if (locationId != null) 'locationId': locationId,
+  };
 
   factory OwnerAnalyticsSnapshot.fromJson(Map<String, dynamic> json) {
     final todayRaw = json['today'];
@@ -140,8 +137,8 @@ class OwnerAnalyticsSnapshot {
       paymentBreakdown: breakdown,
       recentTransactionCount:
           (json['recentTransactionCount'] as num?)?.toInt() ?? 0,
-      presetLabel: json['presetLabel']?.toString() ??
-          QuickReportPreset.last7Days.label,
+      presetLabel:
+          json['presetLabel']?.toString() ?? QuickReportPreset.last7Days.label,
       locationId: json['locationId']?.toString(),
     );
   }

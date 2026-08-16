@@ -9,8 +9,8 @@ class OnboardingService extends ChangeNotifier {
   OnboardingService._({
     ReleaseStateStore? store,
     ConfigurationService? configuration,
-  })  : _store = store ?? ReleaseStateStore.instance,
-        _configuration = configuration ?? ConfigurationService.instance;
+  }) : _store = store ?? ReleaseStateStore.instance,
+       _configuration = configuration ?? ConfigurationService.instance;
 
   static final OnboardingService instance = OnboardingService._();
 

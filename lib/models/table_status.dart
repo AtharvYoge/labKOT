@@ -1,14 +1,7 @@
 import 'package:flutter/material.dart';
 
 /// Full table lifecycle on the restaurant floor (synced via [OrderService]).
-enum TableStatus {
-  available,
-  occupied,
-  preparing,
-  ready,
-  dining,
-  billing,
-}
+enum TableStatus { available, occupied, preparing, ready, dining, billing }
 
 extension TableStatusX on TableStatus {
   String get label {

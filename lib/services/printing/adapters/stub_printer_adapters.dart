@@ -16,11 +16,11 @@ class StubPrinterAdapter implements PrinterAdapter {
     bool supportsCashDrawer = false,
     this._connectDelay = const Duration(milliseconds: 8),
   }) : _capabilities = PrinterCapabilities(
-          defaultCharactersPerLine: charactersPerLine,
-          supportsQr: supportsQr,
-          supportsCashDrawer: supportsCashDrawer,
-          isStub: true,
-        );
+         defaultCharactersPerLine: charactersPerLine,
+         supportsQr: supportsQr,
+         supportsCashDrawer: supportsCashDrawer,
+         isStub: true,
+       );
 
   @override
   final String id;
@@ -37,8 +37,7 @@ class StubPrinterAdapter implements PrinterAdapter {
   final PrinterCapabilities _capabilities;
   final Duration _connectDelay;
 
-  PrinterConnectionState _connectionState =
-      PrinterConnectionState.disconnected;
+  PrinterConnectionState _connectionState = PrinterConnectionState.disconnected;
   List<int> _lastWrittenBytes = const [];
   int _writeCount = 0;
   bool _failNextWrite = false;
@@ -123,8 +122,7 @@ class StubPrinterAdapter implements PrinterAdapter {
       PrinterConnectionState.connected => PrinterStatus.ready,
       PrinterConnectionState.error => PrinterStatus.error,
       PrinterConnectionState.connecting ||
-      PrinterConnectionState.disconnecting =>
-        PrinterStatus.busy,
+      PrinterConnectionState.disconnecting => PrinterStatus.busy,
       PrinterConnectionState.disconnected => PrinterStatus.unknown,
     };
   }
@@ -140,10 +138,7 @@ class StubUsbPrinterAdapter extends StubPrinterAdapter {
     required super.displayName,
     super.online,
     super.charactersPerLine,
-  }) : super(
-          transport: PrinterTransportKind.usb,
-          supportsCashDrawer: true,
-        );
+  }) : super(transport: PrinterTransportKind.usb, supportsCashDrawer: true);
 }
 
 /// Stub LAN adapter — tests only.
@@ -157,10 +152,10 @@ class StubLanPrinterAdapter extends StubPrinterAdapter {
     super.online,
     super.charactersPerLine = 42,
   }) : super(
-          transport: PrinterTransportKind.lan,
-          supportsQr: true,
-          supportsCashDrawer: true,
-        );
+         transport: PrinterTransportKind.lan,
+         supportsQr: true,
+         supportsCashDrawer: true,
+       );
 }
 
 /// Stub Bluetooth adapter — tests / simulation only.
@@ -174,9 +169,9 @@ class StubBluetoothPrinterAdapter extends StubPrinterAdapter {
     super.online,
     super.charactersPerLine,
   }) : super(
-          transport: PrinterTransportKind.bluetooth,
-          supportsCashDrawer: true,
-        );
+         transport: PrinterTransportKind.bluetooth,
+         supportsCashDrawer: true,
+       );
 }
 
 /// In-process simulated adapter (Studio discover defaults).
@@ -187,7 +182,7 @@ class StubSimulatedPrinterAdapter extends StubPrinterAdapter {
     super.online,
     super.charactersPerLine,
   }) : super(
-          transport: PrinterTransportKind.simulated,
-          supportsCashDrawer: true,
-        );
+         transport: PrinterTransportKind.simulated,
+         supportsCashDrawer: true,
+       );
 }

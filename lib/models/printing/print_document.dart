@@ -63,10 +63,7 @@ final class PrintCut extends PrintBlock {
 /// from [PrinterCapabilities]. [payload] is a payment URI; [imageBytes] is an
 /// optional uploaded asset (Payment Block asset mode).
 final class PrintQrPlaceholder extends PrintBlock {
-  const PrintQrPlaceholder({
-    this.payload = '',
-    this.imageBytes,
-  });
+  const PrintQrPlaceholder({this.payload = '', this.imageBytes});
 
   /// Payment URI (`upi://…`) or empty for asset-only jobs.
   final String payload;
@@ -81,10 +78,7 @@ final class PrintQrPlaceholder extends PrintBlock {
 
 /// Receipt logo slot — rasterized when [PrinterCapabilities.supportsBitmap].
 final class PrintLogo extends PrintBlock {
-  const PrintLogo({
-    this.imageBytes,
-    this.align = PrintAlign.center,
-  });
+  const PrintLogo({this.imageBytes, this.align = PrintAlign.center});
 
   /// Decoded PNG/JPEG from [RestaurantConfiguration.logoBase64].
   final List<int>? imageBytes;
@@ -176,9 +170,7 @@ class PrintDocument {
     if (imageBytes.isEmpty) return this;
     final next = <PrintBlock>[
       for (final block in blocks)
-        if (block is PrintQrPlaceholder &&
-            !block.hasUri &&
-            !block.hasImage)
+        if (block is PrintQrPlaceholder && !block.hasUri && !block.hasImage)
           PrintQrPlaceholder(payload: block.payload, imageBytes: imageBytes)
         else
           block,
@@ -230,7 +222,8 @@ class PrintDocument {
     if (trimmed.isEmpty || !line.startsWith(' ')) return PrintAlign.left;
     final leftPad = line.length - line.trimLeft().length;
     final rightPad = line.length - line.trimRight().length;
-    if (leftPad > 0 && (rightPad > 0 || leftPad >= (width - trimmed.length) ~/ 2)) {
+    if (leftPad > 0 &&
+        (rightPad > 0 || leftPad >= (width - trimmed.length) ~/ 2)) {
       return PrintAlign.center;
     }
     return PrintAlign.left;

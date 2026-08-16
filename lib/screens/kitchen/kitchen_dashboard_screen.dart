@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../providers/order_provider.dart';
+import '../../services/configuration/configuration_service.dart';
 import '../../services/kitchen_workflow.dart';
 import '../../services/network/network_debug_log.dart';
 import '../../services/order_service.dart';
@@ -60,10 +61,7 @@ class _KitchenDashboardScreenState extends State<KitchenDashboardScreen> {
 }
 
 class _KitchenDashboardView extends StatelessWidget {
-  const _KitchenDashboardView({
-    required this.orderService,
-    required this.now,
-  });
+  const _KitchenDashboardView({required this.orderService, required this.now});
 
   final OrderService orderService;
   final DateTime now;
@@ -72,60 +70,70 @@ class _KitchenDashboardView extends StatelessWidget {
   Widget build(BuildContext context) {
     final orders = orderService.kitchenOrders;
 
-    return Scaffold(
-      backgroundColor: const Color(0xFF1E1E1E),
-      appBar: AppBar(
-        backgroundColor: const Color(0xFF2D2D2D),
-        foregroundColor: Colors.white,
-        title: const Text(
-          'Kitchen Dashboard',
-          style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-        ),
-        actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 8),
-            child: Center(
-              child: Text(
-                '${orders.length} active',
-                style: const TextStyle(fontSize: 16),
-              ),
+    // Rebuild when Studio edits entity labels / branding on the Counter.
+    return ListenableBuilder(
+      listenable: ConfigurationService.instance,
+      builder: (context, _) {
+        final kitchenLabel = ConfigurationService.instance.entities.label(
+          'kitchen',
+        );
+        final orderLabel = ConfigurationService.instance.entities
+            .label('order')
+            .toLowerCase();
+
+        return Scaffold(
+          backgroundColor: const Color(0xFF1E1E1E),
+          appBar: AppBar(
+            backgroundColor: const Color(0xFF2D2D2D),
+            foregroundColor: Colors.white,
+            title: Text(
+              '$kitchenLabel Dashboard',
+              style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
             ),
-          ),
-          const NetworkDebugStatusDot(),
-          const SizedBox(width: 12),
-        ],
-      ),
-      body: orders.isEmpty
-          ? const Center(
-              child: Text(
-                'No incoming orders',
-                style: TextStyle(
-                  color: Colors.white70,
-                  fontSize: 22,
+            actions: [
+              Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: Center(
+                  child: Text(
+                    '${orders.length} active',
+                    style: const TextStyle(fontSize: 16),
+                  ),
                 ),
               ),
-            )
-          : ListView.builder(
-              padding: const EdgeInsets.all(16),
-              itemCount: orders.length,
-              itemBuilder: (context, index) {
-                final order = orders[index];
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: 16),
-                  child: KitchenOrderCard(
-                    order: order,
-                    now: now,
-                    onStatusChanged: (orderId, status) {
-                      KitchenWorkflow.handleStatusChange(
-                        orderService,
-                        orderId,
-                        status,
-                      );
-                    },
+              const NetworkDebugStatusDot(),
+              const SizedBox(width: 12),
+            ],
+          ),
+          body: orders.isEmpty
+              ? Center(
+                  child: Text(
+                    'No incoming ${orderLabel}s',
+                    style: const TextStyle(color: Colors.white70, fontSize: 22),
                   ),
-                );
-              },
-            ),
+                )
+              : ListView.builder(
+                  padding: const EdgeInsets.all(16),
+                  itemCount: orders.length,
+                  itemBuilder: (context, index) {
+                    final order = orders[index];
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 16),
+                      child: KitchenOrderCard(
+                        order: order,
+                        now: now,
+                        onStatusChanged: (orderId, status) {
+                          KitchenWorkflow.handleStatusChange(
+                            orderService,
+                            orderId,
+                            status,
+                          );
+                        },
+                      ),
+                    );
+                  },
+                ),
+        );
+      },
     );
   }
 }

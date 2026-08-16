@@ -61,8 +61,9 @@ class _ReleasePanelState extends State<ReleasePanel> {
   }
 
   Future<void> _activate() async {
-    final result =
-        await LicenseService.instance.activate(_licenseController.text);
+    final result = await LicenseService.instance.activate(
+      _licenseController.text,
+    );
     if (!mounted) return;
     setState(() {
       _activateMessage = result.isActive
@@ -202,13 +203,13 @@ class _ReleasePanelState extends State<ReleasePanel> {
                     check.severity == ReleaseCheckSeverity.pass
                         ? Icons.check_circle_outline
                         : check.severity == ReleaseCheckSeverity.warn
-                            ? Icons.warning_amber_outlined
-                            : Icons.error_outline,
+                        ? Icons.warning_amber_outlined
+                        : Icons.error_outline,
                     color: check.severity == ReleaseCheckSeverity.pass
                         ? Colors.teal
                         : check.severity == ReleaseCheckSeverity.warn
-                            ? Colors.orange.shade800
-                            : theme.colorScheme.error,
+                        ? Colors.orange.shade800
+                        : theme.colorScheme.error,
                   ),
                   title: Text(check.title),
                   subtitle: Text(check.detail),

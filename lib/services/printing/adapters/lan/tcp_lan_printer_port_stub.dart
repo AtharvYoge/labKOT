@@ -31,8 +31,7 @@ class UnsupportedTcpLanPrinterPort implements LanPrinterPort {
   Future<bool> probe(
     LanPrinterEndpoint endpoint, {
     Duration timeout = const Duration(seconds: 2),
-  }) async =>
-      false;
+  }) async => false;
 }
 
 LanPrinterPort createTcpLanPrinterPort() => UnsupportedTcpLanPrinterPort();

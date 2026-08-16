@@ -72,7 +72,10 @@ abstract final class DashboardGridMath {
     return false;
   }
 
-  static bool _overlaps(DashboardComponentLayout a, DashboardComponentLayout b) {
+  static bool _overlaps(
+    DashboardComponentLayout a,
+    DashboardComponentLayout b,
+  ) {
     final aRight = a.x + a.width;
     final aBottom = a.y + a.height;
     final bRight = b.x + b.width;

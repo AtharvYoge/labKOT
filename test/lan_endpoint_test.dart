@@ -21,7 +21,10 @@ void main() {
     expect(ServerConfig.deploymentMode, ServerDeploymentMode.restaurantLan);
     expect(ServerConfig.host, isEmpty);
     expect(ServerConfig.isClientEndpointReady, isFalse);
-    expect(ServerConfig.deploymentDescription, contains('waiting for Counter IP'));
+    expect(
+      ServerConfig.deploymentDescription,
+      contains('waiting for Counter IP'),
+    );
   });
 
   test('applyClientEndpoint maps LAN IPs without a rebuild', () {
@@ -107,7 +110,7 @@ void main() {
     expect(LanBeacon.subnetBroadcast('127.0.0.1'), isNull);
   });
 
-  test('connection errors tell staff to use Counter Settings and Wi‑Fi', () {
+  test('connection errors stay staff-facing without IPs or socket text', () {
     final refused = friendlyCounterConnectionError(
       raw:
           'SocketException: Connection refused (OS Error: Connection refused, errno = 111)',
@@ -115,7 +118,8 @@ void main() {
       port: 8765,
     );
     expect(refused, contains('Start LabKOT Counter'));
-    expect(refused, contains('192.168.1.10:8765'));
+    expect(refused, isNot(contains('192.168.1.10')));
+    expect(refused, isNot(contains('SocketException')));
 
     final timeout = friendlyCounterConnectionError(
       raw: 'Connection timeout fetching state',
@@ -123,6 +127,7 @@ void main() {
       port: 8765,
     );
     expect(timeout, contains('restaurant Wi'));
+    expect(timeout, isNot(contains('10.0.0.8')));
 
     final unset = friendlyCounterConnectionError(
       raw: 'Bad state: Counter address is not set',
@@ -130,5 +135,6 @@ void main() {
       port: 8765,
     );
     expect(unset, contains('Find Counter'));
+    expect(unset, isNot(contains('Settings')));
   });
 }

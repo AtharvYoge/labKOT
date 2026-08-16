@@ -1,18 +1,14 @@
 import '../order_item.dart';
 
 /// Kitchen slip kind — layout header only; encode path stays [PrintJobKind.kot].
-enum KitchenTicketKind {
-  kot,
-  voidTicket,
-  cancelTicket,
-}
+enum KitchenTicketKind { kot, voidTicket, cancelTicket }
 
 extension KitchenTicketKindX on KitchenTicketKind {
   String get headerLabel => switch (this) {
-        KitchenTicketKind.kot => 'KOT',
-        KitchenTicketKind.voidTicket => 'VOID',
-        KitchenTicketKind.cancelTicket => 'CANCEL',
-      };
+    KitchenTicketKind.kot => 'KOT',
+    KitchenTicketKind.voidTicket => 'VOID',
+    KitchenTicketKind.cancelTicket => 'CANCEL',
+  };
 
   String get storageValue => name;
 
@@ -27,20 +23,15 @@ extension KitchenTicketKindX on KitchenTicketKind {
 }
 
 /// Lifecycle of a session-scoped kitchen (KOT) print job.
-enum KitchenPrintJobStatus {
-  queued,
-  printing,
-  printed,
-  failed,
-}
+enum KitchenPrintJobStatus { queued, printing, printed, failed }
 
 extension KitchenPrintJobStatusX on KitchenPrintJobStatus {
   String get label => switch (this) {
-        KitchenPrintJobStatus.queued => 'Queued',
-        KitchenPrintJobStatus.printing => 'Printing',
-        KitchenPrintJobStatus.printed => 'Printed',
-        KitchenPrintJobStatus.failed => 'Failed',
-      };
+    KitchenPrintJobStatus.queued => 'Queued',
+    KitchenPrintJobStatus.printing => 'Printing',
+    KitchenPrintJobStatus.printed => 'Printed',
+    KitchenPrintJobStatus.failed => 'Failed',
+  };
 
   bool get isTerminal =>
       this == KitchenPrintJobStatus.printed ||
@@ -135,32 +126,29 @@ class KitchenPrintJob {
   }
 
   /// Snapshot fields used when building the document (order may change later).
-  static String nextId() =>
-      'kot-${DateTime.now().microsecondsSinceEpoch}';
+  static String nextId() => 'kot-${DateTime.now().microsecondsSinceEpoch}';
 
   Map<String, dynamic> toMap() => {
-        'job_id': id,
-        'order_id': orderId,
-        'table_number': tableNumber,
-        'created_at': createdAt.millisecondsSinceEpoch,
-        'printer_id': printerId,
-        'station_id': stationId,
-        'course_id': courseId,
-        'course_label': courseLabel,
-        'ticket_kind': ticketKind.name,
-        'reason': reason,
-        'items_json': itemsSnapshot == null
-            ? null
-            : [
-                for (final item in itemsSnapshot!) item.toJson(),
-              ],
-        'status': status.name,
-        'attempts': attempts,
-        'max_attempts': maxAttempts,
-        'last_error': lastError,
-        'text_preview': textPreview,
-        'byte_count': byteCount,
-      };
+    'job_id': id,
+    'order_id': orderId,
+    'table_number': tableNumber,
+    'created_at': createdAt.millisecondsSinceEpoch,
+    'printer_id': printerId,
+    'station_id': stationId,
+    'course_id': courseId,
+    'course_label': courseLabel,
+    'ticket_kind': ticketKind.name,
+    'reason': reason,
+    'items_json': itemsSnapshot == null
+        ? null
+        : [for (final item in itemsSnapshot!) item.toJson()],
+    'status': status.name,
+    'attempts': attempts,
+    'max_attempts': maxAttempts,
+    'last_error': lastError,
+    'text_preview': textPreview,
+    'byte_count': byteCount,
+  };
 
   factory KitchenPrintJob.fromMap(Map<String, dynamic> map) {
     final rawItems = map['items_json'];

@@ -32,10 +32,7 @@ class PdfReportExporter {
         build: (context) => [
           pw.Text(
             report.restaurantName,
-            style: pw.TextStyle(
-              fontSize: 18,
-              fontWeight: pw.FontWeight.bold,
-            ),
+            style: pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold),
           ),
           pw.SizedBox(height: 4),
           pw.Text(
@@ -50,10 +47,7 @@ class PdfReportExporter {
           pw.SizedBox(height: 16),
           pw.Text(
             'Daily Closing Summary',
-            style: pw.TextStyle(
-              fontSize: 13,
-              fontWeight: pw.FontWeight.bold,
-            ),
+            style: pw.TextStyle(fontSize: 13, fontWeight: pw.FontWeight.bold),
           ),
           pw.SizedBox(height: 8),
           _kv('Opening Date', s.fromDate),
@@ -70,10 +64,7 @@ class PdfReportExporter {
           pw.SizedBox(height: 16),
           pw.Text(
             'Payment Breakdown',
-            style: pw.TextStyle(
-              fontSize: 12,
-              fontWeight: pw.FontWeight.bold,
-            ),
+            style: pw.TextStyle(fontSize: 12, fontWeight: pw.FontWeight.bold),
           ),
           pw.SizedBox(height: 6),
           pw.TableHelper.fromTextArray(
@@ -99,21 +90,14 @@ class PdfReportExporter {
             pw.SizedBox(height: 16),
             pw.Text(
               'Daily Breakdown',
-              style: pw.TextStyle(
-                fontSize: 12,
-                fontWeight: pw.FontWeight.bold,
-              ),
+              style: pw.TextStyle(fontSize: 12, fontWeight: pw.FontWeight.bold),
             ),
             pw.SizedBox(height: 6),
             pw.TableHelper.fromTextArray(
               headers: const ['Date', 'Orders', 'Revenue'],
               data: [
                 for (final d in report.dailyBreakdown)
-                  [
-                    d.paidDate,
-                    '${d.orderCount}',
-                    money(d.revenue),
-                  ],
+                  [d.paidDate, '${d.orderCount}', money(d.revenue)],
               ],
               headerStyle: pw.TextStyle(
                 fontWeight: pw.FontWeight.bold,
@@ -121,17 +105,15 @@ class PdfReportExporter {
               ),
               cellStyle: const pw.TextStyle(fontSize: 9),
               border: pw.TableBorder.all(width: 0.4),
-              headerDecoration:
-                  const pw.BoxDecoration(color: PdfColors.grey300),
+              headerDecoration: const pw.BoxDecoration(
+                color: PdfColors.grey300,
+              ),
             ),
           ],
           pw.SizedBox(height: 16),
           pw.Text(
             'Transactions',
-            style: pw.TextStyle(
-              fontSize: 12,
-              fontWeight: pw.FontWeight.bold,
-            ),
+            style: pw.TextStyle(fontSize: 12, fontWeight: pw.FontWeight.bold),
           ),
           pw.SizedBox(height: 6),
           pw.TableHelper.fromTextArray(
@@ -186,10 +168,7 @@ class PdfReportExporter {
           pw.Expanded(
             child: pw.Text(
               value,
-              style: pw.TextStyle(
-                fontSize: 10,
-                fontWeight: pw.FontWeight.bold,
-              ),
+              style: pw.TextStyle(fontSize: 10, fontWeight: pw.FontWeight.bold),
             ),
           ),
         ],

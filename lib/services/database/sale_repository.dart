@@ -135,8 +135,7 @@ GROUP BY payment_method
     );
     final map = <String, double>{};
     for (final row in rows) {
-      map[row['payment_method'] as String] =
-          (row['total'] as num).toDouble();
+      map[row['payment_method'] as String] = (row['total'] as num).toDouble();
     }
     return map;
   }
@@ -294,8 +293,7 @@ ORDER BY paid_date ASC
       toDate: toDate,
       paymentMethod: paymentMethod,
     );
-    final result = await db.rawQuery(
-      '''
+    final result = await db.rawQuery('''
 SELECT
   COUNT(*) AS order_count,
   COALESCE(SUM(grand_total), 0) AS revenue,
@@ -303,9 +301,7 @@ SELECT
   COALESCE(SUM(tax_amount), 0) AS tax_collected
 FROM sales
 WHERE ${filter.where}
-''',
-      filter.args,
-    );
+''', filter.args);
     final row = result.first;
     final orderCount = (row['order_count'] as int?) ?? 0;
     final revenue = (row['revenue'] as num?)?.toDouble() ?? 0;
@@ -335,8 +331,7 @@ WHERE ${filter.where}
       toDate: toDate,
       paymentMethod: paymentMethod,
     );
-    final rows = await db.rawQuery(
-      '''
+    final rows = await db.rawQuery('''
 SELECT
   payment_method,
   COUNT(*) AS txn_count,
@@ -345,9 +340,7 @@ FROM sales
 WHERE ${filter.where}
 GROUP BY payment_method
 ORDER BY total DESC
-''',
-      filter.args,
-    );
+''', filter.args);
     final dayTotal = rows.fold<double>(
       0,
       (sum, row) => sum + ((row['total'] as num?)?.toDouble() ?? 0),
@@ -375,8 +368,7 @@ ORDER BY total DESC
       toDate: toDate,
       paymentMethod: paymentMethod,
     );
-    final rows = await db.rawQuery(
-      '''
+    final rows = await db.rawQuery('''
 SELECT
   paid_date,
   COUNT(*) AS order_count,
@@ -385,9 +377,7 @@ FROM sales
 WHERE ${filter.where}
 GROUP BY paid_date
 ORDER BY paid_date ASC
-''',
-      filter.args,
-    );
+''', filter.args);
 
     return rows.map((row) {
       final paidDate = row['paid_date'] as String;

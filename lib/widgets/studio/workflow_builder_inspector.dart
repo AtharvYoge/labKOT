@@ -12,10 +12,7 @@ import '../../studio/workflow_node_templates.dart';
 /// edge labels). Persistence is owned by Studio Save → [ConfigurationService].
 /// Runtime execution handlers remain no-ops.
 class WorkflowBuilderInspector extends StatefulWidget {
-  const WorkflowBuilderInspector({
-    super.key,
-    required this.controller,
-  });
+  const WorkflowBuilderInspector({super.key, required this.controller});
 
   final WorkflowCanvasController controller;
 
@@ -108,8 +105,7 @@ class _WorkflowBuilderInspectorState extends State<WorkflowBuilderInspector> {
       _boundNodeId = node.id;
       _boundEdgeId = null;
 
-      final display =
-          WorkflowNodeTemplates.displayNameOf(node.props) ?? '';
+      final display = WorkflowNodeTemplates.displayNameOf(node.props) ?? '';
       if (selectionChanged ||
           (!_displayNameFocus.hasFocus && _displayName.text != display)) {
         _setText(_displayName, display, force: selectionChanged);
@@ -175,29 +171,29 @@ class _WorkflowBuilderInspectorState extends State<WorkflowBuilderInspector> {
           ),
           child: switch (kind) {
             WorkflowCanvasSelection.none => _Empty(
-                connecting: widget.controller.isConnecting,
-                connectFrom: widget.controller.connectFromNodeId,
-                onCancelConnect: widget.controller.cancelConnect,
-              ),
+              connecting: widget.controller.isConnecting,
+              connectFrom: widget.controller.connectFromNodeId,
+              onCancelConnect: widget.controller.cancelConnect,
+            ),
             WorkflowCanvasSelection.node => _NodeBody(
-                controller: widget.controller,
-                displayName: _displayName,
-                displayNameFocus: _displayNameFocus,
-                posX: _posX,
-                posY: _posY,
-                posXFocus: _posXFocus,
-                posYFocus: _posYFocus,
-                propControllers: _propControllers,
-                propFocus: _propFocus,
-                issues: issues,
-                onCommitPosition: _commitPosition,
-              ),
+              controller: widget.controller,
+              displayName: _displayName,
+              displayNameFocus: _displayNameFocus,
+              posX: _posX,
+              posY: _posY,
+              posXFocus: _posXFocus,
+              posYFocus: _posYFocus,
+              propControllers: _propControllers,
+              propFocus: _propFocus,
+              issues: issues,
+              onCommitPosition: _commitPosition,
+            ),
             WorkflowCanvasSelection.edge => _EdgeBody(
-                controller: widget.controller,
-                label: _edgeLabel,
-                labelFocus: _edgeLabelFocus,
-                issues: issues,
-              ),
+              controller: widget.controller,
+              label: _edgeLabel,
+              labelFocus: _edgeLabelFocus,
+              issues: issues,
+            ),
           },
         );
       },
@@ -226,18 +222,18 @@ class _Empty extends StatelessWidget {
         children: [
           Text(
             'Properties',
-            style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                  fontWeight: FontWeight.w800,
-                ),
+            style: Theme.of(
+              context,
+            ).textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 8),
           if (connecting) ...[
             Text(
               'Connecting from $connectFrom — tap a target node',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: colorScheme.tertiary,
-                    fontWeight: FontWeight.w600,
-                  ),
+                color: colorScheme.tertiary,
+                fontWeight: FontWeight.w600,
+              ),
             ),
             const SizedBox(height: 8),
             OutlinedButton(
@@ -248,8 +244,8 @@ class _Empty extends StatelessWidget {
             Text(
               'Select a node or edge to edit display name, props, position, and labels.',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: colorScheme.onSurfaceVariant,
-                  ),
+                color: colorScheme.onSurfaceVariant,
+              ),
             ),
         ],
       ),
@@ -297,22 +293,22 @@ class _NodeBody extends StatelessWidget {
       children: [
         Text(
           'Properties',
-          style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                fontWeight: FontWeight.w800,
-              ),
+          style: Theme.of(
+            context,
+          ).textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w800),
         ),
         const SizedBox(height: 2),
         Text(
           registryLabel,
-          style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
+          style: Theme.of(
+            context,
+          ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
         ),
         Text(
           node.componentId,
-          style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                color: colorScheme.onSurfaceVariant,
-              ),
+          style: Theme.of(
+            context,
+          ).textTheme.labelSmall?.copyWith(color: colorScheme.onSurfaceVariant),
         ),
         const SizedBox(height: 12),
         TextField(
@@ -343,9 +339,9 @@ class _NodeBody extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             'Template props',
-            style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
+            style: Theme.of(
+              context,
+            ).textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 6),
           for (final field in fields) ...[
@@ -371,9 +367,9 @@ class _NodeBody extends StatelessWidget {
         ],
         Text(
           'Position',
-          style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
+          style: Theme.of(
+            context,
+          ).textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 6),
         Row(
@@ -416,8 +412,7 @@ class _NodeBody extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 12),
-        if (controller.isConnecting &&
-            controller.connectFromNodeId == node.id)
+        if (controller.isConnecting && controller.connectFromNodeId == node.id)
           OutlinedButton.icon(
             onPressed: controller.cancelConnect,
             icon: const Icon(Icons.link_off, size: 18),
@@ -444,9 +439,9 @@ class _NodeBody extends StatelessWidget {
         const SizedBox(height: 12),
         Text(
           'Metadata',
-          style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
+          style: Theme.of(
+            context,
+          ).textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 8),
         _MetaRow(label: 'Instance', value: node.id),
@@ -501,22 +496,22 @@ class _EdgeBody extends StatelessWidget {
       children: [
         Text(
           'Properties',
-          style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                fontWeight: FontWeight.w800,
-              ),
+          style: Theme.of(
+            context,
+          ).textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w800),
         ),
         const SizedBox(height: 2),
         Text(
           'Edge',
-          style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
+          style: Theme.of(
+            context,
+          ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
         ),
         Text(
           '${nodeLabel(edge.fromNodeId, fromNode)} → ${nodeLabel(edge.toNodeId, toNode)}',
           style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
         ),
         const SizedBox(height: 12),
         TextField(
@@ -539,9 +534,9 @@ class _EdgeBody extends StatelessWidget {
         const SizedBox(height: 12),
         Text(
           'Metadata',
-          style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
+          style: Theme.of(
+            context,
+          ).textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 8),
         _MetaRow(label: 'Edge id', value: edge.id),
@@ -574,9 +569,9 @@ class _ValidationBlock extends StatelessWidget {
             Text(
               'Validation',
               style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                    fontWeight: FontWeight.w800,
-                    color: colorScheme.onErrorContainer,
-                  ),
+                fontWeight: FontWeight.w800,
+                color: colorScheme.onErrorContainer,
+              ),
             ),
             const SizedBox(height: 4),
             for (final issue in issues)
@@ -585,8 +580,8 @@ class _ValidationBlock extends StatelessWidget {
                 child: Text(
                   '• $issue',
                   style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        color: colorScheme.onErrorContainer,
-                      ),
+                    color: colorScheme.onErrorContainer,
+                  ),
                 ),
               ),
           ],
@@ -615,9 +610,9 @@ class _MetaRow extends StatelessWidget {
             child: Text(
               label,
               style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    color: muted,
-                    fontWeight: FontWeight.w600,
-                  ),
+                color: muted,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
           Expanded(

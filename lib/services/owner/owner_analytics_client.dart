@@ -8,15 +8,15 @@ import '../network/server_config.dart';
 /// LAN client for remote owner analytics (read-only GET).
 class OwnerAnalyticsClient {
   OwnerAnalyticsClient({http.Client? httpClient})
-      : _http = httpClient ?? http.Client(),
-        _owned = httpClient == null;
+    : _http = httpClient ?? http.Client(),
+      _owned = httpClient == null;
 
   final http.Client _http;
   final bool _owned;
 
   Uri get _uri => Uri.parse(
-        'http://${ServerConfig.host}:${ServerConfig.port}/api/owner/analytics',
-      );
+    'http://${ServerConfig.host}:${ServerConfig.port}/api/owner/analytics',
+  );
 
   Future<OwnerAnalyticsSnapshot?> fetchAnalytics({
     Duration timeout = const Duration(seconds: 8),

@@ -65,17 +65,13 @@ class _BillingPageState extends State<BillingPage> {
   }
 
   List<({RestaurantTable table, OrderModel order, TableCheck check})>
-      _buildEntries(OrderService orderService) {
+  _buildEntries(OrderService orderService) {
     final entries =
         <({RestaurantTable table, OrderModel order, TableCheck check})>[];
     for (final table in orderService.billingTables) {
       final check = orderService.tableCheckFor(table.number);
       if (check == null) continue;
-      entries.add((
-        table: table,
-        order: check.billingView,
-        check: check,
-      ));
+      entries.add((table: table, order: check.billingView, check: check));
     }
     entries.sort((a, b) {
       final aTime = a.check.billRequestedAt ?? a.check.openedAt;
@@ -89,7 +85,9 @@ class _BillingPageState extends State<BillingPage> {
     List<({RestaurantTable table, OrderModel order, TableCheck check})> entries,
   ) {
     if (entries.isEmpty) return null;
-    final stillThere = entries.any((e) => e.table.number == _selectedTableNumber);
+    final stillThere = entries.any(
+      (e) => e.table.number == _selectedTableNumber,
+    );
     if (stillThere) return _selectedTableNumber;
     return entries.first.table.number;
   }
@@ -109,8 +107,10 @@ class _BillingPageState extends State<BillingPage> {
     final currentIndex = entries.indexWhere(
       (e) => e.table.number == _selectedTableNumber,
     );
-    final nextIndex = (currentIndex < 0 ? 0 : currentIndex + delta)
-        .clamp(0, entries.length - 1);
+    final nextIndex = (currentIndex < 0 ? 0 : currentIndex + delta).clamp(
+      0,
+      entries.length - 1,
+    );
     setState(() {
       _selectedTableNumber = entries[nextIndex].table.number;
       _showDetailOnNarrow = true;
@@ -158,7 +158,9 @@ class _BillingPageState extends State<BillingPage> {
         return;
       }
       final printerName =
-          printed.first.printerDisplayName ?? printed.first.printerId ?? 'printer';
+          printed.first.printerDisplayName ??
+          printed.first.printerId ??
+          'printer';
       final copyLabel = printed.length == 1
           ? 'Printed to $printerName'
           : 'Printed ${printed.length} copies';
@@ -173,9 +175,7 @@ class _BillingPageState extends State<BillingPage> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            e is StateError
-                ? e.message
-                : 'Could not print the bill.',
+            e is StateError ? e.message : 'Could not print the bill.',
           ),
         ),
       );
@@ -214,9 +214,9 @@ class _BillingPageState extends State<BillingPage> {
               const SizedBox(height: 8),
               Text(
                 'Grand Total: ${check.formattedFinalTotal(rate: BillingPage.gstRate)}',
-                style: Theme.of(dialogContext).textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
+                style: Theme.of(
+                  dialogContext,
+                ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: 8),
               Text('Payment: ${_paymentMethod.label}'),
@@ -261,11 +261,7 @@ class _BillingPageState extends State<BillingPage> {
     } catch (e) {
       if (!mounted) return;
       messenger.showSnackBar(
-        SnackBar(
-          content: Text(
-            'Payment could not be completed. $e',
-          ),
-        ),
+        SnackBar(content: Text('Payment could not be completed. $e')),
       );
     } finally {
       if (mounted) setState(() => _isPaying = false);
@@ -292,7 +288,7 @@ class _BillingPageState extends State<BillingPage> {
         }
 
         ({RestaurantTable table, OrderModel order, TableCheck check})?
-            selectedEntry;
+        selectedEntry;
         for (final entry in entries) {
           if (entry.table.number == selectedNumber) {
             selectedEntry = entry;
@@ -349,9 +345,9 @@ class _BillingPageState extends State<BillingPage> {
                           : BillingPage.normalQueueWidth;
 
                       final list = ColoredBox(
-                        color: Theme.of(context)
-                            .colorScheme
-                            .surfaceContainerLow,
+                        color: Theme.of(
+                          context,
+                        ).colorScheme.surfaceContainerLow,
                         child: PendingBillList(
                           entries: [
                             for (final e in entries)
@@ -360,8 +356,7 @@ class _BillingPageState extends State<BillingPage> {
                           selectedTableNumber: selectedNumber,
                           gstRate: BillingPage.gstRate,
                           now: _now,
-                          onSelect: (n) =>
-                              _selectTable(n, narrow: !wide),
+                          onSelect: (n) => _selectTable(n, narrow: !wide),
                         ),
                       );
 
@@ -402,15 +397,12 @@ class _BillingPageState extends State<BillingPage> {
                         return Row(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            SizedBox(
-                              width: queueWidth,
-                              child: list,
-                            ),
+                            SizedBox(width: queueWidth, child: list),
                             VerticalDivider(
                               width: 1,
-                              color: Theme.of(context)
-                                  .colorScheme
-                                  .outlineVariant,
+                              color: Theme.of(
+                                context,
+                              ).colorScheme.outlineVariant,
                             ),
                             Expanded(child: detail),
                           ],

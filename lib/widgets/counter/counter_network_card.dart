@@ -29,9 +29,9 @@ class _CounterNetworkCardState extends State<CounterNetworkCard> {
     final text = '$ip:${ServerConfig.port}';
     await Clipboard.setData(ClipboardData(text: text));
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Copied $text')),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text('Copied $text')));
   }
 
   Future<void> _refresh() async {
@@ -167,7 +167,8 @@ class _CounterNetworkCardState extends State<CounterNetworkCard> {
             _HealthRow(
               label: 'UDP discovery :${LanBeacon.port}',
               ok: status.udpBeaconAvailable || LanBeacon.instance.isRunning,
-              detail: (status.udpBeaconAvailable || LanBeacon.instance.isRunning)
+              detail:
+                  (status.udpBeaconAvailable || LanBeacon.instance.isRunning)
                   ? null
                   : 'Unavailable — use manual IP on Waiter/Kitchen',
             ),
@@ -179,11 +180,7 @@ class _CounterNetworkCardState extends State<CounterNetworkCard> {
 }
 
 class _HealthRow extends StatelessWidget {
-  const _HealthRow({
-    required this.label,
-    required this.ok,
-    this.detail,
-  });
+  const _HealthRow({required this.label, required this.ok, this.detail});
 
   final String label;
   final bool ok;

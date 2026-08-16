@@ -109,8 +109,7 @@ class DashboardRuntime {
 
     final rows = <Widget>[];
     for (final y in rowYs) {
-      final row = byRow[y]!
-        ..sort((a, b) => _gridX(a).compareTo(_gridX(b)));
+      final row = byRow[y]!..sort((a, b) => _gridX(a).compareTo(_gridX(b)));
       final useAttention =
           attentionSlot != null && !attentionUsed && _rowHasLeadingGap(row);
       rows.add(
@@ -191,10 +190,7 @@ class DashboardRuntime {
       cursor = x + w;
     }
 
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: cells,
-    );
+    return Row(crossAxisAlignment: CrossAxisAlignment.start, children: cells);
   }
 
   int _gridX(RenderComponent c) => (c.props[_propX] as int?) ?? 0;

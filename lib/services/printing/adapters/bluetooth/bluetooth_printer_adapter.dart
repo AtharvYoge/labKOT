@@ -20,17 +20,17 @@ class BluetoothPrinterAdapter implements PrinterAdapter {
     this.writeTimeout = const Duration(seconds: 5),
     this.maxReconnectAttempts = 1,
     this.pairIfNeeded = true,
-  })  : _address = _normalizeAddress(address),
-        _port = port ?? PlatformBluetoothPrinterPort.instance,
-        _capabilities = PrinterCapabilities(
-          defaultCharactersPerLine: charactersPerLine,
-          supportsQr: false,
-          supportsCut: true,
-          supportsBold: true,
-          supportsBitmap: true,
-          supportsCashDrawer: true,
-          isStub: false,
-        );
+  }) : _address = _normalizeAddress(address),
+       _port = port ?? PlatformBluetoothPrinterPort.instance,
+       _capabilities = PrinterCapabilities(
+         defaultCharactersPerLine: charactersPerLine,
+         supportsQr: false,
+         supportsCut: true,
+         supportsBold: true,
+         supportsBitmap: true,
+         supportsCashDrawer: true,
+         isStub: false,
+       );
 
   @override
   final String id;
@@ -47,8 +47,7 @@ class BluetoothPrinterAdapter implements PrinterAdapter {
   final int maxReconnectAttempts;
   final bool pairIfNeeded;
 
-  PrinterConnectionState _connectionState =
-      PrinterConnectionState.disconnected;
+  PrinterConnectionState _connectionState = PrinterConnectionState.disconnected;
   String? _lastError;
   List<int> _lastWrittenBytes = const [];
   int _writeCount = 0;

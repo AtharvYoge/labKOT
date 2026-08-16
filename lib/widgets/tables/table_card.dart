@@ -24,8 +24,9 @@ class TableCard extends StatelessWidget {
     return ListenableBuilder(
       listenable: ConfigurationService.instance,
       builder: (context, _) {
-        final tableLabel =
-            ConfigurationService.instance.entities.label('table');
+        final tableLabel = ConfigurationService.instance.entities.label(
+          'table',
+        );
         return Material(
           color: statusColor.withValues(alpha: 0.12),
           borderRadius: BorderRadius.circular(12),
@@ -39,17 +40,15 @@ class TableCard extends StatelessWidget {
                 border: Border.all(color: statusColor, width: 2),
               ),
               child: Padding(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 12,
+                ),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   mainAxisSize: MainAxisSize.max,
                   children: [
-                    Icon(
-                      Icons.table_restaurant,
-                      size: 30,
-                      color: statusColor,
-                    ),
+                    Icon(Icons.table_restaurant, size: 30, color: statusColor),
                     const SizedBox(height: 6),
                     Text(
                       '$tableLabel ${table.number}',
@@ -57,8 +56,8 @@ class TableCard extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       textAlign: TextAlign.center,
                       style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                            fontWeight: FontWeight.bold,
-                          ),
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                     const SizedBox(height: 2),
                     Text(
@@ -83,9 +82,9 @@ class TableCard extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                              color: Colors.white,
-                              fontWeight: FontWeight.w600,
-                            ),
+                          color: Colors.white,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                   ],

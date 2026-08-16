@@ -27,7 +27,7 @@ import '../network/websocket_service.dart';
 /// one resolved [snapshot] — orders/tables/kitchen stay site-local.
 class ConfigurationService extends ChangeNotifier {
   ConfigurationService._({ConfigurationRepository? repository})
-      : _repository = repository ?? ConfigurationRepository();
+    : _repository = repository ?? ConfigurationRepository();
 
   static final ConfigurationService instance = ConfigurationService._();
 
@@ -124,8 +124,9 @@ class ConfigurationService extends ChangeNotifier {
     if (!multiLocationEnabled) {
       return _cache;
     }
-    final normalized =
-        locationId.trim().isEmpty ? LocationProfile.defaultId : locationId.trim();
+    final normalized = locationId.trim().isEmpty
+        ? LocationProfile.defaultId
+        : locationId.trim();
     var registry = _cache.locations.bind(normalized);
     if (displayName != null && displayName.trim().isNotEmpty) {
       registry = registry.upsert(
@@ -137,7 +138,7 @@ class ConfigurationService extends ChangeNotifier {
       locations: registry,
       locationConfigurationVersion:
           (_cache.locationConfigurationVersion ?? _cache.configurationVersion) +
-              1,
+          1,
     );
     return replaceSnapshot(next, bumpVersion: true);
   }
@@ -159,11 +160,12 @@ class ConfigurationService extends ChangeNotifier {
       locationOverrides: _cache,
       localHardware: _cache,
       locationId: activeLocationId,
-      brandConfigurationVersion: brandConfigurationVersion ??
+      brandConfigurationVersion:
+          brandConfigurationVersion ??
           brandRemote.brandConfigurationVersion ??
           brandRemote.configurationVersion,
-      locationConfigurationVersion: _cache.locationConfigurationVersion ??
-          _cache.configurationVersion,
+      locationConfigurationVersion:
+          _cache.locationConfigurationVersion ?? _cache.configurationVersion,
       configurationVersion: _cache.configurationVersion,
     );
     return replaceSnapshot(merged, bumpVersion: true);
@@ -298,10 +300,7 @@ class ConfigurationService extends ChangeNotifier {
     bool bumpVersion = true,
   }) async {
     _assertOwner();
-    _cache = await _repository.saveSnapshot(
-      snapshot,
-      bumpVersion: bumpVersion,
-    );
+    _cache = await _repository.saveSnapshot(snapshot, bumpVersion: bumpVersion);
     _invalidateRuntimeCache();
     notifyListeners();
     WebSocketService.instance.broadcastConfigurationUpdated(
@@ -352,13 +351,10 @@ class ConfigurationService extends ChangeNotifier {
           .get(versionUri)
           .timeout(const Duration(seconds: 5));
       if (versionResponse.statusCode == 200) {
-        final body =
-            jsonDecode(versionResponse.body) as Map<String, dynamic>;
+        final body = jsonDecode(versionResponse.body) as Map<String, dynamic>;
         final remoteVersion = body['configurationVersion'] as int? ?? 0;
         if (remoteVersion <= _cache.configurationVersion && _initialized) {
-          NetworkDebugLog.sync(
-            'Configuration up to date (v$remoteVersion)',
-          );
+          NetworkDebugLog.sync('Configuration up to date (v$remoteVersion)');
           return false;
         }
       }
@@ -366,8 +362,9 @@ class ConfigurationService extends ChangeNotifier {
       final uri = Uri.parse(
         'http://${ServerConfig.host}:${ServerConfig.port}/api/configuration',
       );
-      final response =
-          await client.get(uri).timeout(const Duration(seconds: 8));
+      final response = await client
+          .get(uri)
+          .timeout(const Duration(seconds: 8));
       if (response.statusCode != 200) {
         throw StateError(
           'configuration sync failed: HTTP ${response.statusCode}',
@@ -415,9 +412,7 @@ class ConfigurationService extends ChangeNotifier {
 
   void _enqueueCloudBackup() {
     // Fire-and-forget — never block Studio / LAN config writes.
-    unawaited(
-      CloudBackupService.instance.enqueueConfiguration(_cache),
-    );
+    unawaited(CloudBackupService.instance.enqueueConfiguration(_cache));
   }
 
   @visibleForTesting

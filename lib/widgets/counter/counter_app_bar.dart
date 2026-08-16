@@ -32,8 +32,8 @@ class CounterAppBar extends StatelessWidget implements PreferredSizeWidget {
             Text(
               subtitle!,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: colorScheme.onSurfaceVariant,
-                  ),
+                color: colorScheme.onSurfaceVariant,
+              ),
             ),
         ],
       ),

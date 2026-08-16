@@ -15,25 +15,25 @@ abstract final class QuikotDeviceAdapterFactory {
   }) {
     return switch (transport) {
       QuikotTransportKind.simulated => SimulatedEsp32QuikotAdapter(
-          id: id,
-          displayName: displayName,
-          online: online,
-        ),
+        id: id,
+        displayName: displayName,
+        online: online,
+      ),
       QuikotTransportKind.lan => StubLanQuikotAdapter(
-          id: id,
-          displayName: displayName,
-          online: online,
-        ),
+        id: id,
+        displayName: displayName,
+        online: online,
+      ),
       QuikotTransportKind.ble => StubBleQuikotAdapter(
-          id: id,
-          displayName: displayName,
-          online: online,
-        ),
+        id: id,
+        displayName: displayName,
+        online: online,
+      ),
       QuikotTransportKind.mqtt => StubMqttQuikotAdapter(
-          id: id,
-          displayName: displayName,
-          online: online,
-        ),
+        id: id,
+        displayName: displayName,
+        online: online,
+      ),
     };
   }
 }

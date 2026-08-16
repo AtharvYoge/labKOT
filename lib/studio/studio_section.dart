@@ -129,7 +129,5 @@ extension StudioSectionX on StudioSection {
     StudioSection.release,
   ];
 
-  static const comingSoonSections = [
-    StudioSection.automation,
-  ];
+  static const comingSoonSections = [StudioSection.automation];
 }

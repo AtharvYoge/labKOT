@@ -11,12 +11,12 @@ enum PrinterConnectionState {
 
 extension PrinterConnectionStateX on PrinterConnectionState {
   String get label => switch (this) {
-        PrinterConnectionState.disconnected => 'Disconnected',
-        PrinterConnectionState.connecting => 'Connecting',
-        PrinterConnectionState.connected => 'Connected',
-        PrinterConnectionState.disconnecting => 'Disconnecting',
-        PrinterConnectionState.error => 'Error',
-      };
+    PrinterConnectionState.disconnected => 'Disconnected',
+    PrinterConnectionState.connecting => 'Connecting',
+    PrinterConnectionState.connected => 'Connected',
+    PrinterConnectionState.disconnecting => 'Disconnecting',
+    PrinterConnectionState.error => 'Error',
+  };
 
   bool get isConnected => this == PrinterConnectionState.connected;
 }

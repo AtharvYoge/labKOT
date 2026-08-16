@@ -17,8 +17,8 @@ import 'state_json_codec.dart';
 /// HTTP client — waiter and kitchen apps talk to the billing master server.
 class RemoteNetworkBackend implements OrderBackend {
   RemoteNetworkBackend({String? host, int? port})
-      : _hostOverride = host,
-        _portOverride = port;
+    : _hostOverride = host,
+      _portOverride = port;
 
   final String? _hostOverride;
   final int? _portOverride;
@@ -93,13 +93,15 @@ class RemoteNetworkBackend implements OrderBackend {
     }
     final uri = _uri('/api/state');
     NetworkDebugLog.client('GET $uri');
-    if (NetworkSyncStatus.instance.httpStatus != HttpConnectionStatus.connected) {
+    if (NetworkSyncStatus.instance.httpStatus !=
+        HttpConnectionStatus.connected) {
       NetworkSyncStatus.instance.setHttpConnecting();
     }
 
     try {
-      final response =
-          await http.get(uri, headers: _headers()).timeout(_timeout);
+      final response = await http
+          .get(uri, headers: _headers())
+          .timeout(_timeout);
       if (response.statusCode != 200) {
         final msg = 'Invalid state response: HTTP ${response.statusCode}';
         NetworkDebugLog.error(msg, error: response.body);
@@ -134,7 +136,9 @@ class RemoteNetworkBackend implements OrderBackend {
     String? notes,
   }) async {
     final uri = _uri('/api/orders');
-    NetworkDebugLog.client('POST $uri (table $tableNumber, ${items.length} items)');
+    NetworkDebugLog.client(
+      'POST $uri (table $tableNumber, ${items.length} items)',
+    );
 
     try {
       final body = jsonEncode({
@@ -143,11 +147,7 @@ class RemoteNetworkBackend implements OrderBackend {
         'notes': notes,
       });
       final response = await http
-          .post(
-            uri,
-            headers: _headers(json: true),
-            body: body,
-          )
+          .post(uri, headers: _headers(json: true), body: body)
           .timeout(_timeout);
 
       if (response.statusCode != 200) {
@@ -181,9 +181,15 @@ class RemoteNetworkBackend implements OrderBackend {
         NetworkDebugLog.error(msg, error: response.body);
         throw Exception(msg);
       }
-      NetworkDebugLog.client('Kitchen status updated: $orderId -> ${status.name}');
+      NetworkDebugLog.client(
+        'Kitchen status updated: $orderId -> ${status.name}',
+      );
     } on TimeoutException catch (e, st) {
-      NetworkDebugLog.error('updateKitchenStatus timeout', error: e, stackTrace: st);
+      NetworkDebugLog.error(
+        'updateKitchenStatus timeout',
+        error: e,
+        stackTrace: st,
+      );
       rethrow;
     }
   }
@@ -194,15 +200,20 @@ class RemoteNetworkBackend implements OrderBackend {
     NetworkDebugLog.client('POST $uri');
 
     try {
-      final response =
-          await http.post(uri, headers: _headers()).timeout(_timeout);
+      final response = await http
+          .post(uri, headers: _headers())
+          .timeout(_timeout);
       if (response.statusCode != 200) {
         final msg = 'markFoodDelivered failed: HTTP ${response.statusCode}';
         NetworkDebugLog.error(msg, error: response.body);
         throw Exception(msg);
       }
     } on TimeoutException catch (e, st) {
-      NetworkDebugLog.error('markFoodDelivered timeout', error: e, stackTrace: st);
+      NetworkDebugLog.error(
+        'markFoodDelivered timeout',
+        error: e,
+        stackTrace: st,
+      );
       rethrow;
     }
   }
@@ -213,15 +224,20 @@ class RemoteNetworkBackend implements OrderBackend {
     NetworkDebugLog.client('POST $uri');
 
     try {
-      final response =
-          await http.post(uri, headers: _headers()).timeout(_timeout);
+      final response = await http
+          .post(uri, headers: _headers())
+          .timeout(_timeout);
       if (response.statusCode != 200) {
         final msg = 'markBillRequested failed: HTTP ${response.statusCode}';
         NetworkDebugLog.error(msg, error: response.body);
         throw Exception(msg);
       }
     } on TimeoutException catch (e, st) {
-      NetworkDebugLog.error('markBillRequested timeout', error: e, stackTrace: st);
+      NetworkDebugLog.error(
+        'markBillRequested timeout',
+        error: e,
+        stackTrace: st,
+      );
       rethrow;
     }
   }
@@ -249,7 +265,11 @@ class RemoteNetworkBackend implements OrderBackend {
         throw Exception(msg);
       }
     } on TimeoutException catch (e, st) {
-      NetworkDebugLog.error('completePayment timeout', error: e, stackTrace: st);
+      NetworkDebugLog.error(
+        'completePayment timeout',
+        error: e,
+        stackTrace: st,
+      );
       rethrow;
     }
   }
@@ -261,11 +281,7 @@ class RemoteNetworkBackend implements OrderBackend {
 
     try {
       final response = await http
-          .post(
-            uri,
-            headers: _headers(json: true),
-            body: jsonEncode({}),
-          )
+          .post(uri, headers: _headers(json: true), body: jsonEncode({}))
           .timeout(_timeout);
       if (response.statusCode != 200) {
         final msg = 'cancelOrder failed: HTTP ${response.statusCode}';
@@ -292,11 +308,7 @@ class RemoteNetworkBackend implements OrderBackend {
           'items': items.map(StateJsonCodec.encodeOrderItem).toList(),
       };
       final response = await http
-          .post(
-            uri,
-            headers: _headers(json: true),
-            body: jsonEncode(body),
-          )
+          .post(uri, headers: _headers(json: true), body: jsonEncode(body))
           .timeout(_timeout);
       if (response.statusCode != 200) {
         final msg = 'voidOrder failed: HTTP ${response.statusCode}';

@@ -32,15 +32,15 @@ class TableStatusPanel extends StatelessWidget {
               Text(
                 'Total $totalTables',
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
-                    ),
+                  color: colorScheme.onSurfaceVariant,
+                ),
               ),
               const Spacer(),
               Text(
                 'Active $activeTables',
-                style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
+                style: Theme.of(
+                  context,
+                ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
               ),
             ],
           ),
@@ -108,10 +108,7 @@ class _StatusSegmentBar extends StatelessWidget {
 }
 
 class _StatusCountChip extends StatelessWidget {
-  const _StatusCountChip({
-    required this.status,
-    required this.count,
-  });
+  const _StatusCountChip({required this.status, required this.count});
 
   final TableStatus status;
   final int count;
@@ -122,9 +119,7 @@ class _StatusCountChip extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(
-          color: Theme.of(context).colorScheme.outlineVariant,
-        ),
+        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,

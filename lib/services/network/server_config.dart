@@ -160,9 +160,7 @@ class ServerConfig {
         return 'emulator → host (10.0.2.2)';
       case ServerDeploymentMode.restaurantLan:
         final h = host;
-        return h.isEmpty
-            ? 'waiting for Counter IP'
-            : 'restaurant LAN ($h)';
+        return h.isEmpty ? 'waiting for Counter IP' : 'restaurant LAN ($h)';
     }
   }
 }

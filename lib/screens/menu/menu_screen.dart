@@ -42,9 +42,9 @@ class _MenuScreenState extends State<MenuScreen> {
       .toList();
 
   MenuCartSummary get _cart => MenuCartBuilder.build(
-        menuItems: widget.menuItems,
-        quantities: _quantities,
-      );
+    menuItems: widget.menuItems,
+    quantities: _quantities,
+  );
 
   void _addItem(MenuItem item) {
     setState(() {
@@ -103,66 +103,72 @@ class _MenuScreenState extends State<MenuScreen> {
   @override
   Widget build(BuildContext context) {
     final cart = _cart;
-    final tableLabel =
-        ConfigurationService.instance.entities.label('table');
-    final orderLabel =
-        ConfigurationService.instance.entities.label('order');
+    // Live entity labels + branding from Studio (Counter push).
+    return ListenableBuilder(
+      listenable: ConfigurationService.instance,
+      builder: (context, _) {
+        final tableLabel = ConfigurationService.instance.entities.label(
+          'table',
+        );
+        final orderLabel = ConfigurationService.instance.entities.label(
+          'order',
+        );
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text('$tableLabel ${widget.table.number}'),
-      ),
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-            child: Text(
-              'Menu',
-              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+        return Scaffold(
+          appBar: AppBar(title: Text('$tableLabel ${widget.table.number}')),
+          body: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                child: Text(
+                  'Menu',
+                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
-            ),
-          ),
-          const SizedBox(height: 12),
-          MenuCategoryBar(
-            categories: widget.categories,
-            selectedCategoryId: _selectedCategoryId,
-            onCategorySelected: (id) {
-              setState(() => _selectedCategoryId = id);
-            },
-          ),
-          const SizedBox(height: 12),
-          Expanded(
-            child: ListView.separated(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 88),
-              itemCount: _visibleItems.length,
-              separatorBuilder: (_, _) => const SizedBox(height: 10),
-              itemBuilder: (context, index) {
-                final item = _visibleItems[index];
-                final quantity = _quantities[item.id] ?? 0;
+                ),
+              ),
+              const SizedBox(height: 12),
+              MenuCategoryBar(
+                categories: widget.categories,
+                selectedCategoryId: _selectedCategoryId,
+                onCategorySelected: (id) {
+                  setState(() => _selectedCategoryId = id);
+                },
+              ),
+              const SizedBox(height: 12),
+              Expanded(
+                child: ListView.separated(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 88),
+                  itemCount: _visibleItems.length,
+                  separatorBuilder: (_, _) => const SizedBox(height: 10),
+                  itemBuilder: (context, index) {
+                    final item = _visibleItems[index];
+                    final quantity = _quantities[item.id] ?? 0;
 
-                return MenuItemCard(
-                  item: item,
-                  quantity: quantity,
-                  onAdd: () => _addItem(item),
-                  onIncrement: () => _incrementItem(item),
-                  onDecrement: () => _decrementItem(item),
-                );
-              },
+                    return MenuItemCard(
+                      item: item,
+                      quantity: quantity,
+                      onAdd: () => _addItem(item),
+                      onIncrement: () => _incrementItem(item),
+                      onDecrement: () => _decrementItem(item),
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
+          floatingActionButton: FloatingActionButton.extended(
+            onPressed: _viewOrder,
+            icon: const Icon(Icons.receipt_long),
+            label: Text(
+              cart.totalItems > 0
+                  ? 'View $orderLabel (${cart.totalItems})'
+                  : 'View $orderLabel',
             ),
           ),
-        ],
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: _viewOrder,
-        icon: const Icon(Icons.receipt_long),
-        label: Text(
-          cart.totalItems > 0
-              ? 'View $orderLabel (${cart.totalItems})'
-              : 'View $orderLabel',
-        ),
-      ),
+        );
+      },
     );
   }
 }

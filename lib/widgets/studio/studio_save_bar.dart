@@ -36,9 +36,9 @@ class StudioSaveBar extends StatelessWidget {
               const SizedBox(width: 8),
               Text(
                 dirty ? 'Unsaved changes' : 'All changes saved',
-                style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
+                style: Theme.of(
+                  context,
+                ).textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w600),
               ),
               const Spacer(),
               TextButton(

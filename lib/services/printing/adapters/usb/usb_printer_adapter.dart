@@ -18,17 +18,17 @@ class UsbPrinterAdapter implements PrinterAdapter {
     int charactersPerLine = 32,
     bool supportsQr = false,
     String? platformDeviceId,
-  })  : _port = port ?? PlatformUsbPrinterPort.instance,
-        _platformDeviceId = platformDeviceId ?? id,
-        _capabilities = PrinterCapabilities(
-          defaultCharactersPerLine: charactersPerLine,
-          supportsQr: supportsQr,
-          supportsCut: true,
-          supportsBold: true,
-          supportsBitmap: true,
-          supportsCashDrawer: true,
-          isStub: false,
-        );
+  }) : _port = port ?? PlatformUsbPrinterPort.instance,
+       _platformDeviceId = platformDeviceId ?? id,
+       _capabilities = PrinterCapabilities(
+         defaultCharactersPerLine: charactersPerLine,
+         supportsQr: supportsQr,
+         supportsCut: true,
+         supportsBold: true,
+         supportsBitmap: true,
+         supportsCashDrawer: true,
+         isStub: false,
+       );
 
   @override
   final String id;
@@ -40,8 +40,7 @@ class UsbPrinterAdapter implements PrinterAdapter {
   final String _platformDeviceId;
   final PrinterCapabilities _capabilities;
 
-  PrinterConnectionState _connectionState =
-      PrinterConnectionState.disconnected;
+  PrinterConnectionState _connectionState = PrinterConnectionState.disconnected;
   String? _lastError;
   List<int> _lastWrittenBytes = const [];
   int _writeCount = 0;
@@ -108,8 +107,7 @@ class UsbPrinterAdapter implements PrinterAdapter {
       );
     }
     try {
-      final payload =
-          bytes is Uint8List ? bytes : Uint8List.fromList(bytes);
+      final payload = bytes is Uint8List ? bytes : Uint8List.fromList(bytes);
       final written = await _port.write(_platformDeviceId, payload);
       if (written <= 0) {
         _lastError = 'USB write returned $written bytes';
@@ -150,8 +148,7 @@ class UsbPrinterAdapter implements PrinterAdapter {
       PrinterConnectionState.connected => PrinterStatus.ready,
       PrinterConnectionState.error => PrinterStatus.error,
       PrinterConnectionState.connecting ||
-      PrinterConnectionState.disconnecting =>
-        PrinterStatus.busy,
+      PrinterConnectionState.disconnecting => PrinterStatus.busy,
       PrinterConnectionState.disconnected => PrinterStatus.unknown,
     };
   }

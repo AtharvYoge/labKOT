@@ -31,8 +31,9 @@ class OrderRepository {
       itemsByOrder.putIfAbsent(orderId, () => []).add(item);
     }
 
-    DateTime? millisToDate(Object? value) =>
-        value == null ? null : DateTime.fromMillisecondsSinceEpoch(value as int);
+    DateTime? millisToDate(Object? value) => value == null
+        ? null
+        : DateTime.fromMillisecondsSinceEpoch(value as int);
 
     return orderRows.map((row) {
       final orderId = row['order_id'] as String;
@@ -40,7 +41,9 @@ class OrderRepository {
         orderId: orderId,
         tableNumber: row['table_number'] as int,
         items: itemsByOrder[orderId] ?? const [],
-        timestamp: DateTime.fromMillisecondsSinceEpoch(row['created_at'] as int),
+        timestamp: DateTime.fromMillisecondsSinceEpoch(
+          row['created_at'] as int,
+        ),
         readyAt: millisToDate(row['ready_at']),
         diningStartedAt: millisToDate(row['dining_started_at']),
         billRequestedAt: millisToDate(row['bill_requested_at']),
@@ -71,10 +74,7 @@ class OrderRepository {
     await db.transaction((txn) => _insertOrderBody(txn, order));
   }
 
-  Future<void> _insertOrderBody(
-    DatabaseExecutor db,
-    OrderModel order,
-  ) async {
+  Future<void> _insertOrderBody(DatabaseExecutor db, OrderModel order) async {
     final now = DateTime.now().millisecondsSinceEpoch;
     await db.insert('orders', {
       'order_id': order.orderId,
@@ -207,21 +207,10 @@ class OrderRepository {
   }
 
   /// Deletes a single operational order and its line items.
-  Future<void> deleteOrder(
-    String orderId, {
-    DatabaseExecutor? executor,
-  }) async {
+  Future<void> deleteOrder(String orderId, {DatabaseExecutor? executor}) async {
     final db = await _executor(executor);
-    await db.delete(
-      'order_items',
-      where: 'order_id = ?',
-      whereArgs: [orderId],
-    );
-    await db.delete(
-      'orders',
-      where: 'order_id = ?',
-      whereArgs: [orderId],
-    );
+    await db.delete('order_items', where: 'order_id = ?', whereArgs: [orderId]);
+    await db.delete('orders', where: 'order_id = ?', whereArgs: [orderId]);
   }
 
   /// Replaces all line items for [orderId] (partial void remainder).
@@ -235,9 +224,7 @@ class OrderRepository {
       return;
     }
     final db = await DatabaseService.instance.database;
-    await db.transaction(
-      (txn) => _replaceOrderItemsBody(txn, orderId, items),
-    );
+    await db.transaction((txn) => _replaceOrderItemsBody(txn, orderId, items));
   }
 
   Future<void> _replaceOrderItemsBody(
@@ -245,11 +232,7 @@ class OrderRepository {
     String orderId,
     List<OrderItem> items,
   ) async {
-    await db.delete(
-      'order_items',
-      where: 'order_id = ?',
-      whereArgs: [orderId],
-    );
+    await db.delete('order_items', where: 'order_id = ?', whereArgs: [orderId]);
     final batch = db.batch();
     for (final item in items) {
       batch.insert('order_items', {

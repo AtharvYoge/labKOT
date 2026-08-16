@@ -35,10 +35,14 @@ class ExcelReportExporter {
     void line(String label, String value) {
       sheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row))
-          .value = TextCellValue(label);
+          .value = TextCellValue(
+        label,
+      );
       sheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row))
-          .value = TextCellValue(value);
+          .value = TextCellValue(
+        value,
+      );
       row++;
     }
 
@@ -79,7 +83,9 @@ class ExcelReportExporter {
     for (var c = 0; c < headers.length; c++) {
       sheet
           .cell(CellIndex.indexByColumnRow(columnIndex: c, rowIndex: 0))
-          .value = TextCellValue(headers[c]);
+          .value = TextCellValue(
+        headers[c],
+      );
     }
 
     for (var i = 0; i < report.transactions.length; i++) {
@@ -87,25 +93,39 @@ class ExcelReportExporter {
       final r = i + 1;
       sheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: r))
-          .value = TextCellValue(sale.paidDate);
+          .value = TextCellValue(
+        sale.paidDate,
+      );
       sheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: r))
-          .value = TextCellValue(DateTimeFormatter.to12HourTime(sale.paidAt));
+          .value = TextCellValue(
+        DateTimeFormatter.to12HourTime(sale.paidAt),
+      );
       sheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: r))
-          .value = IntCellValue(sale.tableNumber);
+          .value = IntCellValue(
+        sale.tableNumber,
+      );
       sheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: r))
-          .value = TextCellValue(paymentMethodLabel(sale.paymentMethod));
+          .value = TextCellValue(
+        paymentMethodLabel(sale.paymentMethod),
+      );
       sheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: r))
-          .value = DoubleCellValue(sale.subtotal);
+          .value = DoubleCellValue(
+        sale.subtotal,
+      );
       sheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: r))
-          .value = DoubleCellValue(sale.taxAmount);
+          .value = DoubleCellValue(
+        sale.taxAmount,
+      );
       sheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: r))
-          .value = DoubleCellValue(sale.grandTotal);
+          .value = DoubleCellValue(
+        sale.grandTotal,
+      );
     }
 
     for (var c = 0; c < headers.length; c++) {

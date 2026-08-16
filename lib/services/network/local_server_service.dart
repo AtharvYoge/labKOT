@@ -39,17 +39,21 @@ class LocalServerService {
       'Starting LAN server on 0.0.0.0:${ServerConfig.port} '
       '(billing master)',
     );
-    CounterFileLog.info(
-      'Starting LAN server on 0.0.0.0:${ServerConfig.port}',
-    );
+    CounterFileLog.info('Starting LAN server on 0.0.0.0:${ServerConfig.port}');
 
     try {
       // Bind all IPv4 interfaces (0.0.0.0) — NOT loopback-only.
-      _server = await HttpServer.bind(InternetAddress.anyIPv4, ServerConfig.port);
+      _server = await HttpServer.bind(
+        InternetAddress.anyIPv4,
+        ServerConfig.port,
+      );
     } catch (e) {
       final message = friendlyPortBindError(e, ServerConfig.port);
       NetworkDebugLog.error('HTTP bind failed', error: e);
-      CounterFileLog.error('HTTP bind failed on ${ServerConfig.port}', error: e);
+      CounterFileLog.error(
+        'HTTP bind failed on ${ServerConfig.port}',
+        error: e,
+      );
       NetworkSyncStatus.instance.markServerBindFailure(message);
       _orderService = null;
       return;
@@ -151,7 +155,9 @@ class LocalServerService {
         WebSocketService.instance.addClient(socket);
         return;
       }
-      NetworkDebugLog.error('WebSocket upgrade failed — path ${request.uri.path}');
+      NetworkDebugLog.error(
+        'WebSocket upgrade failed — path ${request.uri.path}',
+      );
       request.response.statusCode = HttpStatus.notFound;
       await request.response.close();
       return;
@@ -194,10 +200,7 @@ class LocalServerService {
 
       if (method == 'GET' && path == '/api/auth/me') {
         if (!AuthGuard.enabled) {
-          await _respondJson(request, {
-            'staffAuth': false,
-            'anonymous': true,
-          });
+          await _respondJson(request, {'staffAuth': false, 'anonymous': true});
           return;
         }
         final token = AuthGuard.extractToken(request);
@@ -230,10 +233,7 @@ class LocalServerService {
           'Serving state snapshot (${snapshot.orders.length} orders, '
           '${snapshot.tables.length} tables)',
         );
-        await _respondJson(
-          request,
-          StateJsonCodec.encodeSnapshot(snapshot),
-        );
+        await _respondJson(request, StateJsonCodec.encodeSnapshot(snapshot));
         return;
       }
 
@@ -247,20 +247,14 @@ class LocalServerService {
       }
 
       if (method == 'GET' && path == '/api/configuration/version') {
-        final version =
-            ConfigurationService.instance.configurationVersion;
-        await _respondJson(request, {
-          'configurationVersion': version,
-        });
+        final version = ConfigurationService.instance.configurationVersion;
+        await _respondJson(request, {'configurationVersion': version});
         return;
       }
 
       // Read-only owner analytics — never mutates orders/tables/kitchen.
       if (method == 'GET' && path == '/api/owner/analytics') {
-        await AuthGuard.require(
-          request,
-          StaffPermission.viewOwnerAnalytics,
-        );
+        await AuthGuard.require(request, StaffPermission.viewOwnerAnalytics);
         final analytics = await OwnerAnalyticsService().load();
         NetworkDebugLog.server(
           'Serving owner analytics '
@@ -272,10 +266,7 @@ class LocalServerService {
 
       // Read-only AI insights — ledger heuristics only.
       if (method == 'GET' && path == '/api/owner/insights') {
-        await AuthGuard.require(
-          request,
-          StaffPermission.viewOwnerAnalytics,
-        );
+        await AuthGuard.require(request, StaffPermission.viewOwnerAnalytics);
         if (!ConfigurationService.instance.features.isEnabled('aiInsights')) {
           request.response.statusCode = HttpStatus.notFound;
           await _respondJson(request, {
@@ -297,7 +288,9 @@ class LocalServerService {
         final body = await _readJsonBody(request);
         final tableNumber = body['tableNumber'] as int;
         final items = (body['items'] as List<dynamic>)
-            .map((e) => StateJsonCodec.decodeOrderItem(e as Map<String, dynamic>))
+            .map(
+              (e) => StateJsonCodec.decodeOrderItem(e as Map<String, dynamic>),
+            )
             .toList();
         NetworkDebugLog.server(
           'Creating order — table $tableNumber, ${items.length} item(s)',
@@ -311,20 +304,25 @@ class LocalServerService {
         return;
       }
 
-      final statusMatch = RegExp(r'^/api/orders/([^/]+)/status$').firstMatch(path);
+      final statusMatch = RegExp(
+        r'^/api/orders/([^/]+)/status$',
+      ).firstMatch(path);
       if (method == 'PATCH' && statusMatch != null) {
         await AuthGuard.require(request, StaffPermission.kitchenStatus);
         final orderId = statusMatch.group(1)!;
         final body = await _readJsonBody(request);
         final status = OrderStatus.values.byName(body['status'] as String);
-        NetworkDebugLog.server('Kitchen status update: $orderId -> ${status.name}');
+        NetworkDebugLog.server(
+          'Kitchen status update: $orderId -> ${status.name}',
+        );
         await service.updateKitchenStatus(orderId, status);
         await _respondOk(request);
         return;
       }
 
-      final foodDeliveredMatch =
-          RegExp(r'^/api/tables/(\d+)/food-delivered$').firstMatch(path);
+      final foodDeliveredMatch = RegExp(
+        r'^/api/tables/(\d+)/food-delivered$',
+      ).firstMatch(path);
       if (method == 'POST' && foodDeliveredMatch != null) {
         await AuthGuard.require(request, StaffPermission.deliverFood);
         final tableNumber = int.parse(foodDeliveredMatch.group(1)!);
@@ -334,7 +332,9 @@ class LocalServerService {
         return;
       }
 
-      final billMatch = RegExp(r'^/api/tables/(\d+)/bill-requested$').firstMatch(path);
+      final billMatch = RegExp(
+        r'^/api/tables/(\d+)/bill-requested$',
+      ).firstMatch(path);
       if (method == 'POST' && billMatch != null) {
         await AuthGuard.require(request, StaffPermission.requestBill);
         final tableNumber = int.parse(billMatch.group(1)!);
@@ -344,8 +344,9 @@ class LocalServerService {
         return;
       }
 
-      final paymentMatch =
-          RegExp(r'^/api/tables/(\d+)/complete-payment$').firstMatch(path);
+      final paymentMatch = RegExp(
+        r'^/api/tables/(\d+)/complete-payment$',
+      ).firstMatch(path);
       if (method == 'POST' && paymentMatch != null) {
         await AuthGuard.require(request, StaffPermission.completePayment);
         final tableNumber = int.parse(paymentMatch.group(1)!);
@@ -359,8 +360,9 @@ class LocalServerService {
         return;
       }
 
-      final cancelMatch =
-          RegExp(r'^/api/orders/([^/]+)/cancel$').firstMatch(path);
+      final cancelMatch = RegExp(
+        r'^/api/orders/([^/]+)/cancel$',
+      ).firstMatch(path);
       if (method == 'POST' && cancelMatch != null) {
         await AuthGuard.require(request, StaffPermission.voidCancel);
         final orderId = cancelMatch.group(1)!;
@@ -421,7 +423,10 @@ class LocalServerService {
     return jsonDecode(content) as Map<String, dynamic>;
   }
 
-  Future<void> _respondJson(HttpRequest request, Map<String, dynamic> json) async {
+  Future<void> _respondJson(
+    HttpRequest request,
+    Map<String, dynamic> json,
+  ) async {
     request.response.headers.contentType = ContentType.json;
     request.response.write(jsonEncode(json));
     await request.response.close();

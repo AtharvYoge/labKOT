@@ -50,11 +50,21 @@ Equivalent steps:
 
 ```powershell
 dart run tool/validate_release.dart
-flutter build windows --release -t lib/main_billing.dart
+flutter build windows --release -t lib/main_billing.dart --dart-define=LABKOT_VERSION_NAME=1.0.0 --dart-define=LABKOT_VERSION_CODE=1
 & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /DMyAppVersion=1.0.0 installer\windows\labkot_counter.iss
 ```
 
 **Do not** run `flutter build windows` without `-t lib/main_billing.dart` — the default entry is Waiter.
+
+The script also writes `dist/windows/latest.json` (version, installer name, SHA‑256, size) — the manifest installed Counters use to detect updates.
+
+### Brand icon
+
+`windows/runner/resources/app_icon.ico` is built from the official LabKOT logo (`windows/runner/resources/labkot_logo.png`). It is referenced by `Runner.rc` (window/taskbar/exe) and `SetupIconFile` in the Inno script (installer exe). To regenerate:
+
+```powershell
+dart run tool/generate_windows_icon.dart
+```
 
 ### GitHub Actions (Windows runner)
 
@@ -66,9 +76,32 @@ It installs Flutter (stable) and Inno Setup 6, then runs the **same** local comm
 powershell -ExecutionPolicy Bypass -File tool/build_windows_counter.ps1
 ```
 
-That script still compiles `installer/windows/labkot_counter.iss`. The job uploads `dist/windows/LabKOT Counter Setup.exe` as the `labkot-counter-setup` artifact (30-day retention). It does **not** create a GitHub Release.
+That script still compiles `installer/windows/labkot_counter.iss`. The job uploads `dist/windows/LabKOT Counter Setup.exe` as the `labkot-counter-setup` artifact (30-day retention). It does **not** create a GitHub Release — releases are published by the separate workflow below.
 
 Download: Actions → **Windows Counter installer** → latest run → Artifacts.
+
+### Publishing a release (auto-update feed)
+
+Workflow: `.github/workflows/windows-counter-release.yml`.
+
+1. Bump `version:` in `pubspec.yaml` (e.g. `1.0.1+2`) and merge to `main`.
+2. Tag and push: `git tag counter-v1.0.1 && git push origin counter-v1.0.1`.
+3. The workflow verifies the tag matches pubspec, builds with the same script, then publishes a GitHub Release containing:
+   - `LabKOT-Counter-Setup-1.0.1.exe`
+   - `latest.json` (version + SHA‑256 + size)
+
+Installed Counters poll `https://github.com/AtharvYoge/labKOT/releases/latest/download/latest.json` (override with `--dart-define=LABKOT_UPDATE_FEED_URL=...`; empty disables updates). Release assets must be publicly downloadable for customer machines — if the repository is private, host these two files on any HTTPS URL and point the dart-define at it.
+
+### In-app auto-update (customer experience)
+
+Customers never use GitHub, Flutter, a terminal, or USB media:
+
+1. Counter (Windows release build) checks the feed ~20s after launch and every 12 hours. Offline restaurants are unaffected — background failures are silent.
+2. When a newer version is published, an **Update available** chip appears in the Counter app bar and in **Settings → Software update**.
+3. Staff click **Install update** and confirm. Counter downloads the installer to the system temp folder, verifies its **SHA‑256 and size** against the manifest, launches it silently (`/SILENT /AUTORELAUNCH=1`), and exits.
+4. The installer waits for the single-instance mutex to clear, replaces binaries in Program Files **only**, and reopens Counter as the same Windows user.
+
+Data safety: updates never write, delete, or migrate anything under `%LOCALAPPDATA%\LabKOT\Counter` — SQLite database, backups, logs, and configuration survive every update. If a download fails verification, nothing is installed and Counter keeps running.
 
 ### Output
 
@@ -144,6 +177,9 @@ Run on a clean Windows PC **without Flutter**.
 22. If UDP beacon fails, HTTP/manual IP still works.
 23. Launch Counter twice; one window, one server.
 24. Confirm Waiter/Kitchen networking files were not modified (`RemoteNetworkBackend`, `SyncClientService`, `ServerConfig` client flow, UDP payload `LABKOT|<port>`, connection screen).
+25. Publish a newer `counter-v*` release; within 12h (or after relaunch) the **Update available** chip appears.
+26. Settings → Software update → **Install update**: Counter closes, reinstalls silently, reopens on the new version.
+27. After the auto-update, `restaurant_pos.db`, `backups\`, `logs\`, and all settings are unchanged.
 
 ---
 

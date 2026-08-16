@@ -25,9 +25,13 @@ PrivilegesRequired=admin
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 UninstallDisplayIcon={app}\{#MyAppExeName}
+SetupIconFile=..\..\windows\runner\resources\app_icon.ico
 CloseApplications=yes
 RestartApplications=no
 ; Restaurant SQLite lives in %LOCALAPPDATA%\LabKOT\Counter — never listed here.
+; Updates replace application binaries in {app} only. The database, backups,
+; logs, and configuration under %LOCALAPPDATA%\LabKOT\Counter are never
+; written, deleted, or migrated by this installer.
 SetupLogging=yes
 
 [Languages]
@@ -51,11 +55,35 @@ Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: 
 [Run]
 Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -File ""{app}\installer\firewall.ps1"" -Action install -Program ""{app}\{#MyAppExeName}"""; StatusMsg: "Configuring Windows Firewall for LAN Waiter/Kitchen..."; Flags: runhidden waituntilterminated
 Filename: "{app}\{#MyAppExeName}"; Description: "Launch LabKOT Counter"; Flags: nowait postinstall skipifsilent
+; In-app auto-update runs this installer with /SILENT /AUTORELAUNCH=1 and
+; exits Counter first; this entry reopens Counter as the signed-in user.
+Filename: "{app}\{#MyAppExeName}"; Flags: nowait runasoriginaluser; Check: AutoRelaunchRequested
 
 [UninstallRun]
 Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -File ""{app}\installer\firewall.ps1"" -Action uninstall -Program ""{app}\{#MyAppExeName}"""; Flags: runhidden waituntilterminated; RunOnceId: "RemoveLabKotFw"
 
 [Code]
+function AutoRelaunchRequested: Boolean;
+begin
+  Result := ExpandConstant('{param:AUTORELAUNCH|0}') = '1';
+end;
+
+function InitializeSetup(): Boolean;
+var
+  Tries: Integer;
+begin
+  Result := True;
+  { Auto-update launches this installer and then exits Counter. Wait briefly
+    for the single-instance mutex to clear so silent updates never race the
+    closing app. Interactive installs pass through instantly. }
+  Tries := 0;
+  while CheckForMutexes('Local\LabKOTCounterSingleton') and (Tries < 40) do
+  begin
+    Sleep(250);
+    Tries := Tries + 1;
+  end;
+end;
+
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 var
   DataDir: String;

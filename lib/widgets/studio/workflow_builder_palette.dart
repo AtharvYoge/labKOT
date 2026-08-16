@@ -44,8 +44,9 @@ class _WorkflowBuilderPaletteState extends State<WorkflowBuilderPalette> {
 
         Widget item(StudioComponentDescriptor descriptor) {
           final uniquePlaced = placedUnique.contains(descriptor.id);
-          final allowsDup =
-              WorkflowNodeTemplates.allowsDuplicates(descriptor.id);
+          final allowsDup = WorkflowNodeTemplates.allowsDuplicates(
+            descriptor.id,
+          );
           return _PaletteItem(
             item: descriptor,
             uniquePlaced: uniquePlaced,
@@ -103,16 +104,15 @@ class _WorkflowBuilderPaletteState extends State<WorkflowBuilderPalette> {
                   Text(
                     'Actions',
                     style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                          fontWeight: FontWeight.w800,
-                        ),
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     'Registry · templates · Save to apply',
                     style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          color:
-                              Theme.of(context).colorScheme.onSurfaceVariant,
-                        ),
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
                   ),
                   const SizedBox(height: 8),
                   _SearchField(
@@ -129,10 +129,8 @@ class _WorkflowBuilderPaletteState extends State<WorkflowBuilderPalette> {
                         'No actions match “${_search.text.trim()}”',
                         textAlign: TextAlign.center,
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: Theme.of(context)
-                                  .colorScheme
-                                  .onSurfaceVariant,
-                            ),
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
                       ),
                     )
                   : ListView(
@@ -143,15 +141,13 @@ class _WorkflowBuilderPaletteState extends State<WorkflowBuilderPalette> {
                             padding: const EdgeInsets.only(top: 8, bottom: 6),
                             child: Text(
                               entry.key.toUpperCase(),
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .labelSmall
+                              style: Theme.of(context).textTheme.labelSmall
                                   ?.copyWith(
                                     letterSpacing: 0.8,
                                     fontWeight: FontWeight.w800,
-                                    color: Theme.of(context)
-                                        .colorScheme
-                                        .onSurfaceVariant,
+                                    color: Theme.of(
+                                      context,
+                                    ).colorScheme.onSurfaceVariant,
                                   ),
                             ),
                           ),
@@ -172,10 +168,7 @@ class _WorkflowBuilderPaletteState extends State<WorkflowBuilderPalette> {
 }
 
 class _SearchField extends StatelessWidget {
-  const _SearchField({
-    required this.controller,
-    required this.onChanged,
-  });
+  const _SearchField({required this.controller, required this.onChanged});
 
   final TextEditingController controller;
   final ValueChanged<String> onChanged;
@@ -201,8 +194,10 @@ class _SearchField extends StatelessWidget {
                 },
               ),
         border: const OutlineInputBorder(),
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 10,
+          vertical: 10,
+        ),
       ),
     );
   }
@@ -281,8 +276,8 @@ class _PaletteChip extends StatelessWidget {
     final status = uniquePlaced
         ? 'On canvas'
         : allowsDuplicates
-            ? 'Add anytime'
-            : 'Available';
+        ? 'Add anytime'
+        : 'Available';
 
     return Container(
       width: 200,
@@ -290,8 +285,9 @@ class _PaletteChip extends StatelessWidget {
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(10),
         border: Border.all(
-          color:
-              uniquePlaced ? colorScheme.primary : colorScheme.outlineVariant,
+          color: uniquePlaced
+              ? colorScheme.primary
+              : colorScheme.outlineVariant,
         ),
         color: uniquePlaced
             ? colorScheme.primaryContainer.withValues(alpha: 0.35)
@@ -302,15 +298,15 @@ class _PaletteChip extends StatelessWidget {
         children: [
           Text(
             label,
-            style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
+            style: Theme.of(
+              context,
+            ).textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700),
           ),
           Text(
             subtitle,
             style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  color: colorScheme.onSurfaceVariant,
-                ),
+              color: colorScheme.onSurfaceVariant,
+            ),
           ),
           if (description != null && description!.isNotEmpty) ...[
             const SizedBox(height: 2),
@@ -319,8 +315,8 @@ class _PaletteChip extends StatelessWidget {
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    color: colorScheme.onSurfaceVariant,
-                  ),
+                color: colorScheme.onSurfaceVariant,
+              ),
             ),
           ],
           const SizedBox(height: 6),
@@ -330,11 +326,11 @@ class _PaletteChip extends StatelessWidget {
                 child: Text(
                   status,
                   style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        color: uniquePlaced
-                            ? colorScheme.primary
-                            : colorScheme.onSurfaceVariant,
-                        fontWeight: FontWeight.w600,
-                      ),
+                    color: uniquePlaced
+                        ? colorScheme.primary
+                        : colorScheme.onSurfaceVariant,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
               if (onAdd != null)

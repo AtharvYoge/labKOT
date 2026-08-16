@@ -84,8 +84,7 @@ class _ReceiptBuilderPanelState extends State<ReceiptBuilderPanel> {
               matchedTemplateLabel: matched?.label,
               onApplyTemplate: _applyTemplate,
               onReset: () => _controller.reset(widget.sourceReceipt),
-              onRemove:
-                  selected == null ? null : _controller.removeSelected,
+              onRemove: selected == null ? null : _controller.removeSelected,
             ),
             const Divider(height: 1),
             Expanded(
@@ -95,9 +94,7 @@ class _ReceiptBuilderPanelState extends State<ReceiptBuilderPanel> {
                       children: [
                         SizedBox(
                           width: 232,
-                          child: ReceiptBuilderPalette(
-                            controller: _controller,
-                          ),
+                          child: ReceiptBuilderPalette(controller: _controller),
                         ),
                         const VerticalDivider(width: 1),
                         Expanded(flex: 3, child: _canvasPane()),
@@ -153,9 +150,9 @@ class _ReceiptBuilderPanelState extends State<ReceiptBuilderPanel> {
         children: [
           Text(
             'Canvas · ordered blocks · Save to apply',
-            style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
+            style: Theme.of(
+              context,
+            ).textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 8),
           Expanded(child: ReceiptBuilderCanvas(controller: _controller)),
@@ -190,16 +187,16 @@ class _ReceiptBuilderPanelState extends State<ReceiptBuilderPanel> {
         children: [
           Text(
             'Live Preview',
-            style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
+            style: Theme.of(
+              context,
+            ).textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 4),
           Text(
             'ReceiptRuntime.build · Studio only',
             style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
           ),
           const SizedBox(height: 8),
           Expanded(
@@ -217,12 +214,12 @@ class _ReceiptBuilderPanelState extends State<ReceiptBuilderPanel> {
                     ? Center(
                         child: Text(
                           'No visible blocks',
-                          style:
-                              Theme.of(context).textTheme.bodySmall?.copyWith(
-                                    color: Theme.of(context)
-                                        .colorScheme
-                                        .onSurfaceVariant,
-                                  ),
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(
+                                color: Theme.of(
+                                  context,
+                                ).colorScheme.onSurfaceVariant,
+                              ),
                         ),
                       )
                     : ListView(
@@ -263,11 +260,11 @@ class _Header extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final subtitle = dirty
         ? (matchedTemplateLabel != null
-            ? 'Draft: $matchedTemplateLabel — Studio Save to persist, Reset to last saved'
-            : 'Unsaved receipt — use Studio Save, or Reset to last saved')
+              ? 'Draft: $matchedTemplateLabel — Studio Save to persist, Reset to last saved'
+              : 'Unsaved receipt — use Studio Save, or Reset to last saved')
         : (matchedTemplateLabel != null
-            ? '$matchedTemplateLabel · edit blocks · Studio Save persists'
-            : 'Templates · palette · reorder · Studio Save persists');
+              ? '$matchedTemplateLabel · edit blocks · Studio Save persists'
+              : 'Templates · palette · reorder · Studio Save persists');
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
@@ -280,14 +277,14 @@ class _Header extends StatelessWidget {
                 Text(
                   'Receipt Builder',
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w800,
-                      ),
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
                 Text(
                   subtitle,
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: colorScheme.onSurfaceVariant,
-                      ),
+                    color: colorScheme.onSurfaceVariant,
+                  ),
                 ),
               ],
             ),
@@ -332,9 +329,9 @@ class _Header extends StatelessWidget {
                   Text(
                     'Templates',
                     style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                          color: colorScheme.primary,
-                          fontWeight: FontWeight.w600,
-                        ),
+                      color: colorScheme.primary,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                   Icon(
                     Icons.arrow_drop_down,

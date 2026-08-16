@@ -14,14 +14,11 @@ import 'websocket_service.dart';
 
 /// Subscribes to master push events and refreshes [OrderService] instantly.
 class SyncClientService {
-  SyncClientService(
-    this._orderService, {
-    this.syncConfiguration = true,
-  });
+  SyncClientService(this._orderService, {this.syncConfiguration = true});
 
   final OrderService _orderService;
 
-  /// When false (Kitchen), ignore [configuration_updated] events.
+  /// When false, ignore [configuration_updated] events (config-free clients).
   final bool syncConfiguration;
 
   WebSocketChannel? _channel;
@@ -46,8 +43,9 @@ class SyncClientService {
     NetworkSyncStatus.instance.markWebsocketConnecting();
 
     try {
-      final socket = await WebSocket.connect(uri.toString())
-          .timeout(_connectTimeout);
+      final socket = await WebSocket.connect(
+        uri.toString(),
+      ).timeout(_connectTimeout);
       _channel = IOWebSocketChannel(socket);
 
       NetworkDebugLog.ws('Connected successfully → $uri');
@@ -66,7 +64,11 @@ class SyncClientService {
         cancelOnError: false,
       );
     } on TimeoutException catch (e, st) {
-      NetworkDebugLog.error('WebSocket connect timeout', error: e, stackTrace: st);
+      NetworkDebugLog.error(
+        'WebSocket connect timeout',
+        error: e,
+        stackTrace: st,
+      );
       NetworkSyncStatus.instance.markWebsocketReconnecting(reason: 'timeout');
       _scheduleReconnect();
     } catch (e, st) {
@@ -75,7 +77,9 @@ class SyncClientService {
         error: e,
         stackTrace: st,
       );
-      NetworkSyncStatus.instance.markWebsocketReconnecting(reason: e.toString());
+      NetworkSyncStatus.instance.markWebsocketReconnecting(
+        reason: e.toString(),
+      );
       _scheduleReconnect();
     }
   }
@@ -101,7 +105,7 @@ class SyncClientService {
       if (event == WebSocketService.configurationUpdatedEvent) {
         if (!syncConfiguration) {
           NetworkDebugLog.client(
-            'Ignoring configuration_updated (kitchen client)',
+            'Ignoring configuration_updated (client opted out)',
           );
           return;
         }
@@ -128,7 +132,9 @@ class SyncClientService {
 
   void _onError(Object error) {
     NetworkDebugLog.error('WebSocket stream error', error: error);
-    NetworkSyncStatus.instance.markWebsocketReconnecting(reason: error.toString());
+    NetworkSyncStatus.instance.markWebsocketReconnecting(
+      reason: error.toString(),
+    );
   }
 
   void _onDone() {
@@ -160,7 +166,9 @@ class SyncClientService {
       NetworkDebugLog.error('Error closing WebSocket', error: e);
     }
     _channel = null;
-    NetworkSyncStatus.instance.markWebsocketReconnecting(reason: 'client disconnect');
+    NetworkSyncStatus.instance.markWebsocketReconnecting(
+      reason: 'client disconnect',
+    );
   }
 
   Future<void> dispose() => disconnect();

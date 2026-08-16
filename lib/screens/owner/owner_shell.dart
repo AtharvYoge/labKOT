@@ -9,10 +9,7 @@ enum OwnerNavDestination { overview, sales, reports }
 
 /// Read-only shell for restaurant owners — no billing/kitchen/studio writes.
 class OwnerShell extends StatefulWidget {
-  const OwnerShell({
-    super.key,
-    this.dataMode = OwnerDashboardDataMode.local,
-  });
+  const OwnerShell({super.key, this.dataMode = OwnerDashboardDataMode.local});
 
   final OwnerDashboardDataMode dataMode;
 

@@ -4,10 +4,7 @@ import '../../../models/order_model.dart';
 
 /// Desktop itemized lines: Item | Qty | Unit | Amount.
 class BillItemsTable extends StatelessWidget {
-  const BillItemsTable({
-    super.key,
-    required this.order,
-  });
+  const BillItemsTable({super.key, required this.order});
 
   final OrderModel order;
 
@@ -15,9 +12,9 @@ class BillItemsTable extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final headerStyle = Theme.of(context).textTheme.labelMedium?.copyWith(
-          color: colorScheme.onSurfaceVariant,
-          fontWeight: FontWeight.w600,
-        );
+      color: colorScheme.onSurfaceVariant,
+      fontWeight: FontWeight.w600,
+    );
 
     return Column(
       children: [
@@ -28,16 +25,27 @@ class BillItemsTable extends StatelessWidget {
               Expanded(flex: 5, child: Text('Item', style: headerStyle)),
               SizedBox(
                 width: 48,
-                child: Text('Qty', style: headerStyle, textAlign: TextAlign.center),
+                child: Text(
+                  'Qty',
+                  style: headerStyle,
+                  textAlign: TextAlign.center,
+                ),
               ),
               SizedBox(
                 width: 80,
-                child: Text('Unit', style: headerStyle, textAlign: TextAlign.right),
+                child: Text(
+                  'Unit',
+                  style: headerStyle,
+                  textAlign: TextAlign.right,
+                ),
               ),
               SizedBox(
                 width: 88,
-                child:
-                    Text('Amount', style: headerStyle, textAlign: TextAlign.right),
+                child: Text(
+                  'Amount',
+                  style: headerStyle,
+                  textAlign: TextAlign.right,
+                ),
               ),
             ],
           ),
@@ -77,8 +85,8 @@ class BillItemsTable extends StatelessWidget {
                     item.formattedLineTotal,
                     textAlign: TextAlign.right,
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
               ],
@@ -92,9 +100,9 @@ class BillItemsTable extends StatelessWidget {
             child: Text(
               'Notes: ${order.notes}',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: colorScheme.onSurfaceVariant,
-                    fontStyle: FontStyle.italic,
-                  ),
+                color: colorScheme.onSurfaceVariant,
+                fontStyle: FontStyle.italic,
+              ),
             ),
           ),
         ],

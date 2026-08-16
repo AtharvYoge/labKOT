@@ -76,24 +76,25 @@ class QuikotProtocolMessage {
   final String? correlationId;
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'kind': kind.wireValue,
-        'deviceId': deviceId,
-        'timestamp': timestamp.millisecondsSinceEpoch,
-        'action': action,
-        'payload': payload,
-        'correlationId': correlationId,
-      };
+    'id': id,
+    'kind': kind.wireValue,
+    'deviceId': deviceId,
+    'timestamp': timestamp.millisecondsSinceEpoch,
+    'action': action,
+    'payload': payload,
+    'correlationId': correlationId,
+  };
 
   factory QuikotProtocolMessage.fromJson(Map<String, dynamic> json) {
-    final kind = QuikotMessageKindX.tryParse(json['kind']?.toString()) ??
+    final kind =
+        QuikotMessageKindX.tryParse(json['kind']?.toString()) ??
         QuikotMessageKind.event;
     final rawPayload = json['payload'];
     final payload = rawPayload is Map<String, dynamic>
         ? rawPayload
         : rawPayload is Map
-            ? Map<String, dynamic>.from(rawPayload)
-            : <String, dynamic>{};
+        ? Map<String, dynamic>.from(rawPayload)
+        : <String, dynamic>{};
     return QuikotProtocolMessage(
       id: json['id']?.toString() ?? '',
       kind: kind,
@@ -107,8 +108,7 @@ class QuikotProtocolMessage {
     );
   }
 
-  static String nextId() =>
-      'qk-${DateTime.now().microsecondsSinceEpoch}';
+  static String nextId() => 'qk-${DateTime.now().microsecondsSinceEpoch}';
 
   factory QuikotProtocolMessage.command({
     required String deviceId,

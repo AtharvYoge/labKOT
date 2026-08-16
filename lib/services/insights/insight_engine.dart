@@ -141,12 +141,9 @@ abstract final class InsightEngine {
 
   static void _peakHours(List<Insight> out, List<HourlySalesBucket> hourly) {
     if (hourly.isEmpty) return;
-    final sorted = [...hourly]
-      ..sort((a, b) => b.revenue.compareTo(a.revenue));
+    final sorted = [...hourly]..sort((a, b) => b.revenue.compareTo(a.revenue));
     final top = sorted.take(2).toList();
-    final labels = [
-      for (final b in top) _hourLabel(b.hour),
-    ].join(' and ');
+    final labels = [for (final b in top) _hourLabel(b.hour)].join(' and ');
     out.add(
       Insight(
         id: 'peak_hours',

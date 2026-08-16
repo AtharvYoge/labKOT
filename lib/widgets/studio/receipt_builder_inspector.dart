@@ -7,10 +7,7 @@ import '../../studio/receipt_section_ids.dart';
 
 /// Context-aware inspector for the selected receipt block.
 class ReceiptBuilderInspector extends StatelessWidget {
-  const ReceiptBuilderInspector({
-    super.key,
-    required this.controller,
-  });
+  const ReceiptBuilderInspector({super.key, required this.controller});
 
   final ReceiptCanvasController controller;
 
@@ -36,17 +33,16 @@ class ReceiptBuilderInspector extends StatelessWidget {
                     children: [
                       Text(
                         'Properties',
-                        style:
-                            Theme.of(context).textTheme.labelLarge?.copyWith(
-                                  fontWeight: FontWeight.w800,
-                                ),
+                        style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                          fontWeight: FontWeight.w800,
+                        ),
                       ),
                       const SizedBox(height: 8),
                       Text(
                         'Select a receipt block to edit visibility and order.',
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: colorScheme.onSurfaceVariant,
-                            ),
+                          color: colorScheme.onSurfaceVariant,
+                        ),
                       ),
                     ],
                   ),
@@ -80,22 +76,22 @@ class _Body extends StatelessWidget {
       children: [
         Text(
           'Properties',
-          style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                fontWeight: FontWeight.w800,
-              ),
+          style: Theme.of(
+            context,
+          ).textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w800),
         ),
         const SizedBox(height: 2),
         Text(
           descriptor?.label ?? key,
-          style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
+          style: Theme.of(
+            context,
+          ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
         ),
         Text(
           registryId,
           style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
         ),
         const SizedBox(height: 14),
         SwitchListTile.adaptive(
@@ -118,9 +114,9 @@ class _Body extends StatelessWidget {
         const SizedBox(height: 8),
         Text(
           'Order',
-          style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
+          style: Theme.of(
+            context,
+          ).textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 6),
         Row(
@@ -157,9 +153,9 @@ class _Body extends StatelessWidget {
         const SizedBox(height: 12),
         Text(
           'Metadata',
-          style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
+          style: Theme.of(
+            context,
+          ).textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 8),
         _MetaRow(label: 'Registry ID', value: registryId),
@@ -193,17 +189,17 @@ class _PaymentQrEditor extends StatelessWidget {
       children: [
         Text(
           'Payment Block',
-          style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
+          style: Theme.of(
+            context,
+          ).textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 4),
         Text(
           'VPA / uploaded QR live under Studio → Restaurant. '
           'These options control how the block renders on the receipt.',
           style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
         ),
         const SizedBox(height: 10),
         SegmentedButton<PaymentQrMode>(
@@ -253,10 +249,7 @@ class _PaymentQrEditor extends StatelessWidget {
             isDense: true,
           ),
           onChanged: (v) => controller.updatePaymentQr(
-            payment.copyWith(
-              note: v.trim(),
-              clearNote: v.trim().isEmpty,
-            ),
+            payment.copyWith(note: v.trim(), clearNote: v.trim().isEmpty),
           ),
         ),
       ],
@@ -283,9 +276,9 @@ class _MetaRow extends StatelessWidget {
             child: Text(
               label,
               style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    color: muted,
-                    fontWeight: FontWeight.w600,
-                  ),
+                color: muted,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
           Expanded(

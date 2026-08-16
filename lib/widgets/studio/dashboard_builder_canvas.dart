@@ -78,8 +78,9 @@ class DashboardBuilderCanvas extends StatelessWidget {
                             bottom: 0,
                             child: Container(
                               width: 1,
-                              color: colorScheme.outlineVariant
-                                  .withValues(alpha: 0.45),
+                              color: colorScheme.outlineVariant.withValues(
+                                alpha: 0.45,
+                              ),
                             ),
                           ),
                         for (var r = 1; r < rows; r++)
@@ -89,8 +90,9 @@ class DashboardBuilderCanvas extends StatelessWidget {
                             right: 0,
                             child: Container(
                               height: 1,
-                              color: colorScheme.outlineVariant
-                                  .withValues(alpha: 0.35),
+                              color: colorScheme.outlineVariant.withValues(
+                                alpha: 0.35,
+                              ),
                             ),
                           ),
                         for (var i = 0; i < controller.layout.length; i++)
@@ -155,7 +157,8 @@ class _CanvasTileState extends State<_CanvasTile> {
     final label = () {
       final override = item.titleOverride?.trim();
       if (override != null && override.isNotEmpty) return override;
-      return ComponentRegistry.find(item.componentId)?.label ?? item.componentId;
+      return ComponentRegistry.find(item.componentId)?.label ??
+          item.componentId;
     }();
 
     return Positioned(
@@ -215,16 +218,16 @@ class _CanvasTileState extends State<_CanvasTile> {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                              fontWeight: FontWeight.w700,
-                            ),
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                       Text(
                         item.componentId,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                              color: colorScheme.onSurfaceVariant,
-                            ),
+                          color: colorScheme.onSurfaceVariant,
+                        ),
                       ),
                     ],
                   ),

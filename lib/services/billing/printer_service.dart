@@ -25,9 +25,9 @@ class PrinterService {
     RuntimeEngine? engine,
     PrintDocumentBuilder? documentBuilder,
     EscPosEncoder? encoder,
-  })  : _engine = engine ?? RuntimeBootstrap.engine,
-        _documentBuilder = documentBuilder ?? const PrintDocumentBuilder(),
-        _encoder = encoder ?? EscPosEncoder();
+  }) : _engine = engine ?? RuntimeBootstrap.engine,
+       _documentBuilder = documentBuilder ?? const PrintDocumentBuilder(),
+       _encoder = encoder ?? EscPosEncoder();
 
   final RuntimeEngine _engine;
   final PrintDocumentBuilder _documentBuilder;

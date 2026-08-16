@@ -1,12 +1,5 @@
 /// Staff roles for optional PIN auth (independent of NetworkRole).
-enum StaffRole {
-  owner,
-  manager,
-  cashier,
-  waiter,
-  kitchen,
-  viewer,
-}
+enum StaffRole { owner, manager, cashier, waiter, kitchen, viewer }
 
 extension StaffRoleX on StaffRole {
   String get storageValue => name;
@@ -109,9 +102,7 @@ abstract final class StaffPermissionCatalog {
       StaffPermission.deliverFood,
       StaffPermission.requestBill,
     },
-    StaffRole.kitchen: {
-      StaffPermission.kitchenStatus,
-    },
+    StaffRole.kitchen: {StaffPermission.kitchenStatus},
     StaffRole.viewer: {
       StaffPermission.viewDashboard,
       StaffPermission.viewSales,

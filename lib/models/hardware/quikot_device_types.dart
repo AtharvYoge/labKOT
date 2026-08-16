@@ -15,11 +15,11 @@ enum QuikotDeviceRole {
 
 extension QuikotDeviceRoleX on QuikotDeviceRole {
   String get label => switch (this) {
-        QuikotDeviceRole.waiterCall => 'Waiter Call',
-        QuikotDeviceRole.kitchenBump => 'Kitchen Bump',
-        QuikotDeviceRole.managerAlert => 'Manager Alert',
-        QuikotDeviceRole.general => 'General',
-      };
+    QuikotDeviceRole.waiterCall => 'Waiter Call',
+    QuikotDeviceRole.kitchenBump => 'Kitchen Bump',
+    QuikotDeviceRole.managerAlert => 'Manager Alert',
+    QuikotDeviceRole.general => 'General',
+  };
 
   String get storageValue => name;
 
@@ -36,12 +36,12 @@ enum QuikotDeviceStatus { unknown, online, offline, busy, error }
 
 extension QuikotDeviceStatusX on QuikotDeviceStatus {
   String get label => switch (this) {
-        QuikotDeviceStatus.unknown => 'Unknown',
-        QuikotDeviceStatus.online => 'Online',
-        QuikotDeviceStatus.offline => 'Offline',
-        QuikotDeviceStatus.busy => 'Busy',
-        QuikotDeviceStatus.error => 'Error',
-      };
+    QuikotDeviceStatus.unknown => 'Unknown',
+    QuikotDeviceStatus.online => 'Online',
+    QuikotDeviceStatus.offline => 'Offline',
+    QuikotDeviceStatus.busy => 'Busy',
+    QuikotDeviceStatus.error => 'Error',
+  };
 }
 
 /// Transport label — adapters specialize by kind; Step 7.6 stubs do no I/O.
@@ -49,11 +49,11 @@ enum QuikotTransportKind { simulated, lan, ble, mqtt }
 
 extension QuikotTransportKindX on QuikotTransportKind {
   String get label => switch (this) {
-        QuikotTransportKind.simulated => 'Simulated',
-        QuikotTransportKind.lan => 'LAN',
-        QuikotTransportKind.ble => 'BLE',
-        QuikotTransportKind.mqtt => 'MQTT',
-      };
+    QuikotTransportKind.simulated => 'Simulated',
+    QuikotTransportKind.lan => 'LAN',
+    QuikotTransportKind.ble => 'BLE',
+    QuikotTransportKind.mqtt => 'MQTT',
+  };
 
   String get storageValue => name;
 
@@ -66,20 +66,15 @@ extension QuikotTransportKindX on QuikotTransportKind {
 }
 
 /// Pairing lifecycle for a QuiKOT device (session + optional persist of token).
-enum QuikotPairingState {
-  unpaired,
-  pairing,
-  paired,
-  revoked,
-}
+enum QuikotPairingState { unpaired, pairing, paired, revoked }
 
 extension QuikotPairingStateX on QuikotPairingState {
   String get label => switch (this) {
-        QuikotPairingState.unpaired => 'Unpaired',
-        QuikotPairingState.pairing => 'Pairing',
-        QuikotPairingState.paired => 'Paired',
-        QuikotPairingState.revoked => 'Revoked',
-      };
+    QuikotPairingState.unpaired => 'Unpaired',
+    QuikotPairingState.pairing => 'Pairing',
+    QuikotPairingState.paired => 'Paired',
+    QuikotPairingState.revoked => 'Revoked',
+  };
 
   bool get isPaired => this == QuikotPairingState.paired;
 
@@ -118,15 +113,15 @@ class QuikotDeviceCapabilities {
   final String firmwareLabel;
 
   Map<String, dynamic> toJson() => {
-        'supportsButtons': supportsButtons,
-        'supportsLeds': supportsLeds,
-        'supportsBuzzer': supportsBuzzer,
-        'supportsHeartbeat': supportsHeartbeat,
-        'supportsDisplay': supportsDisplay,
-        'buttonCount': buttonCount,
-        'isStub': isStub,
-        'firmwareLabel': firmwareLabel,
-      };
+    'supportsButtons': supportsButtons,
+    'supportsLeds': supportsLeds,
+    'supportsBuzzer': supportsBuzzer,
+    'supportsHeartbeat': supportsHeartbeat,
+    'supportsDisplay': supportsDisplay,
+    'buttonCount': buttonCount,
+    'isStub': isStub,
+    'firmwareLabel': firmwareLabel,
+  };
 }
 
 /// Persisted QuiKOT device entry under [QuikotDevicePreferences].
@@ -172,23 +167,23 @@ class SavedQuikotDevice {
       displayName: displayName ?? this.displayName,
       role: role ?? this.role,
       transport: transport ?? this.transport,
-      pairingToken:
-          clearPairingToken ? null : (pairingToken ?? this.pairingToken),
-      tableNumber:
-          clearTableNumber ? null : (tableNumber ?? this.tableNumber),
+      pairingToken: clearPairingToken
+          ? null
+          : (pairingToken ?? this.pairingToken),
+      tableNumber: clearTableNumber ? null : (tableNumber ?? this.tableNumber),
       stationId: clearStationId ? null : (stationId ?? this.stationId),
     );
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'displayName': displayName,
-        'role': role.storageValue,
-        'transport': transport.storageValue,
-        'pairingToken': pairingToken,
-        'tableNumber': tableNumber,
-        'stationId': stationId,
-      };
+    'id': id,
+    'displayName': displayName,
+    'role': role.storageValue,
+    'transport': transport.storageValue,
+    'pairingToken': pairingToken,
+    'tableNumber': tableNumber,
+    'stationId': stationId,
+  };
 
   factory SavedQuikotDevice.fromJson(Map<String, dynamic> json) {
     return SavedQuikotDevice(
@@ -216,14 +211,14 @@ class SavedQuikotDevice {
 
   @override
   int get hashCode => Object.hash(
-        id,
-        displayName,
-        role,
-        transport,
-        pairingToken,
-        tableNumber,
-        stationId,
-      );
+    id,
+    displayName,
+    role,
+    transport,
+    pairingToken,
+    tableNumber,
+    stationId,
+  );
 }
 
 /// Session discovery result — not written to ConfigurationSnapshot.
@@ -278,6 +273,5 @@ class QuikotHeartbeat {
   bool isStale({
     Duration threshold = const Duration(seconds: 30),
     DateTime? now,
-  }) =>
-      age(now) > threshold;
+  }) => age(now) > threshold;
 }

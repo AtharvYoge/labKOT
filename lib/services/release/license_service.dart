@@ -14,8 +14,8 @@ class LicenseService extends ChangeNotifier {
   LicenseService._({
     ReleaseStateStore? store,
     ConfigurationService? configuration,
-  })  : _store = store ?? ReleaseStateStore.instance,
-        _configuration = configuration ?? ConfigurationService.instance;
+  }) : _store = store ?? ReleaseStateStore.instance,
+       _configuration = configuration ?? ConfigurationService.instance;
 
   static final LicenseService instance = LicenseService._();
 

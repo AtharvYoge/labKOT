@@ -41,8 +41,9 @@ class DashboardKpiRow extends StatelessWidget {
       OperationsKpiCard(
         label: 'Pending $billLabel',
         value: '${snapshot.pendingBills}',
-        caption:
-            snapshot.pendingBills == 0 ? 'Queue clear' : 'Awaiting payment',
+        caption: snapshot.pendingBills == 0
+            ? 'Queue clear'
+            : 'Awaiting payment',
         accent: Colors.purple.shade700,
         onTap: onOpenBilling,
       ),

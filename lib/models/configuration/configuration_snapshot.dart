@@ -139,8 +139,7 @@ class ConfigurationSnapshot {
     bool clearLocationConfigurationVersion = false,
   }) {
     return ConfigurationSnapshot(
-      configurationVersion:
-          configurationVersion ?? this.configurationVersion,
+      configurationVersion: configurationVersion ?? this.configurationVersion,
       restaurant: restaurant ?? this.restaurant,
       branding: branding ?? this.branding,
       features: features ?? this.features,
@@ -159,33 +158,32 @@ class ConfigurationSnapshot {
           : (brandConfigurationVersion ?? this.brandConfigurationVersion),
       locationConfigurationVersion: clearLocationConfigurationVersion
           ? null
-          : (locationConfigurationVersion ??
-              this.locationConfigurationVersion),
+          : (locationConfigurationVersion ?? this.locationConfigurationVersion),
       updatedAt: updatedAt ?? this.updatedAt,
     );
   }
 
   Map<String, dynamic> toJson() => {
-        'configurationVersion': configurationVersion,
-        'updatedAt': updatedAt?.millisecondsSinceEpoch,
-        if (locationId != null) 'locationId': locationId,
-        if (brandConfigurationVersion != null)
-          'brandConfigurationVersion': brandConfigurationVersion,
-        if (locationConfigurationVersion != null)
-          'locationConfigurationVersion': locationConfigurationVersion,
-        ConfigurationSectionKey.restaurant: restaurant.toJson(),
-        ConfigurationSectionKey.branding: branding.toJson(),
-        ConfigurationSectionKey.features: features.toJson(),
-        ConfigurationSectionKey.entities: entities.toJson(),
-        ConfigurationSectionKey.workflow: workflow.toJson(),
-        ConfigurationSectionKey.dashboard: dashboard.toJson(),
-        ConfigurationSectionKey.receipt: receipt.toJson(),
-        ConfigurationSectionKey.waiter: waiter.toJson(),
-        ConfigurationSectionKey.counter: counter.toJson(),
-        ConfigurationSectionKey.printers: printers.toJson(),
-        ConfigurationSectionKey.quikot: quikot.toJson(),
-        ConfigurationSectionKey.locations: locations.toJson(),
-      };
+    'configurationVersion': configurationVersion,
+    'updatedAt': updatedAt?.millisecondsSinceEpoch,
+    if (locationId != null) 'locationId': locationId,
+    if (brandConfigurationVersion != null)
+      'brandConfigurationVersion': brandConfigurationVersion,
+    if (locationConfigurationVersion != null)
+      'locationConfigurationVersion': locationConfigurationVersion,
+    ConfigurationSectionKey.restaurant: restaurant.toJson(),
+    ConfigurationSectionKey.branding: branding.toJson(),
+    ConfigurationSectionKey.features: features.toJson(),
+    ConfigurationSectionKey.entities: entities.toJson(),
+    ConfigurationSectionKey.workflow: workflow.toJson(),
+    ConfigurationSectionKey.dashboard: dashboard.toJson(),
+    ConfigurationSectionKey.receipt: receipt.toJson(),
+    ConfigurationSectionKey.waiter: waiter.toJson(),
+    ConfigurationSectionKey.counter: counter.toJson(),
+    ConfigurationSectionKey.printers: printers.toJson(),
+    ConfigurationSectionKey.quikot: quikot.toJson(),
+    ConfigurationSectionKey.locations: locations.toJson(),
+  };
 
   factory ConfigurationSnapshot.fromJson(Map<String, dynamic> json) {
     Map<String, dynamic> section(String key) {
@@ -204,8 +202,8 @@ class ConfigurationSnapshot {
       locationId: (locationRaw == null || locationRaw.isEmpty)
           ? null
           : locationRaw,
-      brandConfigurationVersion:
-          (json['brandConfigurationVersion'] as num?)?.toInt(),
+      brandConfigurationVersion: (json['brandConfigurationVersion'] as num?)
+          ?.toInt(),
       locationConfigurationVersion:
           (json['locationConfigurationVersion'] as num?)?.toInt(),
       restaurant: RestaurantConfiguration.fromJson(section('restaurant')),

@@ -29,10 +29,8 @@ class LocationProfile {
 
   static const defaultId = 'default';
 
-  factory LocationProfile.defaults() => const LocationProfile(
-        id: defaultId,
-        displayName: 'Default Location',
-      );
+  factory LocationProfile.defaults() =>
+      const LocationProfile(id: defaultId, displayName: 'Default Location');
 
   bool get isDefault => id == defaultId || id.trim().isEmpty;
 
@@ -55,12 +53,12 @@ class LocationProfile {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'displayName': displayName,
-        if (brandId != null) 'brandId': brandId,
-        if (timezone != null) 'timezone': timezone,
-        'isActive': isActive,
-      };
+    'id': id,
+    'displayName': displayName,
+    if (brandId != null) 'brandId': brandId,
+    if (timezone != null) 'timezone': timezone,
+    'isActive': isActive,
+  };
 
   factory LocationProfile.fromJson(Map<String, dynamic> json) {
     final id = (json['id'] ?? json['locationId'] ?? defaultId).toString();
@@ -133,9 +131,9 @@ class LocationsConfiguration {
   final List<LocationProfile> profiles;
 
   factory LocationsConfiguration.defaults() => LocationsConfiguration(
-        activeId: LocationProfile.defaultId,
-        profiles: [LocationProfile.defaults()],
-      );
+    activeId: LocationProfile.defaultId,
+    profiles: [LocationProfile.defaults()],
+  );
 
   LocationProfile get activeProfile {
     for (final profile in profiles) {
@@ -164,7 +162,9 @@ class LocationsConfiguration {
   }
 
   LocationsConfiguration bind(LocationId id) {
-    final normalized = id.trim().isEmpty ? LocationProfile.defaultId : id.trim();
+    final normalized = id.trim().isEmpty
+        ? LocationProfile.defaultId
+        : id.trim();
     final has = profiles.any((p) => p.id == normalized);
     final nextProfiles = has
         ? profiles
@@ -181,9 +181,9 @@ class LocationsConfiguration {
   }
 
   Map<String, dynamic> toJson() => {
-        'activeId': activeId,
-        'profiles': [for (final p in profiles) p.toJson()],
-      };
+    'activeId': activeId,
+    'profiles': [for (final p in profiles) p.toJson()],
+  };
 
   factory LocationsConfiguration.fromJson(Map<String, dynamic> json) {
     final defaults = LocationsConfiguration.defaults();
@@ -194,7 +194,9 @@ class LocationsConfiguration {
         if (entry is Map<String, dynamic>) {
           profiles.add(LocationProfile.fromJson(entry));
         } else if (entry is Map) {
-          profiles.add(LocationProfile.fromJson(Map<String, dynamic>.from(entry)));
+          profiles.add(
+            LocationProfile.fromJson(Map<String, dynamic>.from(entry)),
+          );
         }
       }
     }

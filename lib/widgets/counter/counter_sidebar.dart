@@ -30,14 +30,12 @@ class CounterSidebar extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final width = extended ? extendedWidth : compactWidth;
     final config = ConfigurationService.instance;
-    final counterLabel = config.entities.label('counter');
 
     return ListenableBuilder(
-      listenable: Listenable.merge([
-        config,
-        AuthSessionService.instance,
-      ]),
+      listenable: Listenable.merge([config, AuthSessionService.instance]),
       builder: (context, _) {
+        final restaurantName = config.restaurant.displayName;
+        final counterLabel = config.entities.label('counter');
         final destinations = CounterNavDestinationX.visibleFor(
           config.features,
           allowsPermission: AuthSessionService.instance.allows,
@@ -78,7 +76,9 @@ class CounterSidebar extends StatelessWidget {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    'LabKOT',
+                                    restaurantName,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
                                     style: Theme.of(context)
                                         .textTheme
                                         .titleMedium
@@ -102,7 +102,7 @@ class CounterSidebar extends StatelessWidget {
                           ],
                         )
                       : Tooltip(
-                          message: 'LabKOT $counterLabel',
+                          message: '$restaurantName $counterLabel',
                           child: Icon(
                             Icons.storefront,
                             color: colorScheme.primary,
@@ -128,8 +128,8 @@ class CounterSidebar extends StatelessWidget {
                     child: Text(
                       'Master terminal',
                       style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                            color: colorScheme.onSurfaceVariant,
-                          ),
+                        color: colorScheme.onSurfaceVariant,
+                      ),
                     ),
                   ),
               ],

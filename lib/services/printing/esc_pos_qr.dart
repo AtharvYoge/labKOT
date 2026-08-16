@@ -20,10 +20,7 @@ enum EscPosQrMode {
 
 /// Result of [EscPosQrRenderer.render].
 class EscPosQrRenderResult {
-  const EscPosQrRenderResult({
-    required this.mode,
-    required this.bytes,
-  });
+  const EscPosQrRenderResult({required this.mode, required this.bytes});
 
   final EscPosQrMode mode;
 
@@ -169,12 +166,11 @@ class EscPosQrRenderer {
     required int width,
     required int height,
     required bool Function(int x, int y) isBlack,
-  }) =>
-      EscPosRaster.packMonochrome(
-        width: width,
-        height: height,
-        isBlack: isBlack,
-      );
+  }) => EscPosRaster.packMonochrome(
+    width: width,
+    height: height,
+    isBlack: isBlack,
+  );
 
   /// Decodes restaurant `paymentQrBase64` when it is real image data.
   static List<int>? decodeAssetBase64(String? raw) =>

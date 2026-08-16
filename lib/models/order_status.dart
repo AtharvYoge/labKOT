@@ -2,11 +2,7 @@ import 'package:flutter/material.dart';
 
 /// Kitchen-only workflow: New → Preparing → Ready.
 /// Dining and billing are managed via [TableStatus] on the waiter/billing side.
-enum OrderStatus {
-  newOrder,
-  preparing,
-  ready,
-}
+enum OrderStatus { newOrder, preparing, ready }
 
 extension OrderStatusX on OrderStatus {
   /// Statuses the kitchen dashboard is allowed to set.

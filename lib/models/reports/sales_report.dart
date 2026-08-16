@@ -2,13 +2,7 @@ import '../sales/sales_analytics.dart';
 import '../sale.dart';
 
 /// Ready-made report presets for the Counter reporting workspace.
-enum QuickReportPreset {
-  todayClosing,
-  yesterday,
-  last7Days,
-  thisMonth,
-  custom,
-}
+enum QuickReportPreset { todayClosing, yesterday, last7Days, thisMonth, custom }
 
 extension QuickReportPresetX on QuickReportPreset {
   String get label {
@@ -56,8 +50,9 @@ class ReportFilter {
     return ReportFilter(
       fromDate: fromDate ?? this.fromDate,
       toDate: toDate ?? this.toDate,
-      paymentMethod:
-          clearPaymentMethod ? null : (paymentMethod ?? this.paymentMethod),
+      paymentMethod: clearPaymentMethod
+          ? null
+          : (paymentMethod ?? this.paymentMethod),
     );
   }
 
@@ -78,7 +73,11 @@ class ReportFilter {
         );
       case QuickReportPreset.yesterday:
         final y = day.subtract(const Duration(days: 1));
-        return ReportFilter(fromDate: y, toDate: y, paymentMethod: paymentMethod);
+        return ReportFilter(
+          fromDate: y,
+          toDate: y,
+          paymentMethod: paymentMethod,
+        );
       case QuickReportPreset.last7Days:
         return ReportFilter(
           fromDate: day.subtract(const Duration(days: 6)),

@@ -12,12 +12,12 @@ enum QuikotConnectionState {
 
 extension QuikotConnectionStateX on QuikotConnectionState {
   String get label => switch (this) {
-        QuikotConnectionState.disconnected => 'Disconnected',
-        QuikotConnectionState.connecting => 'Connecting',
-        QuikotConnectionState.connected => 'Connected',
-        QuikotConnectionState.disconnecting => 'Disconnecting',
-        QuikotConnectionState.error => 'Error',
-      };
+    QuikotConnectionState.disconnected => 'Disconnected',
+    QuikotConnectionState.connecting => 'Connecting',
+    QuikotConnectionState.connected => 'Connected',
+    QuikotConnectionState.disconnecting => 'Disconnecting',
+    QuikotConnectionState.error => 'Error',
+  };
 
   bool get isConnected => this == QuikotConnectionState.connected;
 }

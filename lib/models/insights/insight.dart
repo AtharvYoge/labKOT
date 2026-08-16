@@ -32,14 +32,14 @@ class Insight {
   final String? metricValue;
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'kind': kind.name,
-        'severity': severity.name,
-        'title': title,
-        'body': body,
-        if (metricLabel != null) 'metricLabel': metricLabel,
-        if (metricValue != null) 'metricValue': metricValue,
-      };
+    'id': id,
+    'kind': kind.name,
+    'severity': severity.name,
+    'title': title,
+    'body': body,
+    if (metricLabel != null) 'metricLabel': metricLabel,
+    if (metricValue != null) 'metricValue': metricValue,
+  };
 
   factory Insight.fromJson(Map<String, dynamic> json) {
     return Insight(
@@ -86,11 +86,11 @@ class AiInsightsSnapshot {
   }
 
   Map<String, dynamic> toJson() => {
-        'asOf': asOf.millisecondsSinceEpoch,
-        'windowLabel': windowLabel,
-        if (locationId != null) 'locationId': locationId,
-        'insights': [for (final i in insights) i.toJson()],
-      };
+    'asOf': asOf.millisecondsSinceEpoch,
+    'windowLabel': windowLabel,
+    if (locationId != null) 'locationId': locationId,
+    'insights': [for (final i in insights) i.toJson()],
+  };
 
   factory AiInsightsSnapshot.fromJson(Map<String, dynamic> json) {
     final raw = json['insights'];

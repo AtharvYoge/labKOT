@@ -42,25 +42,22 @@ class MenuItemCard extends StatelessWidget {
                   Text(
                     item.name,
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     CurrencyFormatter.format(item.price),
                     style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                          color: colorScheme.primary,
-                          fontWeight: FontWeight.w600,
-                        ),
+                      color: colorScheme.primary,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ],
               ),
             ),
             if (quantity == 0)
-              FilledButton(
-                onPressed: onAdd,
-                child: const Text('Add'),
-              )
+              FilledButton(onPressed: onAdd, child: const Text('Add'))
             else
               QuantitySelector(
                 quantity: quantity,

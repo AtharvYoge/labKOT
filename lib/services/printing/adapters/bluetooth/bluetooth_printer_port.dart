@@ -25,11 +25,11 @@ class BluetoothPrinterDeviceInfo {
   }
 
   Map<String, Object?> toMap() => {
-        'address': address,
-        'displayName': displayName,
-        'bonded': bonded,
-        'deviceId': deviceId,
-      };
+    'address': address,
+    'displayName': displayName,
+    'bonded': bonded,
+    'deviceId': deviceId,
+  };
 }
 
 /// Low-level Classic Bluetooth (SPP) transport for ESC/POS bytes.

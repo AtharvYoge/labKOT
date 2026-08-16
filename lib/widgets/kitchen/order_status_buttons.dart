@@ -28,8 +28,9 @@ class OrderStatusButtons extends StatelessWidget {
             child: FilledButton(
               onPressed: () => onStatusSelected(status),
               style: FilledButton.styleFrom(
-                backgroundColor:
-                    isSelected ? color : color.withValues(alpha: 0.2),
+                backgroundColor: isSelected
+                    ? color
+                    : color.withValues(alpha: 0.2),
                 foregroundColor: isSelected ? Colors.white : color,
                 padding: const EdgeInsets.symmetric(vertical: 16),
                 shape: RoundedRectangleBorder(

@@ -32,11 +32,11 @@ class PrintHistoryService extends ChangeNotifier {
     EscPosEncoder? encoder,
     PrintJobRepository? store,
     this.maxEntries = 200,
-  })  : _managementOverride = management,
-        _configuration = configuration ?? ConfigurationService.instance,
-        _receiptPrinter = receiptPrinter ?? PrinterService(),
-        _encoder = encoder ?? EscPosEncoder(),
-        _store = store ?? PrintJobRepository();
+  }) : _managementOverride = management,
+       _configuration = configuration ?? ConfigurationService.instance,
+       _receiptPrinter = receiptPrinter ?? PrinterService(),
+       _encoder = encoder ?? EscPosEncoder(),
+       _store = store ?? PrintJobRepository();
 
   static final PrintHistoryService instance = PrintHistoryService();
 
@@ -55,11 +55,9 @@ class PrintHistoryService extends ChangeNotifier {
   List<PrintHistoryEntry> get entries => List.unmodifiable(_entries);
 
   /// Upserts a kitchen job snapshot (same [KitchenPrintJob.id]).
-  void recordKitchenJob(
-    KitchenPrintJob job, {
-    String? printerDisplayName,
-  }) {
-    final display = printerDisplayName ??
+  void recordKitchenJob(KitchenPrintJob job, {String? printerDisplayName}) {
+    final display =
+        printerDisplayName ??
         _configuration.printers.printerById(job.printerId ?? '')?.displayName;
     final index = _entries.indexWhere((e) => e.id == job.id);
     if (index >= 0) {
@@ -67,10 +65,7 @@ class PrintHistoryService extends ChangeNotifier {
     } else {
       _entries.insert(
         0,
-        PrintHistoryEntry.fromKitchenJob(
-          job,
-          printerDisplayName: display,
-        ),
+        PrintHistoryEntry.fromKitchenJob(job, printerDisplayName: display),
       );
       _trim();
     }
@@ -105,7 +100,8 @@ class PrintHistoryService extends ChangeNotifier {
       orderId: orderId,
       tableNumber: tableNumber,
       printerId: printerId,
-      printerDisplayName: printerDisplayName ??
+      printerDisplayName:
+          printerDisplayName ??
           _configuration.printers.printerById(printerId)?.displayName,
       textPreview: textPreview,
       byteCount: byteCount,
@@ -252,7 +248,8 @@ class PrintHistoryService extends ChangeNotifier {
       throw StateError('Entry "$historyId" is not reprintable yet');
     }
 
-    final printerId = printerIdOverride ??
+    final printerId =
+        printerIdOverride ??
         source.printerId ??
         _configuration.printers.defaultIdFor(PrinterRole.kitchen);
     if (printerId == null || printerId.isEmpty) {
@@ -278,10 +275,12 @@ class PrintHistoryService extends ChangeNotifier {
       orderStatus: order?.orderStatus ?? OrderStatus.newOrder,
     );
 
-    final stationLabel =
-        _configuration.workflow.stationDisplayLabel(source.stationId);
+    final stationLabel = _configuration.workflow.stationDisplayLabel(
+      source.stationId,
+    );
     final prefs = _configuration.printers;
-    final groupOnTicket = prefs.courseTicketsEnabled &&
+    final groupOnTicket =
+        prefs.courseTicketsEnabled &&
         !prefs.separateCourseTickets &&
         prefs.kitchenCourses.isNotEmpty &&
         (source.courseId == null || source.courseId!.isEmpty);
@@ -298,8 +297,9 @@ class PrintHistoryService extends ChangeNotifier {
       reason: source.reason,
       groupByCourses: groupOnTicket,
       courses: prefs.kitchenCourses,
-      resolveCourse:
-          prefs.courseTicketsEnabled ? prefs.resolveCourseForItem : null,
+      resolveCourse: prefs.courseTicketsEnabled
+          ? prefs.resolveCourseForItem
+          : null,
     );
     final bytes = _encoder.encode(
       builder.buildDocument(
@@ -310,8 +310,9 @@ class PrintHistoryService extends ChangeNotifier {
         reason: source.reason,
         groupByCourses: groupOnTicket,
         courses: prefs.kitchenCourses,
-        resolveCourse:
-            prefs.courseTicketsEnabled ? prefs.resolveCourseForItem : null,
+        resolveCourse: prefs.courseTicketsEnabled
+            ? prefs.resolveCourseForItem
+            : null,
       ),
     );
 
@@ -375,10 +376,10 @@ class PrintHistoryService extends ChangeNotifier {
     final profile = source.copyKind == null
         ? null
         : _configuration.receipt.profileFor(source.copyKind!) ??
-            _fallbackProfile(source.copyKind!);
-    final targetRole =
-        profile?.targetPrinterRole ?? PrinterRole.receipt;
-    final printerId = printerIdOverride ??
+              _fallbackProfile(source.copyKind!);
+    final targetRole = profile?.targetPrinterRole ?? PrinterRole.receipt;
+    final printerId =
+        printerIdOverride ??
         source.printerId ??
         profile?.printerId ??
         _configuration.printers.defaultIdFor(targetRole);
@@ -446,7 +447,8 @@ class PrintHistoryService extends ChangeNotifier {
     bool openCashDrawer = false,
   }) async {
     final targetRole = profile?.targetPrinterRole ?? PrinterRole.receipt;
-    final targetId = printerId ??
+    final targetId =
+        printerId ??
         profile?.printerId ??
         _configuration.printers.defaultIdFor(targetRole);
     if (targetId == null || targetId.isEmpty) {

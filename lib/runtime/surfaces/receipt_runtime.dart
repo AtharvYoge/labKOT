@@ -131,9 +131,7 @@ class ReceiptRuntime {
         case 'receipt.totals':
           if (config.includePrices) {
             buffer.writeln('Subtotal: ${order.formattedTotal}');
-            buffer.writeln(
-              'TOTAL: ${order.formattedFinalTotal(rate: rate)}',
-            );
+            buffer.writeln('TOTAL: ${order.formattedFinalTotal(rate: rate)}');
           }
           if (config.includePaymentMethod) {
             buffer.writeln('Payment: ${paymentMethod.label}');

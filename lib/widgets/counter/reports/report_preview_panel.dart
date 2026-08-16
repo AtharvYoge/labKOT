@@ -32,8 +32,8 @@ class ReportPreviewPanel extends StatelessWidget {
             child: Text(
               'No sales found for selected period.',
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             ),
           ),
         ),
@@ -48,24 +48,28 @@ class ReportPreviewPanel extends StatelessWidget {
       trailing: Text(
         report!.preset.label,
         style: Theme.of(context).textTheme.labelMedium?.copyWith(
-              fontWeight: FontWeight.w700,
-              color: colorScheme.onSurfaceVariant,
-            ),
+          fontWeight: FontWeight.w700,
+          color: colorScheme.onSurfaceVariant,
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
             'Daily Closing Report',
-            style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w800,
-                ),
+            style: Theme.of(
+              context,
+            ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 10),
           _kv(context, 'Opening Date', s.fromDate),
           _kv(context, 'Closing Date', s.toDate),
-          _kv(context, 'Revenue', CurrencyFormatter.format(s.revenue),
-              emphasize: true),
+          _kv(
+            context,
+            'Revenue',
+            CurrencyFormatter.format(s.revenue),
+            emphasize: true,
+          ),
           _kv(context, 'Transactions', '${s.orderCount}'),
           _kv(context, 'Average Bill', CurrencyFormatter.format(s.averageBill)),
           _kv(
@@ -86,14 +90,18 @@ class ReportPreviewPanel extends StatelessWidget {
           const Divider(height: 20),
           _kv(context, 'Subtotal', CurrencyFormatter.format(s.subtotal)),
           _kv(context, 'Tax', CurrencyFormatter.format(s.taxCollected)),
-          _kv(context, 'Grand Total', CurrencyFormatter.format(s.revenue),
-              emphasize: true),
+          _kv(
+            context,
+            'Grand Total',
+            CurrencyFormatter.format(s.revenue),
+            emphasize: true,
+          ),
           const SizedBox(height: 16),
           Text(
             'Payment Breakdown',
-            style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
+            style: Theme.of(
+              context,
+            ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 8),
           for (final p in report!.paymentBreakdown)
@@ -115,9 +123,9 @@ class ReportPreviewPanel extends StatelessWidget {
             const SizedBox(height: 16),
             Text(
               'Daily Breakdown',
-              style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
+              style: Theme.of(
+                context,
+              ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 8),
             for (final d in report!.dailyBreakdown)
@@ -152,16 +160,16 @@ class ReportPreviewPanel extends StatelessWidget {
             child: Text(
               label,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             ),
           ),
           Text(
             value,
             style: emphasize
-                ? Theme.of(context).textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w800,
-                    )
+                ? Theme.of(
+                    context,
+                  ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800)
                 : Theme.of(context).textTheme.bodyMedium,
           ),
         ],

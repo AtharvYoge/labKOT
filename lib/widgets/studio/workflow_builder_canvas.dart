@@ -27,8 +27,7 @@ class WorkflowBuilderCanvas extends StatelessWidget {
         final edges = controller.edges;
 
         return DragTarget<String>(
-          onWillAcceptWithDetails: (details) =>
-              controller.canAdd(details.data),
+          onWillAcceptWithDetails: (details) => controller.canAdd(details.data),
           onAcceptWithDetails: (details) {
             if (!controller.canAdd(details.data)) return;
             final box = context.findRenderObject() as RenderBox?;
@@ -64,20 +63,24 @@ class WorkflowBuilderCanvas extends StatelessWidget {
                           accepting
                               ? 'Drop to add action'
                               : 'Drag or tap-add actions from the palette',
-                          style:
-                              Theme.of(context).textTheme.bodySmall?.copyWith(
-                                    color: accepting
-                                        ? colorScheme.primary
-                                        : colorScheme.onSurfaceVariant,
-                                  ),
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(
+                                color: accepting
+                                    ? colorScheme.primary
+                                    : colorScheme.onSurfaceVariant,
+                              ),
                         ),
                       )
                     : LayoutBuilder(
                         builder: (context, constraints) {
-                          final width =
-                              constraints.maxWidth.clamp(480.0, 4000.0);
-                          final height =
-                              constraints.maxHeight.clamp(360.0, 4000.0);
+                          final width = constraints.maxWidth.clamp(
+                            480.0,
+                            4000.0,
+                          );
+                          final height = constraints.maxHeight.clamp(
+                            360.0,
+                            4000.0,
+                          );
                           return SingleChildScrollView(
                             scrollDirection: Axis.horizontal,
                             child: SingleChildScrollView(
@@ -121,12 +124,12 @@ class WorkflowBuilderCanvas extends StatelessWidget {
                                           node: node,
                                           selected:
                                               controller.selectedNodeId ==
-                                                  node.id,
+                                              node.id,
                                           connectSource:
                                               controller.connectFromNodeId ==
-                                                  node.id,
-                                          onTap: () => controller
-                                              .onNodeTapped(node.id),
+                                              node.id,
+                                          onTap: () =>
+                                              controller.onNodeTapped(node.id),
                                           onDrag: (dx, dy) {
                                             controller.moveNode(
                                               node.id,
@@ -216,16 +219,14 @@ class _NodeCard extends StatelessWidget {
         height: WorkflowBuilderCanvas.nodeHeight,
         padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
         decoration: BoxDecoration(
-          color: selected
-              ? colorScheme.primaryContainer
-              : colorScheme.surface,
+          color: selected ? colorScheme.primaryContainer : colorScheme.surface,
           borderRadius: BorderRadius.circular(10),
           border: Border.all(
             color: connectSource
                 ? colorScheme.tertiary
                 : selected
-                    ? colorScheme.primary
-                    : colorScheme.outlineVariant,
+                ? colorScheme.primary
+                : colorScheme.outlineVariant,
             width: selected || connectSource ? 2 : 1,
           ),
         ),
@@ -238,17 +239,17 @@ class _NodeCard extends StatelessWidget {
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
+                style: Theme.of(
+                  context,
+                ).textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700),
               ),
               Text(
                 node.componentId,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
-                    ),
+                  color: colorScheme.onSurfaceVariant,
+                ),
               ),
               const Spacer(),
               Text(
@@ -256,9 +257,9 @@ class _NodeCard extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
-                      fontSize: 10,
-                    ),
+                  color: colorScheme.onSurfaceVariant,
+                  fontSize: 10,
+                ),
               ),
             ],
           ),
@@ -282,9 +283,9 @@ class _EdgePainter extends CustomPainter {
   final ColorScheme colorScheme;
 
   static Offset _center(WorkflowNode n) => Offset(
-        n.x + WorkflowBuilderCanvas.nodeWidth / 2,
-        n.y + WorkflowBuilderCanvas.nodeHeight / 2,
-      );
+    n.x + WorkflowBuilderCanvas.nodeWidth / 2,
+    n.y + WorkflowBuilderCanvas.nodeHeight / 2,
+  );
 
   @override
   void paint(Canvas canvas, Size size) {

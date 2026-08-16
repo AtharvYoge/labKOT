@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'providers/order_provider.dart';
 import 'screens/tables/tables_screen.dart';
+import 'services/network/network_sync_status.dart';
 import 'services/network/server_config.dart';
 import 'services/order_service.dart';
 import 'widgets/auth/staff_auth_gate.dart';
@@ -28,6 +29,12 @@ class _WaiterAppState extends State<WaiterApp> {
     _ownsService = widget.orderService == null;
     if (_ownsService) {
       ServerConfig.prepareFloorClient();
+      NetworkSyncStatus.instance.configure(
+        role: NetworkRole.client,
+        host: ServerConfig.host,
+        port: ServerConfig.port,
+      );
+      NetworkSyncStatus.instance.setWaitingForServer(true);
     }
     _orderService = widget.orderService ?? OrderService.client();
   }
@@ -53,13 +60,13 @@ class _WaiterAppState extends State<WaiterApp> {
         initialRoute: '/',
         routes: {
           '/': (_) => const ServerConnectionGate(
-                child: StaffAuthGate(
-                  appFlavor: 'waiter',
-                  localLogin: false,
-                  title: 'Waiter Sign In',
-                  child: TablesScreen(),
-                ),
-              ),
+            child: StaffAuthGate(
+              appFlavor: 'waiter',
+              localLogin: false,
+              title: 'Waiter Sign In',
+              child: TablesScreen(),
+            ),
+          ),
         },
         builder: (context, child) {
           return NetworkDebugShell(child: child ?? const SizedBox.shrink());

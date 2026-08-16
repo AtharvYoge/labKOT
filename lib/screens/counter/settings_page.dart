@@ -13,6 +13,7 @@ import '../../services/network/network_sync_status.dart';
 import '../../services/release/diagnostics_service.dart';
 import '../../services/release/license_service.dart';
 import '../../widgets/counter/counter_network_card.dart';
+import '../../widgets/counter/counter_update_card.dart';
 
 /// Counter settings — ops info + commercial About / diagnostics.
 class SettingsPage extends StatefulWidget {
@@ -43,8 +44,9 @@ class _SettingsPageState extends State<SettingsPage> {
       ]),
       builder: (context, _) {
         final auth = AuthSessionService.instance;
-        final staffAuthOn =
-            ConfigurationService.instance.features.isEnabled('staffAuth');
+        final staffAuthOn = ConfigurationService.instance.features.isEnabled(
+          'staffAuth',
+        );
         final license = LicenseService.instance.entitlement;
 
         return ListView(
@@ -52,16 +54,16 @@ class _SettingsPageState extends State<SettingsPage> {
           children: [
             Text(
               'LabKOT Counter',
-              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
+              style: Theme.of(
+                context,
+              ).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 4),
             Text(
               'Billing master terminal — SQLite + LAN server',
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             ),
             const SizedBox(height: 20),
             if (staffAuthOn)
@@ -93,6 +95,7 @@ class _SettingsPageState extends State<SettingsPage> {
             if (staffAuthOn) const SizedBox(height: 12),
             const CounterNetworkCard(),
             const SizedBox(height: 12),
+            const CounterUpdateCard(),
             Card(
               child: Column(
                 children: [
@@ -108,9 +111,7 @@ class _SettingsPageState extends State<SettingsPage> {
                   ListTile(
                     leading: const Icon(Icons.devices_other_outlined),
                     title: const Text('Platform'),
-                    subtitle: Text(
-                      kIsWeb ? 'Web' : defaultTargetPlatform.name,
-                    ),
+                    subtitle: Text(kIsWeb ? 'Web' : defaultTargetPlatform.name),
                   ),
                   const Divider(height: 1),
                   ListTile(
@@ -138,8 +139,8 @@ class _SettingsPageState extends State<SettingsPage> {
               'Copy the IP above, or use Find Counter on the tablet. '
               'License and release checks live in Studio → Release.',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             ),
           ],
         );

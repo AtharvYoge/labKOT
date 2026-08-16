@@ -5,11 +5,7 @@ import '../runtime/component_id_resolver.dart';
 import 'workflow_node_templates.dart';
 
 /// Selection target on the Workflow Builder canvas.
-enum WorkflowCanvasSelection {
-  none,
-  node,
-  edge,
-}
+enum WorkflowCanvasSelection { none, node, edge }
 
 /// In-memory Workflow Builder draft — persisted only via Studio Save →
 /// [ConfigurationService] (not written directly from this controller).
@@ -20,8 +16,8 @@ class WorkflowCanvasController extends ChangeNotifier {
   WorkflowCanvasController(
     WorkflowConfiguration source, {
     WorkflowConfiguration? draft,
-  })  : _source = _clone(source),
-        _draft = _clone(draft ?? source);
+  }) : _source = _clone(source),
+       _draft = _clone(draft ?? source);
 
   WorkflowConfiguration _source;
   WorkflowConfiguration _draft;
@@ -45,14 +41,14 @@ class WorkflowCanvasController extends ChangeNotifier {
 
   /// Component IDs currently on the draft (for palette duplicate UI).
   Set<String> get placedComponentIds => {
-        for (final n in _draft.nodes) n.componentId,
-      };
+    for (final n in _draft.nodes) n.componentId,
+  };
 
   /// Unique-template IDs that already have an instance on the canvas.
   Set<String> get placedUniqueIds => {
-        for (final id in placedComponentIds)
-          if (!WorkflowNodeTemplates.allowsDuplicates(id)) id,
-      };
+    for (final id in placedComponentIds)
+      if (!WorkflowNodeTemplates.allowsDuplicates(id)) id,
+  };
 
   WorkflowCanvasSelection get selectionKind {
     if (_selectedNodeId != null) return WorkflowCanvasSelection.node;
@@ -214,8 +210,9 @@ class WorkflowCanvasController extends ChangeNotifier {
     final node = _draft.nodes[i];
     final props = Map<String, dynamic>.from(node.props);
     final trimmed = value?.trim() ?? '';
-    final templateKeys =
-        WorkflowNodeTemplates.forComponentId(node.componentId).defaultProps.keys;
+    final templateKeys = WorkflowNodeTemplates.forComponentId(
+      node.componentId,
+    ).defaultProps.keys;
 
     if (key == WorkflowNodeTemplates.displayNameKey) {
       if (trimmed.isEmpty) {
@@ -243,10 +240,8 @@ class WorkflowCanvasController extends ChangeNotifier {
     final i = _indexOfNode(id);
     if (i < 0) return;
     final node = _draft.nodes[i];
-    final defaults =
-        WorkflowNodeTemplates.defaultProps(node.componentId);
-    final displayName =
-        WorkflowNodeTemplates.displayNameOf(node.props);
+    final defaults = WorkflowNodeTemplates.defaultProps(node.componentId);
+    final displayName = WorkflowNodeTemplates.displayNameOf(node.props);
     final props = Map<String, dynamic>.from(defaults);
     if (displayName != null) {
       props[WorkflowNodeTemplates.displayNameKey] = displayName;
@@ -316,11 +311,7 @@ class WorkflowCanvasController extends ChangeNotifier {
     }
     final edgeId = 'e_${from}_${toNodeId}_$_idSeq';
     _idSeq++;
-    final edge = WorkflowEdge(
-      id: edgeId,
-      fromNodeId: from,
-      toNodeId: toNodeId,
-    );
+    final edge = WorkflowEdge(id: edgeId, fromNodeId: from, toNodeId: toNodeId);
     _draft = _draft.copyWith(edges: [..._draft.edges, edge]);
     _selectedEdgeId = edgeId;
     _selectedNodeId = null;
@@ -355,8 +346,9 @@ class WorkflowCanvasController extends ChangeNotifier {
 
   void removeNode(String id) {
     if (!_hasNode(id)) return;
-    final nextNodes =
-        _draft.nodes.where((n) => n.id != id).toList(growable: false);
+    final nextNodes = _draft.nodes
+        .where((n) => n.id != id)
+        .toList(growable: false);
     final nextEdges = _draft.edges
         .where((e) => e.fromNodeId != id && e.toNodeId != id)
         .toList(growable: false);

@@ -7,10 +7,7 @@ import '../dashboard/dashboard_panel.dart';
 
 /// Payment-method mix for the selected day (adapts to any method string).
 class SalesPaymentBreakdown extends StatelessWidget {
-  const SalesPaymentBreakdown({
-    super.key,
-    required this.rows,
-  });
+  const SalesPaymentBreakdown({super.key, required this.rows});
 
   final List<PaymentBreakdownRow> rows;
 
@@ -27,8 +24,8 @@ class SalesPaymentBreakdown extends StatelessWidget {
                 child: Text(
                   'No sales recorded.',
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: colorScheme.onSurfaceVariant,
-                      ),
+                    color: colorScheme.onSurfaceVariant,
+                  ),
                 ),
               ),
             )
@@ -62,16 +59,16 @@ class _BreakdownBar extends StatelessWidget {
             Expanded(
               child: Text(
                 paymentMethodLabel(row.method),
-                style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
+                style: Theme.of(
+                  context,
+                ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
               ),
             ),
             Text(
               CurrencyFormatter.format(row.revenue),
-              style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w800,
-                  ),
+              style: Theme.of(
+                context,
+              ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
             ),
           ],
         ),
@@ -81,16 +78,16 @@ class _BreakdownBar extends StatelessWidget {
             Text(
               '${row.percentage.toStringAsFixed(0)}%',
               style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    color: colorScheme.onSurfaceVariant,
-                  ),
+                color: colorScheme.onSurfaceVariant,
+              ),
             ),
             const SizedBox(width: 8),
             Text(
               '${row.transactionCount} txn'
               '${row.transactionCount == 1 ? '' : 's'}',
               style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    color: colorScheme.onSurfaceVariant,
-                  ),
+                color: colorScheme.onSurfaceVariant,
+              ),
             ),
           ],
         ),

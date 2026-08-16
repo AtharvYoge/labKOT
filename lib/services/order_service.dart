@@ -150,22 +150,23 @@ class OrderService extends ChangeNotifier {
   }
 
   List<RestaurantTable> readyQueueForWaiter(String waiterId) {
-    return tablesAssignedToWaiter(waiterId)
-        .where((table) => table.status == TableStatus.ready)
-        .toList();
+    return tablesAssignedToWaiter(
+      waiterId,
+    ).where((table) => table.status == TableStatus.ready).toList();
   }
 
   List<RestaurantTable> billRequestQueueForWaiter(String waiterId) {
-    return tablesAssignedToWaiter(waiterId)
-        .where((table) => table.status == TableStatus.dining)
-        .toList();
+    return tablesAssignedToWaiter(
+      waiterId,
+    ).where((table) => table.status == TableStatus.dining).toList();
   }
 
   int get orderCount => _orders.length;
 
   List<WaiterNotification> consumeWaiterNotifications() {
-    final notifications =
-        List<WaiterNotification>.from(_pendingWaiterNotifications);
+    final notifications = List<WaiterNotification>.from(
+      _pendingWaiterNotifications,
+    );
     _pendingWaiterNotifications.clear();
     return notifications;
   }
@@ -178,8 +179,9 @@ class OrderService extends ChangeNotifier {
     return RestaurantStateSnapshot(
       orders: List<OrderModel>.from(_orders),
       tables: List<RestaurantTable>.from(_tables),
-      pendingNotifications:
-          List<WaiterNotification>.from(_pendingWaiterNotifications),
+      pendingNotifications: List<WaiterNotification>.from(
+        _pendingWaiterNotifications,
+      ),
     );
   }
 
@@ -212,8 +214,9 @@ class OrderService extends ChangeNotifier {
     }
     if (latest == null) return;
     try {
-      final jobs = await KitchenPrintService.instance
-          .enqueueRoutedJobsForOrder(latest);
+      final jobs = await KitchenPrintService.instance.enqueueRoutedJobsForOrder(
+        latest,
+      );
       // Step 7.6 — alert paired QuiKOT kitchen devices after successful KOT.
       final printed = [
         for (final job in jobs)
@@ -259,10 +262,7 @@ class OrderService extends ChangeNotifier {
   }
 
   /// Persist the cancel first, then print CANCEL tickets from the snapshot.
-  Future<void> cancelOrder({
-    required String orderId,
-    String? reason,
-  }) async {
+  Future<void> cancelOrder({required String orderId, String? reason}) async {
     final order = findOrderById(orderId);
     if (order == null) return;
 
@@ -404,10 +404,7 @@ class OrderService extends ChangeNotifier {
       if (statusForTable(tableNumber) != TableStatus.billing) return;
       final table = _findTable(tableNumber);
       final check = tableCheckFor(tableNumber);
-      await _backend.completePayment(
-        tableNumber,
-        paymentMethod: paymentMethod,
-      );
+      await _backend.completePayment(tableNumber, paymentMethod: paymentMethod);
       await reloadFromBackend();
       _broadcastIfMaster('PaymentCompleted');
       if (!_isClient && table != null && check != null && check.isNotEmpty) {
@@ -645,7 +642,9 @@ class OrderService extends ChangeNotifier {
       );
       await _syncClient!.connect();
       if (_disposed) return;
-      NetworkDebugLog.client('Client sync pipeline ready (WebSocket + HTTP backup)');
+      NetworkDebugLog.client(
+        'Client sync pipeline ready (WebSocket + HTTP backup)',
+      );
       _startClientLiveSync();
       await CloudBackupService.instance.start(isMaster: false);
     } else {
@@ -678,7 +677,7 @@ class OrderService extends ChangeNotifier {
           port: ServerConfig.port,
         );
         NetworkSyncStatus.instance.markHttpWaiting(
-          'Enter the Counter IP from LabKOT Counter → Settings, or tap Find Counter.',
+          'Find Counter on this Wi‑Fi, or enter the Counter address.',
         );
         await Future<void>.delayed(const Duration(milliseconds: 400));
         continue;
@@ -713,7 +712,7 @@ class OrderService extends ChangeNotifier {
         'Billing server not ready (attempt #$attempt) — retry in 2s',
       );
       NetworkSyncStatus.instance.markHttpWaiting(
-        'Waiting for Counter at ${ServerConfig.host}:${ServerConfig.port}',
+        'Waiting for Counter on this restaurant Wi‑Fi.',
       );
       await Future<void>.delayed(const Duration(seconds: 2));
     }
@@ -740,7 +739,7 @@ class OrderService extends ChangeNotifier {
       if (!_clientCanDial()) return;
       final wsConnected =
           NetworkSyncStatus.instance.websocketStatus ==
-              WebSocketConnectionStatus.connected;
+          WebSocketConnectionStatus.connected;
       if (!wsConnected) {
         NetworkDebugLog.sync('Backup HTTP sync (WebSocket offline)');
       }

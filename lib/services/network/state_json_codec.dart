@@ -12,7 +12,9 @@ class StateJsonCodec {
     return {
       'orders': snapshot.orders.map(encodeOrder).toList(),
       'tables': snapshot.tables.map(encodeTable).toList(),
-      'notifications': snapshot.pendingNotifications.map(encodeNotification).toList(),
+      'notifications': snapshot.pendingNotifications
+          .map(encodeNotification)
+          .toList(),
     };
   }
 

@@ -94,15 +94,15 @@ class RenderComponent {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        if (type != null) 'type': type,
-        'visible': visible,
-        'order': order,
-        if (width != null) 'width': width,
-        if (height != null) 'height': height,
-        if (featureKey != null) 'featureKey': featureKey,
-        ...props,
-      };
+    'id': id,
+    if (type != null) 'type': type,
+    'visible': visible,
+    'order': order,
+    if (width != null) 'width': width,
+    if (height != null) 'height': height,
+    if (featureKey != null) 'featureKey': featureKey,
+    ...props,
+  };
 
   RenderComponent copyWith({
     String? id,

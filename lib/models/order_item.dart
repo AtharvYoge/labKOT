@@ -39,13 +39,13 @@ class OrderItem {
   String get displayLabel => '$name x$quantity';
 
   Map<String, dynamic> toJson() => {
-        'name': name,
-        'quantity': quantity,
-        'unitPrice': unitPrice,
-        'menuItemId': menuItemId,
-        'categoryId': categoryId,
-        'courseId': courseId,
-      };
+    'name': name,
+    'quantity': quantity,
+    'unitPrice': unitPrice,
+    'menuItemId': menuItemId,
+    'categoryId': categoryId,
+    'courseId': courseId,
+  };
 
   factory OrderItem.fromJson(Map<String, dynamic> json) {
     return OrderItem(

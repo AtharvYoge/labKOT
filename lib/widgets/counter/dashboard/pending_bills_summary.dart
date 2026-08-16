@@ -39,8 +39,8 @@ class PendingBillsSummary extends StatelessWidget {
           ? Text(
               'No bills waiting',
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: colorScheme.onSurfaceVariant,
-                  ),
+                color: colorScheme.onSurfaceVariant,
+              ),
             )
           : Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -49,26 +49,25 @@ class PendingBillsSummary extends StatelessWidget {
                   children: [
                     Text(
                       '$pendingCount',
-                      style:
-                          Theme.of(context).textTheme.headlineSmall?.copyWith(
-                                fontWeight: FontWeight.w800,
-                                color: Colors.purple.shade700,
-                              ),
+                      style: Theme.of(context).textTheme.headlineSmall
+                          ?.copyWith(
+                            fontWeight: FontWeight.w800,
+                            color: Colors.purple.shade700,
+                          ),
                     ),
                     const SizedBox(width: 8),
                     Text(
                       'pending',
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            color: colorScheme.onSurfaceVariant,
-                          ),
+                        color: colorScheme.onSurfaceVariant,
+                      ),
                     ),
                     const Spacer(),
                     Text(
                       CurrencyFormatter.format(pendingAmount),
-                      style:
-                          Theme.of(context).textTheme.titleLarge?.copyWith(
-                                fontWeight: FontWeight.w800,
-                              ),
+                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
                   ],
                 ),
@@ -77,8 +76,8 @@ class PendingBillsSummary extends StatelessWidget {
                   Text(
                     'Oldest · $tableLabel ${oldestTable!.number}',
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: colorScheme.onSurfaceVariant,
-                        ),
+                      color: colorScheme.onSurfaceVariant,
+                    ),
                   ),
                 ],
               ],

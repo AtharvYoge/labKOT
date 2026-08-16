@@ -39,12 +39,12 @@ class PrinterManagementService extends ChangeNotifier {
     LanPrinterPort? lanPort,
     BluetoothPrinterPort? bluetoothPort,
     PrintHistoryService? history,
-  })  : _encoder = encoder ?? EscPosEncoder(),
-        _registry = registry ?? PrinterAdapterRegistry(),
-        _usbPort = usbPort,
-        _lanPort = lanPort,
-        _bluetoothPort = bluetoothPort,
-        _historyOverride = history;
+  }) : _encoder = encoder ?? EscPosEncoder(),
+       _registry = registry ?? PrinterAdapterRegistry(),
+       _usbPort = usbPort,
+       _lanPort = lanPort,
+       _bluetoothPort = bluetoothPort,
+       _historyOverride = history;
 
   static final PrinterManagementService instance = PrinterManagementService();
 
@@ -186,7 +186,8 @@ class PrinterManagementService extends ChangeNotifier {
           id: device.id,
           displayName: device.displayName,
           transport: device.transport,
-          online: device.status != PrinterStatus.offline &&
+          online:
+              device.status != PrinterStatus.offline &&
               device.status != PrinterStatus.error,
           charactersPerLine: device.charactersPerLine,
           usbPort: _usbPort,
@@ -257,7 +258,8 @@ class PrinterManagementService extends ChangeNotifier {
       charactersPerLine: printer.charactersPerLine,
       online: online ?? true,
       host: printer.host,
-      port: printer.port ??
+      port:
+          printer.port ??
           (printer.transport == PrinterTransportKind.lan
               ? LanPrinterEndpoint.defaultPort
               : null),
@@ -277,8 +279,7 @@ class PrinterManagementService extends ChangeNotifier {
       PrinterConnectionState.connected => PrinterStatus.ready,
       PrinterConnectionState.error => PrinterStatus.error,
       PrinterConnectionState.connecting ||
-      PrinterConnectionState.disconnecting =>
-        PrinterStatus.busy,
+      PrinterConnectionState.disconnecting => PrinterStatus.busy,
       PrinterConnectionState.disconnected => PrinterStatus.unknown,
     };
   }
@@ -359,8 +360,7 @@ class PrinterManagementService extends ChangeNotifier {
   /// Builds ESC/POS cash-drawer pulse bytes — no adapter write.
   List<int> cashDrawerPulseBytes({
     CashDrawerPulse pulse = CashDrawerPulse.standard,
-  }) =>
-      EscPosCashDrawer.pulseJob(pulse);
+  }) => EscPosCashDrawer.pulseJob(pulse);
 
   /// Builds ESC/POS test-page bytes — no adapter write.
   TestPrintResult testPrint({
@@ -369,8 +369,7 @@ class PrinterManagementService extends ChangeNotifier {
     PrintJobKind jobKind = PrintJobKind.receipt,
     int charactersPerLine = 32,
   }) {
-    final roleLabel =
-        jobKind == PrintJobKind.kot ? 'KITCHEN / KOT' : 'RECEIPT';
+    final roleLabel = jobKind == PrintJobKind.kot ? 'KITCHEN / KOT' : 'RECEIPT';
     final text = StringBuffer()
       ..writeln('==============================')
       ..writeln('       LabKOT TEST PRINT')

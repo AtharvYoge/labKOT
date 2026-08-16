@@ -18,11 +18,11 @@ class DiagnosticsService {
     OnboardingService? onboarding,
     DeviceFleetService? fleet,
     NetworkSyncStatus? network,
-  })  : _configuration = configuration ?? ConfigurationService.instance,
-        _license = license ?? LicenseService.instance,
-        _onboarding = onboarding ?? OnboardingService.instance,
-        _fleet = fleet ?? DeviceFleetService.instance,
-        _network = network ?? NetworkSyncStatus.instance;
+  }) : _configuration = configuration ?? ConfigurationService.instance,
+       _license = license ?? LicenseService.instance,
+       _onboarding = onboarding ?? OnboardingService.instance,
+       _fleet = fleet ?? DeviceFleetService.instance,
+       _network = network ?? NetworkSyncStatus.instance;
 
   final ConfigurationService _configuration;
   final LicenseService _license;

@@ -63,9 +63,9 @@ class _OrderReviewSheetState extends State<OrderReviewSheet> {
           children: [
             Text(
               'Table ${widget.tableNumber} — Order',
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
+              style: Theme.of(
+                context,
+              ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16),
             ...widget.summaryLines.map(

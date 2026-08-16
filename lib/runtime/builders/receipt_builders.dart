@@ -19,20 +19,13 @@ void registerReceiptBuilders(RenderRegistry registry) {
   registry.register('receipt.footer', _footerBuilder);
 }
 
-Widget _block({
-  required String title,
-  required String body,
-  IconData? icon,
-}) {
+Widget _block({required String title, required String body, IconData? icon}) {
   return Padding(
     padding: const EdgeInsets.symmetric(vertical: 4),
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (icon != null) ...[
-          Icon(icon, size: 16),
-          const SizedBox(width: 6),
-        ],
+        if (icon != null) ...[Icon(icon, size: 16), const SizedBox(width: 6)],
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -64,7 +57,10 @@ Widget _logoBuilder(RenderContext context, RenderComponent component) {
   );
 }
 
-Widget _restaurantNameBuilder(RenderContext context, RenderComponent component) {
+Widget _restaurantNameBuilder(
+  RenderContext context,
+  RenderComponent component,
+) {
   return _block(
     title: 'Restaurant',
     body: context.restaurant.name,
@@ -92,21 +88,13 @@ Widget _addressBuilder(RenderContext context, RenderComponent component) {
 Widget _itemsBuilder(RenderContext context, RenderComponent component) {
   final items = context.extra['receiptItems'];
   final body = items is String && items.isNotEmpty ? items : '[line items]';
-  return _block(
-    title: 'Items',
-    body: body,
-    icon: Icons.list_alt,
-  );
+  return _block(title: 'Items', body: body, icon: Icons.list_alt);
 }
 
 Widget _totalsBuilder(RenderContext context, RenderComponent component) {
   final totals = context.extra['receiptTotals'];
   final body = totals is String && totals.isNotEmpty ? totals : '[totals]';
-  return _block(
-    title: 'Totals',
-    body: body,
-    icon: Icons.calculate_outlined,
-  );
+  return _block(title: 'Totals', body: body, icon: Icons.calculate_outlined);
 }
 
 Widget _taxBuilder(RenderContext context, RenderComponent component) {
@@ -122,10 +110,7 @@ Widget _paymentBlockBuilder(RenderContext context, RenderComponent component) {
   final payment = context.snapshot.receipt.paymentQr;
   final restaurant = context.restaurant;
   final hasAsset = restaurant.paymentQrBase64?.isNotEmpty == true;
-  final uri = PaymentUriBuilder.build(
-    restaurant: restaurant,
-    config: payment,
-  );
+  final uri = PaymentUriBuilder.build(restaurant: restaurant, config: payment);
 
   final String body;
   if (payment.mode == PaymentQrMode.asset) {
@@ -142,11 +127,7 @@ Widget _paymentBlockBuilder(RenderContext context, RenderComponent component) {
     body = 'Set UPI VPA / payment URI in Restaurant';
   }
 
-  return _block(
-    title: 'Payment',
-    body: body,
-    icon: Icons.qr_code_2,
-  );
+  return _block(title: 'Payment', body: body, icon: Icons.qr_code_2);
 }
 
 Widget _footerBuilder(RenderContext context, RenderComponent component) {

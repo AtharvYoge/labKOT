@@ -14,10 +14,11 @@ class AiAnalyticsService {
     SaleRepository? saleRepository,
     OwnerAnalyticsService? ownerAnalytics,
     ConfigurationService? configuration,
-  })  : _sales = saleRepository ?? SaleRepository(),
-        _owner = ownerAnalytics ??
-            OwnerAnalyticsService(saleRepository: saleRepository),
-        _configuration = configuration ?? ConfigurationService.instance;
+  }) : _sales = saleRepository ?? SaleRepository(),
+       _owner =
+           ownerAnalytics ??
+           OwnerAnalyticsService(saleRepository: saleRepository),
+       _configuration = configuration ?? ConfigurationService.instance;
 
   final SaleRepository _sales;
   final OwnerAnalyticsService _owner;
@@ -74,8 +75,7 @@ class AiAnalyticsService {
 
   ReportFilter _priorWindow(QuickReportPreset preset, DateTime now) {
     final current = ReportFilter.fromPreset(preset, now: now);
-    final length =
-        current.toDate.difference(current.fromDate).inDays + 1;
+    final length = current.toDate.difference(current.fromDate).inDays + 1;
     final priorTo = current.fromDate.subtract(const Duration(days: 1));
     final priorFrom = priorTo.subtract(Duration(days: length - 1));
     return ReportFilter(fromDate: priorFrom, toDate: priorTo);

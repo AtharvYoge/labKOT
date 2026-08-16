@@ -41,17 +41,16 @@ class CloudConfigEnvelope {
 
   int get configurationVersion => snapshot.configurationVersion;
 
-  String get effectiveLocationId =>
-      locationId ?? snapshot.effectiveLocationId;
+  String get effectiveLocationId => locationId ?? snapshot.effectiveLocationId;
 
   Map<String, dynamic> toJson() => {
-        'kind': CloudBackupKind.configuration,
-        'deviceId': deviceId,
-        'locationId': effectiveLocationId,
-        'configurationVersion': configurationVersion,
-        'updatedAt': uploadedAt.millisecondsSinceEpoch,
-        'snapshot': snapshot.toJson(),
-      };
+    'kind': CloudBackupKind.configuration,
+    'deviceId': deviceId,
+    'locationId': effectiveLocationId,
+    'configurationVersion': configurationVersion,
+    'updatedAt': uploadedAt.millisecondsSinceEpoch,
+    'snapshot': snapshot.toJson(),
+  };
 
   factory CloudConfigEnvelope.fromJson(Map<String, dynamic> json) {
     final snapRaw = json['snapshot'];
@@ -122,15 +121,15 @@ class CloudBackupStatus {
   }
 
   Map<String, Object?> toDiagnostics() => {
-        'enabled': enabled,
-        'running': running,
-        'pendingCount': pendingCount,
-        'lastSuccessAt': lastSuccessAt?.toIso8601String(),
-        'lastError': lastError,
-        'lastConfigVersionUploaded': lastConfigVersionUploaded,
-        'deviceId': deviceId,
-        'endpointConfigured': endpointConfigured,
-      };
+    'enabled': enabled,
+    'running': running,
+    'pendingCount': pendingCount,
+    'lastSuccessAt': lastSuccessAt?.toIso8601String(),
+    'lastError': lastError,
+    'lastConfigVersionUploaded': lastConfigVersionUploaded,
+    'deviceId': deviceId,
+    'endpointConfigured': endpointConfigured,
+  };
 }
 
 /// Pending outbox row.

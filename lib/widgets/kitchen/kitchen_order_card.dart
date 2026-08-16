@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../models/order_model.dart';
 import '../../models/order_status.dart';
+import '../../services/configuration/configuration_service.dart';
 import '../../utils/date_time_formatter.dart';
 import 'elapsed_wait_badge.dart';
 import 'order_status_buttons.dart';
@@ -22,6 +23,10 @@ class KitchenOrderCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final statusColor = order.orderStatus.color;
+    // Honor Studio entity rename (e.g. Table → Cabana) pushed over LAN.
+    final tableLabel =
+        '${ConfigurationService.instance.entities.label('table')} '
+        '${order.tableNumber}';
 
     return Card(
       color: const Color(0xFF2A2A2A),
@@ -40,7 +45,7 @@ class KitchenOrderCard extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    order.tableLabel,
+                    tableLabel,
                     style: const TextStyle(
                       color: Colors.white,
                       fontSize: 28,
@@ -49,8 +54,10 @@ class KitchenOrderCard extends StatelessWidget {
                   ),
                 ),
                 Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
+                  ),
                   decoration: BoxDecoration(
                     color: statusColor.withValues(alpha: 0.2),
                     borderRadius: BorderRadius.circular(8),

@@ -15,10 +15,7 @@ import '../../utils/currency_formatter.dart';
 /// [unpaidOrdersForTable] — every open operational order for the table —
 /// so multi-round sends cannot diverge between display and payment.
 class TableCheck {
-  const TableCheck({
-    required this.tableNumber,
-    required this.orders,
-  });
+  const TableCheck({required this.tableNumber, required this.orders});
 
   final int tableNumber;
 
@@ -30,16 +27,12 @@ class TableCheck {
     Iterable<OrderModel> allOrders,
     int tableNumber,
   ) {
-    final list =
-        allOrders.where((o) => o.tableNumber == tableNumber).toList()
-          ..sort((a, b) => a.timestamp.compareTo(b.timestamp));
+    final list = allOrders.where((o) => o.tableNumber == tableNumber).toList()
+      ..sort((a, b) => a.timestamp.compareTo(b.timestamp));
     return list;
   }
 
-  factory TableCheck.forTable(
-    Iterable<OrderModel> allOrders,
-    int tableNumber,
-  ) {
+  factory TableCheck.forTable(Iterable<OrderModel> allOrders, int tableNumber) {
     return TableCheck(
       tableNumber: tableNumber,
       orders: unpaidOrdersForTable(allOrders, tableNumber),
@@ -59,26 +52,23 @@ class TableCheck {
   String get paymentSaleId {
     final ids = orders.map((o) => o.orderId).toList()..sort();
     final material = '$tableNumber:${ids.join(',')}';
-    final digest =
-        sha256.convert(utf8.encode(material)).toString().substring(0, 20);
+    final digest = sha256
+        .convert(utf8.encode(material))
+        .toString()
+        .substring(0, 20);
     return 'sale_${tableNumber}_$digest';
   }
 
   /// Flattened line items across all rounds (ledger + bill detail).
-  List<OrderItem> get allItems => [
-        for (final order in orders) ...order.items,
-      ];
+  List<OrderItem> get allItems => [for (final order in orders) ...order.items];
 
-  double get subtotal =>
-      allItems.fold(0, (sum, item) => sum + item.lineTotal);
+  double get subtotal => allItems.fold(0, (sum, item) => sum + item.lineTotal);
 
-  int get itemCount =>
-      allItems.fold(0, (sum, item) => sum + item.quantity);
+  int get itemCount => allItems.fold(0, (sum, item) => sum + item.quantity);
 
   double gstAmount({double rate = 0.05}) => subtotal * rate;
 
-  double finalTotal({double rate = 0.05}) =>
-      subtotal + gstAmount(rate: rate);
+  double finalTotal({double rate = 0.05}) => subtotal + gstAmount(rate: rate);
 
   String formattedFinalTotal({double rate = 0.05}) =>
       CurrencyFormatter.format(finalTotal(rate: rate));
@@ -119,13 +109,14 @@ class TableCheck {
     assert(orders.isNotEmpty, 'billingView requires unpaid orders');
     final status = orders.last.orderStatus;
     return OrderModel(
-      orderId: roundCount == 1
-          ? orders.first.orderId
-          : '$roundCount rounds',
+      orderId: roundCount == 1 ? orders.first.orderId : '$roundCount rounds',
       tableNumber: tableNumber,
       items: allItems,
       timestamp: openedAt,
-      readyAt: orders.map((o) => o.readyAt).whereType<DateTime>().fold<DateTime?>(
+      readyAt: orders
+          .map((o) => o.readyAt)
+          .whereType<DateTime>()
+          .fold<DateTime?>(
             null,
             (prev, at) => prev == null || at.isAfter(prev) ? at : prev,
           ),

@@ -22,7 +22,8 @@ abstract final class LocationConfigMerger {
     int? configurationVersion,
   }) {
     final hardware = localHardware ?? locationOverrides;
-    final resolvedId = locationId ??
+    final resolvedId =
+        locationId ??
         locationOverrides.locationId ??
         brandBase.locationId ??
         LocationProfile.defaultId;
@@ -31,10 +32,12 @@ abstract final class LocationConfigMerger {
       configurationVersion:
           configurationVersion ?? locationOverrides.configurationVersion,
       locationId: resolvedId,
-      brandConfigurationVersion: brandConfigurationVersion ??
+      brandConfigurationVersion:
+          brandConfigurationVersion ??
           brandBase.brandConfigurationVersion ??
           brandBase.configurationVersion,
-      locationConfigurationVersion: locationConfigurationVersion ??
+      locationConfigurationVersion:
+          locationConfigurationVersion ??
           locationOverrides.locationConfigurationVersion ??
           locationOverrides.configurationVersion,
       updatedAt: DateTime.now(),
@@ -80,10 +83,10 @@ abstract final class LocationConfigMerger {
   static ConfigurationSnapshot brandSlice(ConfigurationSnapshot full) {
     final empty = ConfigurationSnapshot.defaults(version: 0);
     return empty.copyWith(
-      configurationVersion: full.brandConfigurationVersion ??
-          full.configurationVersion,
-      brandConfigurationVersion: full.brandConfigurationVersion ??
-          full.configurationVersion,
+      configurationVersion:
+          full.brandConfigurationVersion ?? full.configurationVersion,
+      brandConfigurationVersion:
+          full.brandConfigurationVersion ?? full.configurationVersion,
       locationId: full.locationId,
       branding: full.branding,
       entities: full.entities,
@@ -98,10 +101,10 @@ abstract final class LocationConfigMerger {
   static ConfigurationSnapshot locationSlice(ConfigurationSnapshot full) {
     final empty = ConfigurationSnapshot.defaults(version: 0);
     return empty.copyWith(
-      configurationVersion: full.locationConfigurationVersion ??
-          full.configurationVersion,
-      locationConfigurationVersion: full.locationConfigurationVersion ??
-          full.configurationVersion,
+      configurationVersion:
+          full.locationConfigurationVersion ?? full.configurationVersion,
+      locationConfigurationVersion:
+          full.locationConfigurationVersion ?? full.configurationVersion,
       locationId: full.effectiveLocationId,
       restaurant: full.restaurant,
       waiter: full.waiter,

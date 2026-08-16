@@ -44,8 +44,8 @@ class ConfigurationRepository {
     );
     final locationRaw = meta['location_id']?.toString();
     final brandVer = (meta['brand_configuration_version'] as num?)?.toInt();
-    final locationVer =
-        (meta['location_configuration_version'] as num?)?.toInt();
+    final locationVer = (meta['location_configuration_version'] as num?)
+        ?.toInt();
 
     final sectionRows = await db.query('configuration_sections');
     final byKey = <String, Map<String, dynamic>>{};
@@ -124,25 +124,21 @@ class ConfigurationRepository {
       final scope = LocationSectionOwnership.scopeFor(sectionKey);
       var brandVer =
           (meta.first['brand_configuration_version'] as num?)?.toInt() ??
-              current;
+          current;
       var locationVer =
           (meta.first['location_configuration_version'] as num?)?.toInt() ??
-              current;
+          current;
       if (scope == LocationSectionScope.brand) {
         brandVer = next;
       } else {
         locationVer = next;
       }
 
-      await txn.insert(
-        'configuration_sections',
-        {
-          'section_key': sectionKey,
-          'payload_json': jsonEncode(payload),
-          'updated_at': now,
-        },
-        conflictAlgorithm: ConflictAlgorithm.replace,
-      );
+      await txn.insert('configuration_sections', {
+        'section_key': sectionKey,
+        'payload_json': jsonEncode(payload),
+        'updated_at': now,
+      }, conflictAlgorithm: ConflictAlgorithm.replace);
 
       final metaUpdate = <String, Object?>{
         'configuration_version': next,
@@ -176,9 +172,7 @@ class ConfigurationRepository {
       final current = meta.isEmpty
           ? 0
           : ((meta.first['configuration_version'] as int?) ?? 0);
-      final next = bumpVersion
-          ? current + 1
-          : snapshot.configurationVersion;
+      final next = bumpVersion ? current + 1 : snapshot.configurationVersion;
       final now = DateTime.now().millisecondsSinceEpoch;
       final brandVer = snapshot.brandConfigurationVersion ?? next;
       final locationVer = snapshot.locationConfigurationVersion ?? next;
@@ -193,10 +187,7 @@ class ConfigurationRepository {
       };
 
       if (meta.isEmpty) {
-        await txn.insert('configuration_meta', {
-          'id': 1,
-          ...metaValues,
-        });
+        await txn.insert('configuration_meta', {'id': 1, ...metaValues});
       } else {
         await txn.update(
           'configuration_meta',
@@ -239,19 +230,18 @@ class ConfigurationRepository {
       ConfigurationSectionKey.locations: snapshot.locations.toJson(),
     };
     for (final entry in payloads.entries) {
-      await db.insert(
-        'configuration_sections',
-        {
-          'section_key': entry.key,
-          'payload_json': jsonEncode(entry.value),
-          'updated_at': now,
-        },
-        conflictAlgorithm: ConflictAlgorithm.replace,
-      );
+      await db.insert('configuration_sections', {
+        'section_key': entry.key,
+        'payload_json': jsonEncode(entry.value),
+        'updated_at': now,
+      }, conflictAlgorithm: ConflictAlgorithm.replace);
     }
   }
 
-  Map<String, dynamic> _decodeSectionPayload(String sectionKey, Object? payload) {
+  Map<String, dynamic> _decodeSectionPayload(
+    String sectionKey,
+    Object? payload,
+  ) {
     if (payload is! String || payload.trim().isEmpty) return const {};
     try {
       final decoded = jsonDecode(payload);

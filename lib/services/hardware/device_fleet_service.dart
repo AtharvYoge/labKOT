@@ -20,9 +20,9 @@ class DeviceFleetService extends ChangeNotifier {
     ConfigurationService? configuration,
     PrinterManagementService? printers,
     QuikotDeviceManagementService? quikot,
-  })  : _configuration = configuration ?? ConfigurationService.instance,
-        _printers = printers ?? PrinterManagementService.instance,
-        _quikot = quikot ?? QuikotDeviceManagementService.instance {
+  }) : _configuration = configuration ?? ConfigurationService.instance,
+       _printers = printers ?? PrinterManagementService.instance,
+       _quikot = quikot ?? QuikotDeviceManagementService.instance {
     _configuration.addListener(_onChanged);
     _printers.addListener(_onChanged);
     _quikot.addListener(_onChanged);
@@ -67,7 +67,8 @@ class DeviceFleetService extends ChangeNotifier {
           status: FleetLiveStatusX.fromQuikot(_quikot.statusOf(device.id)),
           stationId: device.stationId,
           tableNumber: device.tableNumber,
-          paired: (device.pairingToken != null &&
+          paired:
+              (device.pairingToken != null &&
                   device.pairingToken!.trim().isNotEmpty) ||
               (_quikot.pairingStateOf(device.id)?.isPaired ?? false),
           detail: _quikotDetail(device),
@@ -92,10 +93,12 @@ class DeviceFleetService extends ChangeNotifier {
 
   FleetLiveStatus statusFor(FleetDeviceRef ref) {
     return switch (ref.kind) {
-      FleetDeviceKind.printer =>
-        FleetLiveStatusX.fromPrinter(_printers.statusOf(ref.id)),
-      FleetDeviceKind.quikot =>
-        FleetLiveStatusX.fromQuikot(_quikot.statusOf(ref.id)),
+      FleetDeviceKind.printer => FleetLiveStatusX.fromPrinter(
+        _printers.statusOf(ref.id),
+      ),
+      FleetDeviceKind.quikot => FleetLiveStatusX.fromQuikot(
+        _quikot.statusOf(ref.id),
+      ),
     };
   }
 
@@ -104,10 +107,7 @@ class DeviceFleetService extends ChangeNotifier {
     _discovering = true;
     notifyListeners();
     try {
-      await Future.wait([
-        _printers.discover(),
-        _quikot.discover(),
-      ]);
+      await Future.wait([_printers.discover(), _quikot.discover()]);
     } finally {
       _discovering = false;
       notifyListeners();
@@ -174,10 +174,7 @@ class DeviceFleetService extends ChangeNotifier {
   /// Diagnostics bag for Runtime / owner surfaces (read-only).
   Map<String, Object?> toDiagnostics() {
     final s = summary;
-    return {
-      'fleet': s.toDiagnostics(),
-      'discovering': isDiscovering,
-    };
+    return {'fleet': s.toDiagnostics(), 'discovering': isDiscovering};
   }
 
   String? _printerDetail(SavedPrinter printer) {
@@ -205,8 +202,10 @@ class DeviceFleetService extends ChangeNotifier {
     }
     final hb = _quikot.lastHeartbeatOf(device.id);
     if (hb != null) {
-      parts.add('HB ${hb.receivedAt.hour.toString().padLeft(2, '0')}:'
-          '${hb.receivedAt.minute.toString().padLeft(2, '0')}');
+      parts.add(
+        'HB ${hb.receivedAt.hour.toString().padLeft(2, '0')}:'
+        '${hb.receivedAt.minute.toString().padLeft(2, '0')}',
+      );
     }
     return parts.isEmpty ? null : parts.join(' · ');
   }

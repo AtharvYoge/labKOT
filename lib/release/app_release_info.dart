@@ -74,13 +74,13 @@ abstract final class AppReleaseInfo {
   }
 
   static Map<String, dynamic> toJson() => {
-        'productName': productName,
-        'versionName': versionName,
-        'versionCode': versionCode,
-        'channel': channel,
-        'buildLabel': buildLabel,
-        'strictRelease': strictRelease,
-        'displayVersion': displayVersion,
-        'bundleId': bundleId,
-      };
+    'productName': productName,
+    'versionName': versionName,
+    'versionCode': versionCode,
+    'channel': channel,
+    'buildLabel': buildLabel,
+    'strictRelease': strictRelease,
+    'displayVersion': displayVersion,
+    'bundleId': bundleId,
+  };
 }

@@ -6,10 +6,7 @@ import '../services/order_service.dart';
 
 /// One derived attention line for the operations dashboard.
 class AttentionItem {
-  const AttentionItem({
-    required this.message,
-    required this.severity,
-  });
+  const AttentionItem({required this.message, required this.severity});
 
   final String message;
   final AttentionSeverity severity;

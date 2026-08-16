@@ -30,6 +30,29 @@ void main() {
     });
   });
 
+  group('RestaurantConfiguration.displayName', () {
+    test('falls back to LabKOT for empty, whitespace, and factory default', () {
+      expect(RestaurantConfiguration.defaults().displayName, 'LabKOT');
+      expect(
+        RestaurantConfiguration.defaults().copyWith(name: '').displayName,
+        'LabKOT',
+      );
+      expect(
+        RestaurantConfiguration.defaults().copyWith(name: '  ').displayName,
+        'LabKOT',
+      );
+    });
+
+    test('uses the saved Studio restaurant name', () {
+      expect(
+        RestaurantConfiguration.defaults()
+            .copyWith(name: '  Cafe Atlas  ')
+            .displayName,
+        'Cafe Atlas',
+      );
+    });
+  });
+
   group('ComponentRegistry', () {
     test('contains foundation component IDs', () {
       expect(ComponentRegistry.find('dashboard.revenue'), isNotNull);

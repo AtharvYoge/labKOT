@@ -29,10 +29,7 @@ abstract class OrderBackend {
   Future<void> cancelOrder(String orderId);
 
   /// Void full order or [items] subset; removes lines / order as needed.
-  Future<void> voidOrder({
-    required String orderId,
-    List<OrderItem>? items,
-  });
+  Future<void> voidOrder({required String orderId, List<OrderItem>? items});
 
   Future<void> dispose();
 }

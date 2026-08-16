@@ -14,9 +14,7 @@ class CsvReportExporter {
       throw StateError('No sales found for selected period.');
     }
     final buffer = StringBuffer();
-    buffer.writeln(
-      'Date,Time,Table,Payment Method,Subtotal,Tax,Grand Total',
-    );
+    buffer.writeln('Date,Time,Table,Payment Method,Subtotal,Tax,Grand Total');
     for (final sale in report.transactions) {
       buffer.writeln(
         [

@@ -1,9 +1,5 @@
 /// Cashier-selected payment method at billing counter.
-enum PaymentMethod {
-  cash,
-  card,
-  upi,
-}
+enum PaymentMethod { cash, card, upi }
 
 extension PaymentMethodX on PaymentMethod {
   String get label {

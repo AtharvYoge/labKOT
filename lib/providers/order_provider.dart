@@ -12,8 +12,8 @@ class OrderProvider extends InheritedNotifier<OrderService> {
   }) : super(notifier: orderService);
 
   static OrderService of(BuildContext context) {
-    final provider =
-        context.dependOnInheritedWidgetOfExactType<OrderProvider>();
+    final provider = context
+        .dependOnInheritedWidgetOfExactType<OrderProvider>();
     assert(
       provider != null,
       'OrderProvider not found. Wrap your app with OrderProvider.',

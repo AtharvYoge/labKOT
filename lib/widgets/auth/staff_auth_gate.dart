@@ -6,6 +6,7 @@ import '../../services/auth/staff_auth_service.dart';
 import '../../services/configuration/configuration_service.dart';
 import '../../services/network/remote_network_backend.dart';
 import '../../services/network/server_config.dart';
+import '../branding/labkot_loading.dart';
 
 /// Wraps an app shell with optional PIN login when `staffAuth` is enabled.
 ///
@@ -157,11 +158,7 @@ class _StaffAuthGateState extends State<StaffAuthGate> {
                       FilledButton(
                         onPressed: _submitting ? null : _submit,
                         child: _submitting
-                            ? const SizedBox(
-                                height: 18,
-                                width: 18,
-                                child: CircularProgressIndicator(strokeWidth: 2),
-                              )
+                            ? const LabkotLoading.inline()
                             : const Text('Sign In'),
                       ),
                     ],

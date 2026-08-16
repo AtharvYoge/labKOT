@@ -84,12 +84,13 @@ class CounterFileLog {
   }
 
   static Future<void> _trimOldLogs(Directory dir) async {
-    final files = dir
-        .listSync()
-        .whereType<File>()
-        .where((f) => f.path.endsWith('.log'))
-        .toList()
-      ..sort((a, b) => b.path.compareTo(a.path));
+    final files =
+        dir
+            .listSync()
+            .whereType<File>()
+            .where((f) => f.path.endsWith('.log'))
+            .toList()
+          ..sort((a, b) => b.path.compareTo(a.path));
     for (final extra in files.skip(7)) {
       try {
         await extra.delete();

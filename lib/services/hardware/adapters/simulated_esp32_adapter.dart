@@ -13,16 +13,17 @@ class StubQuikotDeviceAdapter implements QuikotDeviceAdapter {
     this.online = true,
     QuikotDeviceCapabilities? capabilities,
     this._connectDelay = const Duration(milliseconds: 8),
-  }) : _capabilities = capabilities ??
-            const QuikotDeviceCapabilities(
-              supportsButtons: true,
-              supportsLeds: true,
-              supportsBuzzer: true,
-              supportsHeartbeat: true,
-              buttonCount: 2,
-              isStub: true,
-              firmwareLabel: 'sim-esp32',
-            );
+  }) : _capabilities =
+           capabilities ??
+           const QuikotDeviceCapabilities(
+             supportsButtons: true,
+             supportsLeds: true,
+             supportsBuzzer: true,
+             supportsHeartbeat: true,
+             buttonCount: 2,
+             isStub: true,
+             firmwareLabel: 'sim-esp32',
+           );
 
   @override
   final String id;
@@ -66,15 +67,12 @@ class StubQuikotDeviceAdapter implements QuikotDeviceAdapter {
 
   int get sendCount => _sendCount;
 
-  List<QuikotProtocolMessage> get sentMessages =>
-      List.unmodifiable(_sent);
+  List<QuikotProtocolMessage> get sentMessages => List.unmodifiable(_sent);
 
-  List<QuikotProtocolMessage> get heartbeats =>
-      List.unmodifiable(_heartbeats);
+  List<QuikotProtocolMessage> get heartbeats => List.unmodifiable(_heartbeats);
 
   @override
-  List<QuikotProtocolMessage> get recentEvents =>
-      List.unmodifiable(_events);
+  List<QuikotProtocolMessage> get recentEvents => List.unmodifiable(_events);
 
   String? get lastError => _lastError;
 
@@ -116,8 +114,8 @@ class StubQuikotDeviceAdapter implements QuikotDeviceAdapter {
     }
     _pairingState = QuikotPairingState.pairing;
     await Future<void>.delayed(const Duration(milliseconds: 4));
-    _pairingToken = existingToken ??
-        'pair-$id-${DateTime.now().millisecondsSinceEpoch}';
+    _pairingToken =
+        existingToken ?? 'pair-$id-${DateTime.now().millisecondsSinceEpoch}';
     _pairingState = QuikotPairingState.paired;
     return _pairingToken!;
   }
@@ -224,8 +222,7 @@ class StubQuikotDeviceAdapter implements QuikotDeviceAdapter {
       QuikotConnectionState.connected => QuikotDeviceStatus.online,
       QuikotConnectionState.error => QuikotDeviceStatus.error,
       QuikotConnectionState.connecting ||
-      QuikotConnectionState.disconnecting =>
-        QuikotDeviceStatus.busy,
+      QuikotConnectionState.disconnecting => QuikotDeviceStatus.busy,
       QuikotConnectionState.disconnected => QuikotDeviceStatus.unknown,
     };
   }
@@ -241,18 +238,18 @@ class SimulatedEsp32QuikotAdapter extends StubQuikotDeviceAdapter {
     bool supportsBuzzer = true,
     bool supportsDisplay = false,
   }) : super(
-          transport: QuikotTransportKind.simulated,
-          capabilities: QuikotDeviceCapabilities(
-            supportsButtons: true,
-            supportsLeds: true,
-            supportsBuzzer: supportsBuzzer,
-            supportsHeartbeat: true,
-            supportsDisplay: supportsDisplay,
-            buttonCount: buttonCount,
-            isStub: true,
-            firmwareLabel: 'sim-esp32-v0',
-          ),
-        );
+         transport: QuikotTransportKind.simulated,
+         capabilities: QuikotDeviceCapabilities(
+           supportsButtons: true,
+           supportsLeds: true,
+           supportsBuzzer: supportsBuzzer,
+           supportsHeartbeat: true,
+           supportsDisplay: supportsDisplay,
+           buttonCount: buttonCount,
+           isStub: true,
+           firmwareLabel: 'sim-esp32-v0',
+         ),
+       );
 }
 
 /// LAN-labelled stub — no TCP sockets.

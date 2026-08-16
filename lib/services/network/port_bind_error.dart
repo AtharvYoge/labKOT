@@ -1,7 +1,8 @@
 /// Staff-facing HTTP bind failures. Port 8765 is never changed.
 String friendlyPortBindError(Object error, int port) {
   final raw = error.toString().toLowerCase();
-  final inUse = raw.contains('address already in use') ||
+  final inUse =
+      raw.contains('address already in use') ||
       raw.contains('eaddrinuse') ||
       raw.contains('errno = 48') ||
       raw.contains('errno = 98') ||

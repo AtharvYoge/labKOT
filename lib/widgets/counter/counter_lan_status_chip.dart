@@ -17,8 +17,8 @@ class CounterLanStatusChip extends StatelessWidget {
         final ip = status.primaryLanIp;
         final label = online
             ? (ip == null || ip.isEmpty
-                ? 'Counter Online · no LAN IP'
-                : 'Counter Online · $ip:${ServerConfig.port}')
+                  ? 'Counter Online · no LAN IP'
+                  : 'Counter Online · $ip:${ServerConfig.port}')
             : 'Counter Offline';
         return Padding(
           padding: const EdgeInsets.only(right: 8),

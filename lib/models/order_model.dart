@@ -49,12 +49,10 @@ class OrderModel {
   // --- Computed values (helpers) ---
 
   /// Sum of every line item (unitPrice × quantity).
-  double get totalAmount =>
-      items.fold(0, (sum, item) => sum + item.lineTotal);
+  double get totalAmount => items.fold(0, (sum, item) => sum + item.lineTotal);
 
   /// Total number of individual items (sum of all quantities).
-  int get totalQuantity =>
-      items.fold(0, (sum, item) => sum + item.quantity);
+  int get totalQuantity => items.fold(0, (sum, item) => sum + item.quantity);
 
   /// True when there are no line items (should not happen if constructor assert passes).
   bool get isEmpty => items.isEmpty;
@@ -75,7 +73,8 @@ class OrderModel {
   double gstAmount({double rate = 0.05}) => totalAmount * rate;
 
   /// Final payable amount including GST. Numeric only — display via [formattedFinalTotal].
-  double finalTotal({double rate = 0.05}) => totalAmount + gstAmount(rate: rate);
+  double finalTotal({double rate = 0.05}) =>
+      totalAmount + gstAmount(rate: rate);
 
   /// Formatted GST for billing UI.
   String formattedGst({double rate = 0.05}) =>

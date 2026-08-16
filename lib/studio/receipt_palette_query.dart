@@ -10,9 +10,9 @@ abstract final class ReceiptPaletteQuery {
   static List<StudioComponentDescriptor> receiptCatalog() {
     RuntimeBootstrap.ensureInitialized();
     final factory = RuntimeBootstrap.engine.renderer.factory;
-    return ComponentRegistry.byCategory(receiptCategory)
-        .where((c) => factory.canCreate(c.id))
-        .toList();
+    return ComponentRegistry.byCategory(
+      receiptCategory,
+    ).where((c) => factory.canCreate(c.id)).toList();
   }
 
   static Map<String, List<StudioComponentDescriptor>> searchableGroups({

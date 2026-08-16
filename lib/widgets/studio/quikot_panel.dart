@@ -189,9 +189,9 @@ class _QuikotPanelState extends State<QuikotPanel> {
       );
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Pair failed: $e')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Pair failed: $e')));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -247,9 +247,7 @@ class _QuikotPanelState extends State<QuikotPanel> {
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
                   : const Icon(Icons.radar),
-              label: Text(
-                _management.isDiscovering ? 'Scanning…' : 'Discover',
-              ),
+              label: Text(_management.isDiscovering ? 'Scanning…' : 'Discover'),
             ),
           ],
         ),
@@ -264,7 +262,9 @@ class _QuikotPanelState extends State<QuikotPanel> {
         const SizedBox(height: 20),
         Text(
           'Saved',
-          style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+          style: theme.textTheme.titleSmall?.copyWith(
+            fontWeight: FontWeight.w700,
+          ),
         ),
         const SizedBox(height: 8),
         if (prefs.devices.isEmpty)
@@ -289,7 +289,9 @@ class _QuikotPanelState extends State<QuikotPanel> {
         const SizedBox(height: 24),
         Text(
           'Discovered',
-          style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+          style: theme.textTheme.titleSmall?.copyWith(
+            fontWeight: FontWeight.w700,
+          ),
         ),
         const SizedBox(height: 8),
         if (_management.discovered.isEmpty)
@@ -323,8 +325,8 @@ class _EmptyHint extends StatelessWidget {
       child: Text(
         message,
         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
+        ),
       ),
     );
   }
@@ -373,7 +375,10 @@ class _SavedQuikotTile extends StatelessWidget {
           children: [
             Row(
               children: [
-                Icon(Icons.developer_board_outlined, color: colorScheme.primary),
+                Icon(
+                  Icons.developer_board_outlined,
+                  color: colorScheme.primary,
+                ),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Column(
@@ -382,8 +387,8 @@ class _SavedQuikotTile extends StatelessWidget {
                       Text(
                         device.displayName,
                         style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                              fontWeight: FontWeight.w700,
-                            ),
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                       Text(
                         '${device.transport.label} · ${status.label}'
@@ -392,8 +397,8 @@ class _SavedQuikotTile extends StatelessWidget {
                         '${station != null && station.isNotEmpty ? ' · $station' : ''}'
                         '${healthLabel != null ? ' · $healthLabel' : ''}',
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: colorScheme.onSurfaceVariant,
-                            ),
+                          color: colorScheme.onSurfaceVariant,
+                        ),
                       ),
                     ],
                   ),

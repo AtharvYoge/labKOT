@@ -77,8 +77,8 @@ class PendingBillRow extends StatelessWidget {
                     Text(
                       '${ConfigurationService.instance.entities.label('table')} ${table.number}',
                       style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                            fontWeight: FontWeight.w600,
-                          ),
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                     const SizedBox(height: 2),
                     Text(
@@ -89,8 +89,8 @@ class PendingBillRow extends StatelessWidget {
                           DateTimeFormatter.to12HourTime(requestedAt),
                       ].join(' · '),
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: colorScheme.onSurfaceVariant,
-                          ),
+                        color: colorScheme.onSurfaceVariant,
+                      ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -102,9 +102,9 @@ class PendingBillRow extends StatelessWidget {
                 order.formattedFinalTotal(
                   rate: gstRate ?? ConfigurationService.instance.taxRate,
                 ),
-                style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
+                style: Theme.of(
+                  context,
+                ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
               ),
             ],
           ),

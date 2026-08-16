@@ -16,10 +16,7 @@ class PrinterAdapterRegistry {
     _byId[adapter.id] = adapter;
   }
 
-  PrinterAdapter putIfAbsent(
-    String id,
-    PrinterAdapter Function() create,
-  ) {
+  PrinterAdapter putIfAbsent(String id, PrinterAdapter Function() create) {
     final existing = _byId[id];
     if (existing != null) return existing;
     final created = create();

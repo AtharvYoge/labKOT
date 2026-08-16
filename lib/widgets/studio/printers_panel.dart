@@ -32,7 +32,8 @@ class PrintersPanel extends StatefulWidget {
 }
 
 class _PrintersPanelState extends State<PrintersPanel> {
-  final PrinterManagementService _management = PrinterManagementService.instance;
+  final PrinterManagementService _management =
+      PrinterManagementService.instance;
 
   @override
   void initState() {
@@ -55,9 +56,7 @@ class _PrintersPanelState extends State<PrintersPanel> {
   }
 
   void _remember(DiscoveredPrinter device, {PrinterRole? role}) {
-    widget.onChanged(
-      widget.value.remember(device.toSaved(role: role)),
-    );
+    widget.onChanged(widget.value.remember(device.toSaved(role: role)));
   }
 
   void _remove(String id) {
@@ -69,9 +68,7 @@ class _PrintersPanelState extends State<PrintersPanel> {
   }
 
   void _setDefault(PrinterRole role, String? id) {
-    widget.onChanged(
-      widget.value.setDefault(role: role, printerId: id),
-    );
+    widget.onChanged(widget.value.setDefault(role: role, printerId: id));
   }
 
   void _setStation(SavedPrinter printer, String? stationId) {
@@ -92,9 +89,7 @@ class _PrintersPanelState extends State<PrintersPanel> {
     } else {
       next.add(categoryId);
     }
-    widget.onChanged(
-      widget.value.updateRouting(printer.id, categoryIds: next),
-    );
+    widget.onChanged(widget.value.updateRouting(printer.id, categoryIds: next));
   }
 
   String? _stationLabel(String? stationId) {
@@ -192,9 +187,7 @@ class _PrintersPanelState extends State<PrintersPanel> {
         : (result.delivery.message ?? 'rejected');
     messenger.showSnackBar(
       SnackBar(
-        content: Text(
-          'Test print · ${result.byteCount} bytes · $deliveryNote',
-        ),
+        content: Text('Test print · ${result.byteCount} bytes · $deliveryNote'),
         action: SnackBarAction(
           label: 'Preview',
           onPressed: () {
@@ -251,24 +244,21 @@ class _PrintersPanelState extends State<PrintersPanel> {
       children: [
         Text(
           'Printers',
-          style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.w800,
-              ),
+          style: Theme.of(
+            context,
+          ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
         ),
         const SizedBox(height: 4),
         Text(
           'Discover devices, assign receipt/kitchen roles, set defaults, and '
           'configure kitchen category/station routing and course tickets. '
           'Studio Save persists preferences.',
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: colorScheme.onSurfaceVariant,
-              ),
+          style: Theme.of(
+            context,
+          ).textTheme.bodyMedium?.copyWith(color: colorScheme.onSurfaceVariant),
         ),
         const SizedBox(height: 16),
-        _CourseTicketsCard(
-          prefs: prefs,
-          onChanged: widget.onChanged,
-        ),
+        _CourseTicketsCard(prefs: prefs, onChanged: widget.onChanged),
         const SizedBox(height: 16),
         const _PrintHistoryCard(),
         const SizedBox(height: 20),
@@ -283,26 +273,24 @@ class _PrintersPanelState extends State<PrintersPanel> {
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
                   : const Icon(Icons.radar, size: 18),
-              label: Text(
-                _management.isDiscovering ? 'Scanning…' : 'Discover',
-              ),
+              label: Text(_management.isDiscovering ? 'Scanning…' : 'Discover'),
             ),
             const SizedBox(width: 12),
             Text(
               '${_management.discovered.length} found · '
               '${prefs.printers.length} saved',
               style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                    color: colorScheme.onSurfaceVariant,
-                  ),
+                color: colorScheme.onSurfaceVariant,
+              ),
             ),
           ],
         ),
         const SizedBox(height: 24),
         Text(
           'Saved printers',
-          style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
+          style: Theme.of(
+            context,
+          ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 8),
         if (prefs.printers.isEmpty)
@@ -319,10 +307,8 @@ class _PrintersPanelState extends State<PrintersPanel> {
                   .ensureAdapterFor(printer)
                   .capabilities
                   .supportsCashDrawer,
-              isDefaultReceipt:
-                  prefs.defaultReceiptPrinterId == printer.id,
-              isDefaultKitchen:
-                  prefs.defaultKitchenPrinterId == printer.id,
+              isDefaultReceipt: prefs.defaultReceiptPrinterId == printer.id,
+              isDefaultKitchen: prefs.defaultKitchenPrinterId == printer.id,
               stationLabel: _stationLabel(printer.stationId),
               onRoleChanged: (role) => _setRole(printer, role),
               onMakeDefault: () => _setDefault(printer.role, printer.id),
@@ -337,24 +323,20 @@ class _PrintersPanelState extends State<PrintersPanel> {
         const SizedBox(height: 24),
         Text(
           'Discovered',
-          style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
+          style: Theme.of(
+            context,
+          ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 8),
         if (_management.discovered.isEmpty)
-          const _EmptyHint(
-            message: 'Tap Discover to run the simulated scan.',
-          )
+          const _EmptyHint(message: 'Tap Discover to run the simulated scan.')
         else
           for (final device in _management.discovered)
             _DiscoveredPrinterTile(
               device: device,
               alreadySaved: prefs.printerById(device.id) != null,
-              onAddReceipt: () =>
-                  _remember(device, role: PrinterRole.receipt),
-              onAddKitchen: () =>
-                  _remember(device, role: PrinterRole.kitchen),
+              onAddReceipt: () => _remember(device, role: PrinterRole.receipt),
+              onAddKitchen: () => _remember(device, role: PrinterRole.kitchen),
             ),
         const SizedBox(height: 24),
         SwitchListTile(
@@ -364,9 +346,8 @@ class _PrintersPanelState extends State<PrintersPanel> {
             'Reserved — stub discovery only; left off until transports exist.',
           ),
           value: prefs.autoDiscoverOnLaunch,
-          onChanged: (v) => widget.onChanged(
-            prefs.copyWith(autoDiscoverOnLaunch: v),
-          ),
+          onChanged: (v) =>
+              widget.onChanged(prefs.copyWith(autoDiscoverOnLaunch: v)),
         ),
       ],
     );
@@ -431,9 +412,9 @@ class _PrintHistoryCardState extends State<_PrintHistoryCard> {
       );
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Reprint failed: $e')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Reprint failed: $e')));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -442,10 +423,7 @@ class _PrintHistoryCardState extends State<_PrintHistoryCard> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final results = _history.search(
-      query: _query.text,
-      kind: _kindFilter,
-    );
+    final results = _history.search(query: _query.text, kind: _kindFilter);
     return Card(
       margin: EdgeInsets.zero,
       child: Padding(
@@ -568,10 +546,7 @@ class _PrintHistoryCardState extends State<_PrintHistoryCard> {
 }
 
 class _CourseTicketsCard extends StatelessWidget {
-  const _CourseTicketsCard({
-    required this.prefs,
-    required this.onChanged,
-  });
+  const _CourseTicketsCard({required this.prefs, required this.onChanged});
 
   final PrinterPreferences prefs;
   final ValueChanged<PrinterPreferences> onChanged;
@@ -582,7 +557,9 @@ class _CourseTicketsCard extends StatelessWidget {
   }) async {
     final idController = TextEditingController(text: existing?.id ?? '');
     final labelController = TextEditingController(text: existing?.label ?? '');
-    var selectedCategories = List<String>.from(existing?.categoryIds ?? const []);
+    var selectedCategories = List<String>.from(
+      existing?.categoryIds ?? const [],
+    );
     final result = await showDialog<KitchenCourse>(
       context: context,
       builder: (context) => StatefulBuilder(
@@ -711,9 +688,8 @@ class _CourseTicketsCard extends StatelessWidget {
                       : 'Single ticket with course section headers',
                 ),
                 value: prefs.separateCourseTickets,
-                onChanged: (v) => onChanged(
-                  prefs.copyWith(separateCourseTickets: v),
-                ),
+                onChanged: (v) =>
+                    onChanged(prefs.copyWith(separateCourseTickets: v)),
               ),
               Row(
                 children: [
@@ -758,8 +734,7 @@ class _CourseTicketsCard extends StatelessWidget {
                           '${course.label}'
                           '${course.categoryIds.isEmpty ? '' : ' · ${course.categoryIds.join(", ")}'}',
                         ),
-                        onPressed: () =>
-                            _editCourse(context, existing: course),
+                        onPressed: () => _editCourse(context, existing: course),
                         onDeleted: () =>
                             onChanged(prefs.removeKitchenCourse(course.id)),
                       ),
@@ -785,8 +760,8 @@ class _EmptyHint extends StatelessWidget {
       child: Text(
         message,
         style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
+        ),
       ),
     );
   }
@@ -851,16 +826,16 @@ class _SavedPrinterTile extends StatelessWidget {
                       Text(
                         printer.displayName,
                         style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                              fontWeight: FontWeight.w700,
-                            ),
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                       Text(
                         '${printer.transport.label} · ${status.label}'
                         '${_isDefault ? ' · Default ${printer.role.label}' : ''}'
                         '${station != null && station.isNotEmpty ? ' · $station' : ''}',
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: colorScheme.onSurfaceVariant,
-                            ),
+                          color: colorScheme.onSurfaceVariant,
+                        ),
                       ),
                     ],
                   ),
@@ -930,8 +905,8 @@ class _SavedPrinterTile extends StatelessWidget {
                           ? 'Routing: catch-all (unmatched categories)'
                           : 'Routing: ${printer.categoryIds.join(', ')}',
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: colorScheme.onSurfaceVariant,
-                          ),
+                        color: colorScheme.onSurfaceVariant,
+                      ),
                     ),
                   ),
                   TextButton.icon(
@@ -998,9 +973,9 @@ class _DiscoveredPrinterTile extends StatelessWidget {
       trailing: alreadySaved
           ? Text(
               'Saved',
-              style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                    color: colorScheme.primary,
-                  ),
+              style: Theme.of(
+                context,
+              ).textTheme.labelMedium?.copyWith(color: colorScheme.primary),
             )
           : PopupMenuButton<PrinterRole>(
               tooltip: 'Add to saved printers',

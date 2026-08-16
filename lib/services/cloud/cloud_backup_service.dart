@@ -24,9 +24,9 @@ class CloudBackupService extends ChangeNotifier {
     CloudBackupClient? client,
     ConfigurationService? configuration,
     this.flushInterval = const Duration(seconds: 30),
-  })  : _outbox = outbox ?? CloudBackupOutboxRepository(),
-        _clientOverride = client,
-        _configuration = configuration ?? ConfigurationService.instance;
+  }) : _outbox = outbox ?? CloudBackupOutboxRepository(),
+       _clientOverride = client,
+       _configuration = configuration ?? ConfigurationService.instance;
 
   static final CloudBackupService instance = CloudBackupService();
 
@@ -164,9 +164,7 @@ class CloudBackupService extends ChangeNotifier {
     }
     final client = _client;
     if (client == null) {
-      await _refreshStatus(
-        lastError: 'Cloud backup endpoint not configured',
-      );
+      await _refreshStatus(lastError: 'Cloud backup endpoint not configured');
       return _status;
     }
 
@@ -235,14 +233,10 @@ class CloudBackupService extends ChangeNotifier {
       );
       return false;
     }
-    if (remote.configurationVersion <=
-        _configuration.configurationVersion) {
+    if (remote.configurationVersion <= _configuration.configurationVersion) {
       return false;
     }
-    await _configuration.replaceSnapshot(
-      remote.snapshot,
-      bumpVersion: false,
-    );
+    await _configuration.replaceSnapshot(remote.snapshot, bumpVersion: false);
     return true;
   }
 

@@ -5,18 +5,14 @@ import 'kitchen_print_job.dart';
 import 'print_document.dart';
 
 /// Origin of a [PrintHistoryEntry] in the session print log.
-enum PrintHistorySource {
-  kitchenJob,
-  receipt,
-  test,
-}
+enum PrintHistorySource { kitchenJob, receipt, test }
 
 extension PrintHistorySourceX on PrintHistorySource {
   String get label => switch (this) {
-        PrintHistorySource.kitchenJob => 'Kitchen',
-        PrintHistorySource.receipt => 'Receipt',
-        PrintHistorySource.test => 'Test',
-      };
+    PrintHistorySource.kitchenJob => 'Kitchen',
+    PrintHistorySource.receipt => 'Receipt',
+    PrintHistorySource.test => 'Test',
+  };
 
   static PrintHistorySource parse(String? raw) {
     for (final value in PrintHistorySource.values) {
@@ -134,10 +130,7 @@ class PrintHistoryEntry {
     );
   }
 
-  void applyKitchenJob(
-    KitchenPrintJob job, {
-    String? printerDisplayName,
-  }) {
+  void applyKitchenJob(KitchenPrintJob job, {String? printerDisplayName}) {
     status = job.status;
     printerId = job.printerId ?? printerId;
     if (printerDisplayName != null) {
@@ -161,37 +154,35 @@ class PrintHistoryEntry {
   }
 
   Map<String, dynamic> toMap() => {
-        'entry_id': id,
-        'kind': kind.name,
-        'source': source.name,
-        'status': status.name,
-        'created_at': createdAt.millisecondsSinceEpoch,
-        'completed_at': completedAt?.millisecondsSinceEpoch,
-        'order_id': orderId,
-        'table_number': tableNumber,
-        'printer_id': printerId,
-        'printer_display_name': printerDisplayName,
-        'station_id': stationId,
-        'course_id': courseId,
-        'course_label': courseLabel,
-        'ticket_kind': ticketKind.name,
-        'reason': reason,
-        'text_preview': textPreview,
-        'byte_count': byteCount,
-        'last_error': lastError,
-        'attempts': attempts,
-        'items_json': itemsSnapshot == null
-            ? null
-            : [
-                for (final item in itemsSnapshot!) item.toJson(),
-              ],
-        'payment_method': paymentMethod?.name,
-        'gst_rate': gstRate,
-        'characters_per_line': charactersPerLine,
-        'copy_kind': copyKind?.name,
-        'is_reprint': isReprint,
-        'reprinted_from_id': reprintedFromId,
-      };
+    'entry_id': id,
+    'kind': kind.name,
+    'source': source.name,
+    'status': status.name,
+    'created_at': createdAt.millisecondsSinceEpoch,
+    'completed_at': completedAt?.millisecondsSinceEpoch,
+    'order_id': orderId,
+    'table_number': tableNumber,
+    'printer_id': printerId,
+    'printer_display_name': printerDisplayName,
+    'station_id': stationId,
+    'course_id': courseId,
+    'course_label': courseLabel,
+    'ticket_kind': ticketKind.name,
+    'reason': reason,
+    'text_preview': textPreview,
+    'byte_count': byteCount,
+    'last_error': lastError,
+    'attempts': attempts,
+    'items_json': itemsSnapshot == null
+        ? null
+        : [for (final item in itemsSnapshot!) item.toJson()],
+    'payment_method': paymentMethod?.name,
+    'gst_rate': gstRate,
+    'characters_per_line': charactersPerLine,
+    'copy_kind': copyKind?.name,
+    'is_reprint': isReprint,
+    'reprinted_from_id': reprintedFromId,
+  };
 
   factory PrintHistoryEntry.fromMap(Map<String, dynamic> map) {
     final rawItems = map['items_json'];

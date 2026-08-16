@@ -83,7 +83,9 @@ class LanCounterDiscovery extends ChangeNotifier {
     var host = packet.address.address;
     if (host == '0.0.0.0' || host.isEmpty) return;
     final loopback =
-        host == '127.0.0.1' || host == '::1' || host.toLowerCase() == 'localhost';
+        host == '127.0.0.1' ||
+        host == '::1' ||
+        host.toLowerCase() == 'localhost';
     if (loopback && !kDebugMode) return;
     final key = '$host:${decoded.httpPort}';
     final existing = _found[key];

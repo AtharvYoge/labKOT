@@ -11,8 +11,8 @@ class ReceiptCanvasController extends ChangeNotifier {
   ReceiptCanvasController(
     ReceiptConfiguration source, {
     ReceiptConfiguration? draft,
-  })  : _source = _clone(source),
-        _draft = _clone(draft ?? source);
+  }) : _source = _clone(source),
+       _draft = _clone(draft ?? source);
 
   ReceiptConfiguration _source;
   ReceiptConfiguration _draft;
@@ -27,8 +27,8 @@ class ReceiptCanvasController extends ChangeNotifier {
 
   /// Config keys already on the draft receipt (duplicate prevention).
   Set<String> get placedKeys => {
-        for (final s in _draft.sections) ReceiptSectionIds.toConfigKey(s),
-      };
+    for (final s in _draft.sections) ReceiptSectionIds.toConfigKey(s),
+  };
 
   String? get selectedSection {
     final i = _selectedIndex;
@@ -212,7 +212,10 @@ class ReceiptCanvasController extends ChangeNotifier {
     }
     final next = List<String>.from(_draft.sections)..removeAt(i);
     final insertAt = baselineIndex.clamp(0, next.length);
-    next.insert(insertAt, ReceiptSectionIds.toConfigKey(baselineSections[baselineIndex]));
+    next.insert(
+      insertAt,
+      ReceiptSectionIds.toConfigKey(baselineSections[baselineIndex]),
+    );
     var draft = _draft.copyWith(sections: next);
     draft = _withVisibility(
       draft,

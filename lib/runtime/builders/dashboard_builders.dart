@@ -37,7 +37,8 @@ OperationsSnapshot? _opsOrNull(RenderContext context) {
 }
 
 OwnerAnalyticsSnapshot? _analyticsOrNull(RenderContext context) {
-  final raw = context.extra['ownerAnalytics'] ?? context.extra['salesAnalytics'];
+  final raw =
+      context.extra['ownerAnalytics'] ?? context.extra['salesAnalytics'];
   return raw is OwnerAnalyticsSnapshot ? raw : null;
 }
 

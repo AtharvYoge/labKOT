@@ -66,7 +66,9 @@ class ReportFiltersPanel extends StatelessWidget {
                   ],
                   onChanged: (value) {
                     if (value == null) {
-                      onFilterChanged(filter.copyWith(clearPaymentMethod: true));
+                      onFilterChanged(
+                        filter.copyWith(clearPaymentMethod: true),
+                      );
                     } else {
                       onFilterChanged(filter.copyWith(paymentMethod: value));
                     }

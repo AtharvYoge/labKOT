@@ -25,7 +25,9 @@ abstract final class RuntimeBootstrap {
   /// Call only when [configurationVersion] advances or `configuration_updated`
   /// applies a new snapshot — not on every Flutter rebuild.
   static void onConfigurationChanged({required int configurationVersion}) {
-    ensureInitialized().onConfigurationUpdated(newVersion: configurationVersion);
+    ensureInitialized().onConfigurationUpdated(
+      newVersion: configurationVersion,
+    );
   }
 
   /// Test helper.

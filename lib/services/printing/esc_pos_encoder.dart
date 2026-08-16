@@ -17,8 +17,8 @@ class EscPosEncoder {
   EscPosEncoder({
     EscPosQrRenderer? qrRenderer,
     EscPosLogoRenderer? logoRenderer,
-  })  : _qrRenderer = qrRenderer ?? const EscPosQrRenderer(),
-        _logoRenderer = logoRenderer ?? EscPosLogoRenderer();
+  }) : _qrRenderer = qrRenderer ?? const EscPosQrRenderer(),
+       _logoRenderer = logoRenderer ?? EscPosLogoRenderer();
 
   final EscPosQrRenderer _qrRenderer;
   final EscPosLogoRenderer _logoRenderer;
@@ -35,8 +35,7 @@ class EscPosEncoder {
   /// ESC/POS cash-drawer pulse job (`ESC @` + `ESC p`) — no I/O.
   List<int> encodeCashDrawerPulse([
     CashDrawerPulse pulse = CashDrawerPulse.standard,
-  ]) =>
-      EscPosCashDrawer.pulseJob(pulse);
+  ]) => EscPosCashDrawer.pulseJob(pulse);
 
   /// Initialize → body → (caller-supplied feed/cut blocks).
   ///
@@ -48,7 +47,8 @@ class EscPosEncoder {
   }) {
     lastQrMode = null;
     lastLogoMode = null;
-    final caps = capabilities ??
+    final caps =
+        capabilities ??
         const PrinterCapabilities(
           supportsQr: true,
           supportsBitmap: false,
@@ -61,12 +61,12 @@ class EscPosEncoder {
     for (final block in document.blocks) {
       switch (block) {
         case PrintTextLine(
-            :final text,
-            :final align,
-            :final bold,
-            :final doubleHeight,
-            :final doubleWidth,
-          ):
+          :final text,
+          :final align,
+          :final bold,
+          :final doubleHeight,
+          :final doubleWidth,
+        ):
           _writeAlign(out, align);
           _writeBold(out, bold);
           _writeSize(out, doubleHeight: doubleHeight, doubleWidth: doubleWidth);

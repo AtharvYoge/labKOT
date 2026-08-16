@@ -54,9 +54,7 @@ class KitchenPrintRouter {
     if (printerId != null && printerId.isNotEmpty) {
       final forced = prefs.printerById(printerId);
       if (forced != null) {
-        return [
-          KitchenPrintRoute(printer: forced, items: order.items),
-        ];
+        return [KitchenPrintRoute(printer: forced, items: order.items)];
       }
       return [
         KitchenPrintRoute(
@@ -96,11 +94,10 @@ class KitchenPrintRouter {
     ];
 
     if (specialized.isEmpty) {
-      final preferred = prefs.defaultPrinterFor(PrinterRole.kitchen) ??
+      final preferred =
+          prefs.defaultPrinterFor(PrinterRole.kitchen) ??
           (catchAlls.isNotEmpty ? catchAlls.first : kitchens.first);
-      return [
-        KitchenPrintRoute(printer: preferred, items: order.items),
-      ];
+      return [KitchenPrintRoute(printer: preferred, items: order.items)];
     }
 
     final itemsByPrinter = <String, List<OrderItem>>{};
@@ -145,16 +142,12 @@ class KitchenPrintRouter {
     }
 
     if (itemsByPrinter.isEmpty) {
-      final fallback = prefs.defaultPrinterFor(PrinterRole.kitchen) ??
-          kitchens.first;
-      return [
-        KitchenPrintRoute(printer: fallback, items: order.items),
-      ];
+      final fallback =
+          prefs.defaultPrinterFor(PrinterRole.kitchen) ?? kitchens.first;
+      return [KitchenPrintRoute(printer: fallback, items: order.items)];
     }
 
-    final printerById = {
-      for (final printer in kitchens) printer.id: printer,
-    };
+    final printerById = {for (final printer in kitchens) printer.id: printer};
     return [
       for (final entry in itemsByPrinter.entries)
         if (printerById[entry.key] != null && entry.value.isNotEmpty)
@@ -210,10 +203,7 @@ class KitchenPrintRouter {
 
   /// Groups items by resolved course (stable course catalog order).
   static List<({KitchenCourse course, List<OrderItem> items})>
-      groupItemsByCourse(
-    List<OrderItem> items,
-    PrinterPreferences prefs,
-  ) {
+  groupItemsByCourse(List<OrderItem> items, PrinterPreferences prefs) {
     final buckets = <String, List<OrderItem>>{};
     final courseById = <String, KitchenCourse>{};
     for (final item in items) {
@@ -239,8 +229,6 @@ class KitchenPrintRouter {
     PrinterPreferences prefs,
   ) {
     final grouped = groupItemsByCourse(items, prefs);
-    return [
-      for (final group in grouped) ...group.items,
-    ];
+    return [for (final group in grouped) ...group.items];
   }
 }

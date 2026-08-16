@@ -52,12 +52,12 @@ class SaleItem {
   }
 
   Map<String, dynamic> toJson() => {
-        'menu_item_id': menuItemId,
-        'name': name,
-        'quantity': quantity,
-        'unit_price': unitPrice,
-        'line_total': lineTotal,
-      };
+    'menu_item_id': menuItemId,
+    'name': name,
+    'quantity': quantity,
+    'unit_price': unitPrice,
+    'line_total': lineTotal,
+  };
 
   factory SaleItem.fromJson(Map<String, dynamic> json) {
     return SaleItem(

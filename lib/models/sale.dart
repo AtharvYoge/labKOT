@@ -143,9 +143,9 @@ class Sale {
 
   /// Cloud backup / export JSON (same fields as [toMap] + nested items).
   Map<String, dynamic> toJson() => {
-        ...toMap(),
-        'items': [for (final item in items) item.toJson()],
-      };
+    ...toMap(),
+    'items': [for (final item in items) item.toJson()],
+  };
 
   factory Sale.fromJson(Map<String, dynamic> json) {
     final rawItems = json['items'];
@@ -159,29 +159,26 @@ class Sale {
         }
       }
     }
-    return Sale.fromMap(
-      {
-        'sale_id': json['sale_id'] ?? json['saleId'],
-        'order_id': json['order_id'] ?? json['orderId'],
-        'table_number': json['table_number'] ?? json['tableNumber'],
-        'paid_at': json['paid_at'] ?? json['paidAt'],
-        'paid_date': json['paid_date'] ?? json['paidDate'],
-        'payment_method': json['payment_method'] ?? json['paymentMethod'],
-        'subtotal': json['subtotal'],
-        'tax_amount': json['tax_amount'] ?? json['taxAmount'],
-        'tax_rate': json['tax_rate'] ?? json['taxRate'],
-        'grand_total': json['grand_total'] ?? json['grandTotal'],
-        'item_count': json['item_count'] ?? json['itemCount'],
-        'line_count': json['line_count'] ?? json['lineCount'],
-        'currency_code': json['currency_code'] ?? json['currencyCode'],
-        'notes': json['notes'],
-        'status': json['status'],
-        'discount_amount': json['discount_amount'] ?? json['discountAmount'],
-        'tip_amount': json['tip_amount'] ?? json['tipAmount'],
-        'created_at': json['created_at'] ?? json['createdAt'],
-      },
-      items: items,
-    );
+    return Sale.fromMap({
+      'sale_id': json['sale_id'] ?? json['saleId'],
+      'order_id': json['order_id'] ?? json['orderId'],
+      'table_number': json['table_number'] ?? json['tableNumber'],
+      'paid_at': json['paid_at'] ?? json['paidAt'],
+      'paid_date': json['paid_date'] ?? json['paidDate'],
+      'payment_method': json['payment_method'] ?? json['paymentMethod'],
+      'subtotal': json['subtotal'],
+      'tax_amount': json['tax_amount'] ?? json['taxAmount'],
+      'tax_rate': json['tax_rate'] ?? json['taxRate'],
+      'grand_total': json['grand_total'] ?? json['grandTotal'],
+      'item_count': json['item_count'] ?? json['itemCount'],
+      'line_count': json['line_count'] ?? json['lineCount'],
+      'currency_code': json['currency_code'] ?? json['currencyCode'],
+      'notes': json['notes'],
+      'status': json['status'],
+      'discount_amount': json['discount_amount'] ?? json['discountAmount'],
+      'tip_amount': json['tip_amount'] ?? json['tipAmount'],
+      'created_at': json['created_at'] ?? json['createdAt'],
+    }, items: items);
   }
 
   factory Sale.fromMap(

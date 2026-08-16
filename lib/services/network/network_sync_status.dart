@@ -5,11 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'server_config.dart';
 
 /// Stable, user-facing connection state (debounced to avoid flicker).
-enum ConnectionHealth {
-  connected,
-  reconnecting,
-  disconnected,
-}
+enum ConnectionHealth { connected, reconnecting, disconnected }
 
 /// Live connection/sync state for developer diagnostics and stable UX.
 class NetworkSyncStatus extends ChangeNotifier {
@@ -55,7 +51,8 @@ class NetworkSyncStatus extends ChangeNotifier {
   bool get isOperational {
     if (role == NetworkRole.master) return serverRunning;
     if (role == NetworkRole.local) return true;
-    return _displayHealth != ConnectionHealth.disconnected || lastSyncAt != null;
+    return _displayHealth != ConnectionHealth.disconnected ||
+        lastSyncAt != null;
   }
 
   /// Backward-compatible — maps to stable health.
@@ -64,11 +61,7 @@ class NetworkSyncStatus extends ChangeNotifier {
     return _displayHealth == ConnectionHealth.connected;
   }
 
-  void configure({
-    required NetworkRole role,
-    String? host,
-    int? port,
-  }) {
+  void configure({required NetworkRole role, String? host, int? port}) {
     this.role = role;
     serverHost = host ?? ServerConfig.host;
     serverPort = port ?? ServerConfig.port;
@@ -250,7 +243,9 @@ class NetworkSyncStatus extends ChangeNotifier {
 
   ConnectionHealth _computeTargetHealth() {
     if (role == NetworkRole.master) {
-      return serverRunning ? ConnectionHealth.connected : ConnectionHealth.disconnected;
+      return serverRunning
+          ? ConnectionHealth.connected
+          : ConnectionHealth.disconnected;
     }
     if (role == NetworkRole.local) {
       return ConnectionHealth.connected;
@@ -320,7 +315,13 @@ class NetworkDebugLogInternal {
 
 enum NetworkRole { master, client, local }
 
-enum HttpConnectionStatus { unknown, connecting, connected, disconnected, error }
+enum HttpConnectionStatus {
+  unknown,
+  connecting,
+  connected,
+  disconnected,
+  error,
+}
 
 enum WebSocketConnectionStatus {
   unknown,

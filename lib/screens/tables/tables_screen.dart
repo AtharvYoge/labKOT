@@ -13,10 +13,7 @@ import '../menu/menu_screen.dart';
 
 /// Waiter floor plan — live table colors synced with kitchen and billing.
 class TablesScreen extends StatefulWidget {
-  const TablesScreen({
-    super.key,
-    this.onTableTap,
-  });
+  const TablesScreen({super.key, this.onTableTap});
 
   final void Function(RestaurantTable table)? onTableTap;
 
@@ -88,64 +85,68 @@ class _TablesView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final entities = ConfigurationService.instance.entities;
-    final tableLabel = entities.label('table');
-    final billLabel = entities.label('bill');
-    return Scaffold(
-      appBar: AppBar(
-        title: Text('${tableLabel}s'),
-        actions: const [
-          NetworkDebugStatusDot(),
-          SizedBox(width: 8),
-        ],
-      ),
-      body: LayoutBuilder(
-        builder: (context, constraints) {
-          final crossAxisCount =
-              GridLayoutHelper.tableCrossAxisCount(constraints.maxWidth);
+    // Rebuild when Studio edits entity labels / waiter config on the Counter.
+    return ListenableBuilder(
+      listenable: ConfigurationService.instance,
+      builder: (context, _) {
+        final entities = ConfigurationService.instance.entities;
+        final tableLabel = entities.label('table');
+        final billLabel = entities.label('bill');
+        return Scaffold(
+          appBar: AppBar(
+            title: Text('${tableLabel}s'),
+            actions: const [NetworkDebugStatusDot(), SizedBox(width: 8)],
+          ),
+          body: LayoutBuilder(
+            builder: (context, constraints) {
+              final crossAxisCount = GridLayoutHelper.tableCrossAxisCount(
+                constraints.maxWidth,
+              );
 
-          return GridView.builder(
-            padding: const EdgeInsets.all(16),
-            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: crossAxisCount,
-              mainAxisSpacing: 12,
-              crossAxisSpacing: 12,
-              mainAxisExtent: 152,
-            ),
-            itemCount: tables.length,
-            itemBuilder: (context, index) {
-              final table = tables[index];
-              return TableCard(
-                table: table,
-                onTap: () => _handleTableTap(context, table),
+              return GridView.builder(
+                padding: const EdgeInsets.all(16),
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: crossAxisCount,
+                  mainAxisSpacing: 12,
+                  crossAxisSpacing: 12,
+                  mainAxisExtent: 152,
+                ),
+                itemCount: tables.length,
+                itemBuilder: (context, index) {
+                  final table = tables[index];
+                  return TableCard(
+                    table: table,
+                    onTap: () => _handleTableTap(context, table),
+                  );
+                },
               );
             },
-          );
-        },
-      ),
-      floatingActionButton: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          FloatingActionButton.extended(
-            heroTag: 'foodReadyQueue',
-            onPressed: () => _openFoodReadyQueue(context),
-            icon: const Icon(Icons.fastfood),
-            label: Text(
-              'Food Ready (${orderService.readyQueueForWaiter(_waiterId).length})',
-            ),
           ),
-          const SizedBox(height: 10),
-          FloatingActionButton.extended(
-            heroTag: 'billRequestQueue',
-            onPressed: () => _openBillRequestQueue(context),
-            icon: const Icon(Icons.receipt_long),
-            label: Text(
-              '$billLabel Request (${orderService.billRequestQueueForWaiter(_waiterId).length})',
-            ),
+          floatingActionButton: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              FloatingActionButton.extended(
+                heroTag: 'foodReadyQueue',
+                onPressed: () => _openFoodReadyQueue(context),
+                icon: const Icon(Icons.fastfood),
+                label: Text(
+                  'Food Ready (${orderService.readyQueueForWaiter(_waiterId).length})',
+                ),
+              ),
+              const SizedBox(height: 10),
+              FloatingActionButton.extended(
+                heroTag: 'billRequestQueue',
+                onPressed: () => _openBillRequestQueue(context),
+                icon: const Icon(Icons.receipt_long),
+                label: Text(
+                  '$billLabel Request (${orderService.billRequestQueueForWaiter(_waiterId).length})',
+                ),
+              ),
+            ],
           ),
-        ],
-      ),
+        );
+      },
     );
   }
 
@@ -155,11 +156,9 @@ class _TablesView extends StatelessWidget {
       return;
     }
 
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => MenuScreen(table: table),
-      ),
-    );
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute<void>(builder: (_) => MenuScreen(table: table)));
   }
 
   void _openFoodReadyQueue(BuildContext context) {
@@ -188,7 +187,8 @@ class _TablesView extends StatelessWidget {
     final queue = orderService.billRequestQueueForWaiter(_waiterId);
     OperationalQueueSheet.show(
       context,
-      title: '${ConfigurationService.instance.entities.label('bill')} Request Queue',
+      title:
+          '${ConfigurationService.instance.entities.label('bill')} Request Queue',
       emptyMessage:
           'No dining ${ConfigurationService.instance.entities.label('table').toLowerCase()}s waiting to request bill.',
       tables: queue,

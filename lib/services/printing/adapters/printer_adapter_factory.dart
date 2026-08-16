@@ -34,41 +34,42 @@ abstract final class PrinterAdapterFactory {
   }) {
     return switch (transport) {
       PrinterTransportKind.usb => UsbPrinterAdapter(
-          id: id,
-          displayName: displayName,
-          charactersPerLine: charactersPerLine,
-          port: usbPort,
-          platformDeviceId: platformDeviceId,
-        ),
+        id: id,
+        displayName: displayName,
+        charactersPerLine: charactersPerLine,
+        port: usbPort,
+        platformDeviceId: platformDeviceId,
+      ),
       PrinterTransportKind.lan => LanPrinterAdapter(
-          id: id,
-          displayName: displayName,
-          host: host ?? '',
-          port: port ?? LanPrinterEndpoint.defaultPort,
-          portTransport: lanPort,
-          charactersPerLine: charactersPerLine,
-          connectTimeout: connectTimeout ?? const Duration(seconds: 5),
-          writeTimeout: writeTimeout ?? const Duration(seconds: 5),
-          maxReconnectAttempts: maxReconnectAttempts ?? 1,
-        ),
+        id: id,
+        displayName: displayName,
+        host: host ?? '',
+        port: port ?? LanPrinterEndpoint.defaultPort,
+        portTransport: lanPort,
+        charactersPerLine: charactersPerLine,
+        connectTimeout: connectTimeout ?? const Duration(seconds: 5),
+        writeTimeout: writeTimeout ?? const Duration(seconds: 5),
+        maxReconnectAttempts: maxReconnectAttempts ?? 1,
+      ),
       PrinterTransportKind.bluetooth => BluetoothPrinterAdapter(
-          id: id,
-          displayName: displayName,
-          address: bluetoothAddress ??
-              BluetoothPrinterAdapter.addressFromDeviceId(id) ??
-              '',
-          port: bluetoothPort,
-          charactersPerLine: charactersPerLine,
-          connectTimeout: connectTimeout ?? const Duration(seconds: 8),
-          writeTimeout: writeTimeout ?? const Duration(seconds: 5),
-          maxReconnectAttempts: maxReconnectAttempts ?? 1,
-        ),
+        id: id,
+        displayName: displayName,
+        address:
+            bluetoothAddress ??
+            BluetoothPrinterAdapter.addressFromDeviceId(id) ??
+            '',
+        port: bluetoothPort,
+        charactersPerLine: charactersPerLine,
+        connectTimeout: connectTimeout ?? const Duration(seconds: 8),
+        writeTimeout: writeTimeout ?? const Duration(seconds: 5),
+        maxReconnectAttempts: maxReconnectAttempts ?? 1,
+      ),
       PrinterTransportKind.simulated => StubSimulatedPrinterAdapter(
-          id: id,
-          displayName: displayName,
-          online: online,
-          charactersPerLine: charactersPerLine,
-        ),
+        id: id,
+        displayName: displayName,
+        online: online,
+        charactersPerLine: charactersPerLine,
+      ),
     };
   }
 
@@ -82,29 +83,29 @@ abstract final class PrinterAdapterFactory {
   }) {
     return switch (transport) {
       PrinterTransportKind.usb => StubUsbPrinterAdapter(
-          id: id,
-          displayName: displayName,
-          online: online,
-          charactersPerLine: charactersPerLine,
-        ),
+        id: id,
+        displayName: displayName,
+        online: online,
+        charactersPerLine: charactersPerLine,
+      ),
       PrinterTransportKind.lan => StubLanPrinterAdapter(
-          id: id,
-          displayName: displayName,
-          online: online,
-          charactersPerLine: charactersPerLine,
-        ),
+        id: id,
+        displayName: displayName,
+        online: online,
+        charactersPerLine: charactersPerLine,
+      ),
       PrinterTransportKind.bluetooth => StubBluetoothPrinterAdapter(
-          id: id,
-          displayName: displayName,
-          online: online,
-          charactersPerLine: charactersPerLine,
-        ),
+        id: id,
+        displayName: displayName,
+        online: online,
+        charactersPerLine: charactersPerLine,
+      ),
       PrinterTransportKind.simulated => StubSimulatedPrinterAdapter(
-          id: id,
-          displayName: displayName,
-          online: online,
-          charactersPerLine: charactersPerLine,
-        ),
+        id: id,
+        displayName: displayName,
+        online: online,
+        charactersPerLine: charactersPerLine,
+      ),
     };
   }
 

@@ -42,20 +42,20 @@ class LicenseEntitlement {
   bool get isActive => status == LicenseStatus.active;
 
   factory LicenseEntitlement.unlicensed() => const LicenseEntitlement(
-        status: LicenseStatus.unlicensed,
-        plan: 'standard',
-      );
+    status: LicenseStatus.unlicensed,
+    plan: 'standard',
+  );
 
   Map<String, dynamic> toJson() => {
-        'status': status.name,
-        'licenseKeyMasked': licenseKeyMasked,
-        'fingerprint': fingerprint,
-        'plan': plan,
-        'activatedAt': activatedAt?.millisecondsSinceEpoch,
-        'expiresAt': expiresAt?.millisecondsSinceEpoch,
-        'seatLimit': seatLimit,
-        'notes': notes,
-      };
+    'status': status.name,
+    'licenseKeyMasked': licenseKeyMasked,
+    'fingerprint': fingerprint,
+    'plan': plan,
+    'activatedAt': activatedAt?.millisecondsSinceEpoch,
+    'expiresAt': expiresAt?.millisecondsSinceEpoch,
+    'seatLimit': seatLimit,
+    'notes': notes,
+  };
 
   factory LicenseEntitlement.fromJson(Map<String, dynamic> json) {
     return LicenseEntitlement(
@@ -101,12 +101,12 @@ class OnboardingProgress {
   bool get isDone => completed || skipped;
 
   factory OnboardingProgress.fresh() => const OnboardingProgress(
-        completed: false,
-        skipped: false,
-        restaurantNamed: false,
-        lanNoted: false,
-        featuresReviewed: false,
-      );
+    completed: false,
+    skipped: false,
+    restaurantNamed: false,
+    lanNoted: false,
+    featuresReviewed: false,
+  );
 
   OnboardingProgress copyWith({
     bool? completed,
@@ -127,13 +127,13 @@ class OnboardingProgress {
   }
 
   Map<String, dynamic> toJson() => {
-        'completed': completed,
-        'skipped': skipped,
-        'restaurantNamed': restaurantNamed,
-        'lanNoted': lanNoted,
-        'featuresReviewed': featuresReviewed,
-        'completedAt': completedAt?.millisecondsSinceEpoch,
-      };
+    'completed': completed,
+    'skipped': skipped,
+    'restaurantNamed': restaurantNamed,
+    'lanNoted': lanNoted,
+    'featuresReviewed': featuresReviewed,
+    'completedAt': completedAt?.millisecondsSinceEpoch,
+  };
 
   factory OnboardingProgress.fromJson(Map<String, dynamic> json) {
     return OnboardingProgress(
@@ -180,20 +180,20 @@ class ReleaseDiagnosticsSnapshot {
   final String? locationId;
 
   Map<String, dynamic> toJson() => {
-        'asOf': asOf.millisecondsSinceEpoch,
-        'release': release,
-        'license': license.toJson(),
-        'onboarding': onboarding.toJson(),
-        'platform': platform,
-        'configurationVersion': configurationVersion,
-        'dbVersion': dbVersion,
-        'featureFlags': featureFlags,
-        'checks': [for (final c in checks) c.toJson()],
-        if (fleetSummary != null) 'fleetSummary': fleetSummary,
-        if (serverRunning != null) 'serverRunning': serverRunning,
-        if (websocketClients != null) 'websocketClients': websocketClients,
-        if (locationId != null) 'locationId': locationId,
-      };
+    'asOf': asOf.millisecondsSinceEpoch,
+    'release': release,
+    'license': license.toJson(),
+    'onboarding': onboarding.toJson(),
+    'platform': platform,
+    'configurationVersion': configurationVersion,
+    'dbVersion': dbVersion,
+    'featureFlags': featureFlags,
+    'checks': [for (final c in checks) c.toJson()],
+    if (fleetSummary != null) 'fleetSummary': fleetSummary,
+    if (serverRunning != null) 'serverRunning': serverRunning,
+    if (websocketClients != null) 'websocketClients': websocketClients,
+    if (locationId != null) 'locationId': locationId,
+  };
 
   String toPrettyJson() => const JsonEncoder.withIndent('  ').convert(toJson());
 }
@@ -214,9 +214,9 @@ class ReleaseCheckResult {
   final String detail;
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'title': title,
-        'severity': severity.name,
-        'detail': detail,
-      };
+    'id': id,
+    'title': title,
+    'severity': severity.name,
+    'detail': detail,
+  };
 }

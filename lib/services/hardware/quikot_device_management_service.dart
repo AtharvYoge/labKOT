@@ -20,8 +20,8 @@ class QuikotDeviceManagementService extends ChangeNotifier {
   QuikotDeviceManagementService({
     QuikotDeviceAdapterRegistry? registry,
     ConfigurationService? configuration,
-  })  : _registry = registry ?? QuikotDeviceAdapterRegistry(),
-        _configuration = configuration ?? ConfigurationService.instance;
+  }) : _registry = registry ?? QuikotDeviceAdapterRegistry(),
+       _configuration = configuration ?? ConfigurationService.instance;
 
   static final QuikotDeviceManagementService instance =
       QuikotDeviceManagementService();
@@ -33,14 +33,11 @@ class QuikotDeviceManagementService extends ChangeNotifier {
   final List<QuikotProtocolMessage> _inboundLog = [];
   bool _discovering = false;
 
-  List<DiscoveredQuikotDevice> get discovered =>
-      List.unmodifiable(_discovered);
+  List<DiscoveredQuikotDevice> get discovered => List.unmodifiable(_discovered);
   bool get isDiscovering => _discovering;
   QuikotDeviceAdapterRegistry get adapters => _registry;
-  Map<String, QuikotHeartbeat> get heartbeats =>
-      Map.unmodifiable(_heartbeats);
-  List<QuikotProtocolMessage> get inboundLog =>
-      List.unmodifiable(_inboundLog);
+  Map<String, QuikotHeartbeat> get heartbeats => Map.unmodifiable(_heartbeats);
+  List<QuikotProtocolMessage> get inboundLog => List.unmodifiable(_inboundLog);
 
   bool get isQuikotEnabled =>
       _configuration.features.isEnabled('quikotHardware');
@@ -104,7 +101,8 @@ class QuikotDeviceManagementService extends ChangeNotifier {
           id: device.id,
           displayName: device.displayName,
           transport: device.transport,
-          online: device.status != QuikotDeviceStatus.offline &&
+          online:
+              device.status != QuikotDeviceStatus.offline &&
               device.status != QuikotDeviceStatus.error,
         ),
       );
@@ -138,8 +136,10 @@ class QuikotDeviceManagementService extends ChangeNotifier {
     );
   }
 
-  QuikotDeviceAdapter ensureAdapterFor(SavedQuikotDevice device,
-      {bool? online}) {
+  QuikotDeviceAdapter ensureAdapterFor(
+    SavedQuikotDevice device, {
+    bool? online,
+  }) {
     return ensureAdapter(
       id: device.id,
       displayName: device.displayName,
@@ -159,8 +159,7 @@ class QuikotDeviceManagementService extends ChangeNotifier {
       QuikotConnectionState.connected => QuikotDeviceStatus.online,
       QuikotConnectionState.error => QuikotDeviceStatus.error,
       QuikotConnectionState.connecting ||
-      QuikotConnectionState.disconnecting =>
-        QuikotDeviceStatus.busy,
+      QuikotConnectionState.disconnecting => QuikotDeviceStatus.busy,
       QuikotConnectionState.disconnected => QuikotDeviceStatus.unknown,
     };
   }
@@ -315,7 +314,8 @@ class QuikotDeviceManagementService extends ChangeNotifier {
       }
     }
 
-    final paired = adapter.pairingState.isPaired ||
+    final paired =
+        adapter.pairingState.isPaired ||
         preferences.deviceById(deviceId)?.pairingToken != null;
 
     QuikotHeartbeat? beat;
@@ -360,13 +360,8 @@ class QuikotDeviceManagementService extends ChangeNotifier {
       ackId: ackId,
       message: healthy
           ? 'Healthy'
-          : 'Failed: ${[
-              if (!connected) 'connect',
-              if (!paired) 'pair',
-              if (!heartbeatOk) 'heartbeat',
-              if (!commandOk) 'command',
-            ].join(', ')}'
-              '${commandMessage != null && !commandOk ? ' ($commandMessage)' : ''}',
+          : 'Failed: ${[if (!connected) 'connect', if (!paired) 'pair', if (!heartbeatOk) 'heartbeat', if (!commandOk) 'command'].join(', ')}'
+                '${commandMessage != null && !commandOk ? ' ($commandMessage)' : ''}',
     );
   }
 
@@ -389,7 +384,9 @@ class QuikotDeviceManagementService extends ChangeNotifier {
       );
     }
 
-    var device = discovered.toSaved(role: role).copyWith(
+    var device = discovered
+        .toSaved(role: role)
+        .copyWith(
           displayName: (displayName ?? discovered.displayName).trim().isEmpty
               ? discovered.displayName
               : (displayName ?? discovered.displayName).trim(),
@@ -411,9 +408,7 @@ class QuikotDeviceManagementService extends ChangeNotifier {
       device = device.copyWith(role: role);
       if (persist && _configuration.isInitialized) {
         try {
-          await _configuration.updateQuikot(
-            preferences.remember(device),
-          );
+          await _configuration.updateQuikot(preferences.remember(device));
         } catch (_) {}
       }
     }
@@ -431,8 +426,8 @@ class QuikotDeviceManagementService extends ChangeNotifier {
       message: health == null
           ? 'Paired'
           : (health.isHealthy
-              ? 'Onboarded and healthy'
-              : 'Paired but health check failed: ${health.message}'),
+                ? 'Onboarded and healthy'
+                : 'Paired but health check failed: ${health.message}'),
     );
   }
 
@@ -459,10 +454,7 @@ class QuikotDeviceManagementService extends ChangeNotifier {
   }) async {
     QuikotDeliveryResult? last;
     for (var attempt = 1; attempt <= maxAttempts; attempt++) {
-      last = await deliver(
-        message: message,
-        connectIfNeeded: connectIfNeeded,
-      );
+      last = await deliver(message: message, connectIfNeeded: connectIfNeeded);
       if (last.accepted) return last;
       if (attempt < maxAttempts) {
         await Future<void>.delayed(Duration.zero);
@@ -481,7 +473,9 @@ class QuikotDeviceManagementService extends ChangeNotifier {
     Map<String, dynamic> state,
   ) async {
     final results = <QuikotDeliveryResult>[];
-    for (final saved in preferences.devicesForRole(QuikotDeviceRole.kitchenBump)) {
+    for (final saved in preferences.devicesForRole(
+      QuikotDeviceRole.kitchenBump,
+    )) {
       if (saved.pairingToken == null) continue;
       ensureAdapterFor(saved);
       results.add(

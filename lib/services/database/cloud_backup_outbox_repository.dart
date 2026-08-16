@@ -17,20 +17,16 @@ class CloudBackupOutboxRepository {
     DatabaseExecutor? executor,
   }) async {
     final db = await _executor(executor);
-    await db.insert(
-      'cloud_backup_outbox',
-      {
-        'id': id,
-        'kind': kind,
-        'payload_json': payloadJson,
-        'payload_hash': payloadHash ?? _hash(payloadJson),
-        'created_at': DateTime.now().millisecondsSinceEpoch,
-        'attempts': 0,
-        'last_error': null,
-        'acked_at': null,
-      },
-      conflictAlgorithm: ConflictAlgorithm.replace,
-    );
+    await db.insert('cloud_backup_outbox', {
+      'id': id,
+      'kind': kind,
+      'payload_json': payloadJson,
+      'payload_hash': payloadHash ?? _hash(payloadJson),
+      'created_at': DateTime.now().millisecondsSinceEpoch,
+      'attempts': 0,
+      'last_error': null,
+      'acked_at': null,
+    }, conflictAlgorithm: ConflictAlgorithm.replace);
   }
 
   Future<List<CloudBackupOutboxRow>> fetchPending({int limit = 50}) async {
@@ -56,10 +52,7 @@ class CloudBackupOutboxRepository {
     final db = await DatabaseService.instance.database;
     await db.update(
       'cloud_backup_outbox',
-      {
-        'acked_at': DateTime.now().millisecondsSinceEpoch,
-        'last_error': null,
-      },
+      {'acked_at': DateTime.now().millisecondsSinceEpoch, 'last_error': null},
       where: 'id = ?',
       whereArgs: [id],
     );
@@ -109,9 +102,7 @@ WHERE id = ?
     return next;
   }
 
-  Future<void> recordSuccess({
-    required int? configVersionUploaded,
-  }) async {
+  Future<void> recordSuccess({required int? configVersionUploaded}) async {
     final meta = await ensureMeta();
     final db = await DatabaseService.instance.database;
     await db.insert(
@@ -176,8 +167,7 @@ class CloudBackupMeta {
   final int? lastConfigVersionUploaded;
   final String? lastError;
 
-  bool get hasEndpoint =>
-      endpointUrl != null && endpointUrl!.trim().isNotEmpty;
+  bool get hasEndpoint => endpointUrl != null && endpointUrl!.trim().isNotEmpty;
 
   CloudBackupMeta copyWith({
     String? deviceId,
@@ -199,13 +189,13 @@ class CloudBackupMeta {
   }
 
   Map<String, Object?> toMap() => {
-        'id': 1,
-        'device_id': deviceId,
-        'endpoint_url': endpointUrl,
-        'last_success_at': lastSuccessAt?.millisecondsSinceEpoch,
-        'last_config_version_uploaded': lastConfigVersionUploaded,
-        'last_error': lastError,
-      };
+    'id': 1,
+    'device_id': deviceId,
+    'endpoint_url': endpointUrl,
+    'last_success_at': lastSuccessAt?.millisecondsSinceEpoch,
+    'last_config_version_uploaded': lastConfigVersionUploaded,
+    'last_error': lastError,
+  };
 
   factory CloudBackupMeta.fromMap(Map<String, Object?> row) {
     return CloudBackupMeta(
@@ -213,11 +203,8 @@ class CloudBackupMeta {
       endpointUrl: row['endpoint_url'] as String?,
       lastSuccessAt: row['last_success_at'] == null
           ? null
-          : DateTime.fromMillisecondsSinceEpoch(
-              row['last_success_at'] as int,
-            ),
-      lastConfigVersionUploaded:
-          row['last_config_version_uploaded'] as int?,
+          : DateTime.fromMillisecondsSinceEpoch(row['last_success_at'] as int),
+      lastConfigVersionUploaded: row['last_config_version_uploaded'] as int?,
       lastError: row['last_error'] as String?,
     );
   }

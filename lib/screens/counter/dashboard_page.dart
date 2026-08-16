@@ -66,10 +66,7 @@ class _DashboardPageState extends State<DashboardPage> {
           screenSize: media,
           platform: defaultTargetPlatform,
           locale: Localizations.maybeLocaleOf(context),
-          extra: {
-            'operations': ops,
-            'onOpenBilling': widget.onOpenBilling,
-          },
+          extra: {'operations': ops, 'onOpenBilling': widget.onOpenBilling},
         );
 
         final body = RuntimeBootstrap.engine.dashboard.buildBody(

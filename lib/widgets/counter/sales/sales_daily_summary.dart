@@ -28,9 +28,9 @@ class SalesDailySummary extends StatelessWidget {
       trailing: Text(
         dateLabel,
         style: Theme.of(context).textTheme.labelMedium?.copyWith(
-              color: colorScheme.onSurfaceVariant,
-              fontWeight: FontWeight.w600,
-            ),
+          color: colorScheme.onSurfaceVariant,
+          fontWeight: FontWeight.w600,
+        ),
       ),
       child: summary.isEmpty
           ? Padding(
@@ -39,15 +39,19 @@ class SalesDailySummary extends StatelessWidget {
                 child: Text(
                   'No sales recorded.',
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: colorScheme.onSurfaceVariant,
-                      ),
+                    color: colorScheme.onSurfaceVariant,
+                  ),
                 ),
               ),
             )
           : Column(
               children: [
-                _row(context, 'Revenue', CurrencyFormatter.format(summary.revenue),
-                    emphasize: true),
+                _row(
+                  context,
+                  'Revenue',
+                  CurrencyFormatter.format(summary.revenue),
+                  emphasize: true,
+                ),
                 _row(context, 'Orders', '${summary.orderCount}'),
                 _row(
                   context,
@@ -93,9 +97,9 @@ class SalesDailySummary extends StatelessWidget {
     bool emphasize = false,
   }) {
     final style = emphasize
-        ? Theme.of(context).textTheme.titleSmall?.copyWith(
-              fontWeight: FontWeight.w800,
-            )
+        ? Theme.of(
+            context,
+          ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800)
         : Theme.of(context).textTheme.bodyMedium;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
@@ -105,8 +109,8 @@ class SalesDailySummary extends StatelessWidget {
             child: Text(
               label,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             ),
           ),
           Text(value, style: style),

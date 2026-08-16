@@ -12,9 +12,9 @@ abstract final class DashboardPaletteQuery {
   static List<StudioComponentDescriptor> dashboardCatalog() {
     RuntimeBootstrap.ensureInitialized();
     final factory = RuntimeBootstrap.engine.renderer.factory;
-    return ComponentRegistry.byCategory(dashboardCategory)
-        .where((c) => factory.canCreate(c.id))
-        .toList();
+    return ComponentRegistry.byCategory(
+      dashboardCategory,
+    ).where((c) => factory.canCreate(c.id)).toList();
   }
 
   /// Case-insensitive filter over label, id, description, group, and category.

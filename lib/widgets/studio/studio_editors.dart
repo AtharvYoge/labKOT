@@ -26,9 +26,9 @@ class StudioField extends StatelessWidget {
         children: [
           Text(
             label,
-            style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                  fontWeight: FontWeight.w600,
-                ),
+            style: Theme.of(
+              context,
+            ).textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 6),
           child,
@@ -37,8 +37,8 @@ class StudioField extends StatelessWidget {
             Text(
               error!,
               style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    color: Theme.of(context).colorScheme.error,
-                  ),
+                color: Theme.of(context).colorScheme.error,
+              ),
             ),
           ],
         ],
@@ -73,16 +73,16 @@ class RestaurantProfileEditor extends StatelessWidget {
       children: [
         Text(
           'Restaurant Profile',
-          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w800,
-              ),
+          style: Theme.of(
+            context,
+          ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
         ),
         const SizedBox(height: 4),
         Text(
           'Identity, compliance, and invoice defaults.',
           style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
         ),
         const SizedBox(height: 16),
         _text(
@@ -218,16 +218,16 @@ class RestaurantProfileEditor extends StatelessWidget {
         const SizedBox(height: 8),
         Text(
           'Payment Block',
-          style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
+          style: Theme.of(
+            context,
+          ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 4),
         Text(
           'Used by Receipt Builder Payment Block (UPI URI or uploaded QR).',
           style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
         ),
         const SizedBox(height: 12),
         _text(
@@ -235,10 +235,7 @@ class RestaurantProfileEditor extends StatelessWidget {
           'UPI VPA (pa)',
           value.upiPa ?? '',
           (v) => onChanged(
-            value.copyWith(
-              upiPa: v.trim(),
-              clearUpiPa: v.trim().isEmpty,
-            ),
+            value.copyWith(upiPa: v.trim(), clearUpiPa: v.trim().isEmpty),
           ),
           hint: 'merchant@upi',
         ),
@@ -247,10 +244,7 @@ class RestaurantProfileEditor extends StatelessWidget {
           'UPI Payee Name (pn)',
           value.upiPn ?? '',
           (v) => onChanged(
-            value.copyWith(
-              upiPn: v.trim(),
-              clearUpiPn: v.trim().isEmpty,
-            ),
+            value.copyWith(upiPn: v.trim(), clearUpiPn: v.trim().isEmpty),
           ),
         ),
         _text(
@@ -334,26 +328,28 @@ class BrandingEditor extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final primaryError =
-        StudioValidators.parseHexColor(branding.primaryBrandColor).error;
-    final secondaryError =
-        StudioValidators.parseHexColor(branding.secondaryColor).error;
+    final primaryError = StudioValidators.parseHexColor(
+      branding.primaryBrandColor,
+    ).error;
+    final secondaryError = StudioValidators.parseHexColor(
+      branding.secondaryColor,
+    ).error;
 
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
         Text(
           'Branding',
-          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w800,
-              ),
+          style: Theme.of(
+            context,
+          ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
         ),
         const SizedBox(height: 4),
         Text(
           'Colors, theme, and display name.',
           style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
         ),
         const SizedBox(height: 16),
         StudioField(
@@ -374,7 +370,9 @@ class BrandingEditor extends StatelessWidget {
               // Placeholder until file picker / assets pipeline in a later sprint.
               onRestaurantChanged(
                 restaurant.copyWith(
-                  logoBase64: restaurant.logoBase64 == null ? 'placeholder' : null,
+                  logoBase64: restaurant.logoBase64 == null
+                      ? 'placeholder'
+                      : null,
                   clearLogo: restaurant.logoBase64 != null,
                 ),
               );
@@ -400,8 +398,9 @@ class BrandingEditor extends StatelessWidget {
                 child: TextFormField(
                   initialValue: branding.primaryBrandColor,
                   decoration: _decoration(context, hint: '#0D9488'),
-                  onChanged: (v) =>
-                      onBrandingChanged(branding.copyWith(primaryBrandColor: v)),
+                  onChanged: (v) => onBrandingChanged(
+                    branding.copyWith(primaryBrandColor: v),
+                  ),
                 ),
               ),
             ),
@@ -455,16 +454,16 @@ class FeaturesEditor extends StatelessWidget {
       children: [
         Text(
           'Feature Toggles',
-          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w800,
-              ),
+          style: Theme.of(
+            context,
+          ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
         ),
         const SizedBox(height: 4),
         Text(
           'Enable modules without shipping new app builds.',
           style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
         ),
         const SizedBox(height: 12),
         for (final key in FeatureConfiguration.knownKeys)
@@ -472,9 +471,9 @@ class FeaturesEditor extends StatelessWidget {
             contentPadding: EdgeInsets.zero,
             title: Text(
               FeatureConfiguration.displayLabels[key] ?? key,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
+              style: Theme.of(
+                context,
+              ).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
             ),
             subtitle: Text(key, style: Theme.of(context).textTheme.labelSmall),
             value: value.isEnabled(key),
@@ -502,16 +501,16 @@ class TerminologyEditor extends StatelessWidget {
       children: [
         Text(
           'Terminology',
-          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w800,
-              ),
+          style: Theme.of(
+            context,
+          ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
         ),
         const SizedBox(height: 4),
         Text(
           'Rename entities for your venue. Apps will adopt labels over time.',
           style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
         ),
         const SizedBox(height: 16),
         for (final key in EntityConfiguration.knownKeys)
@@ -545,9 +544,9 @@ class WaiterSettingsEditor extends StatelessWidget {
       children: [
         Text(
           'Waiter Settings',
-          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w800,
-              ),
+          style: Theme.of(
+            context,
+          ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
         ),
         const SizedBox(height: 16),
         StudioField(
@@ -558,8 +557,7 @@ class WaiterSettingsEditor extends StatelessWidget {
             max: 5,
             divisions: 3,
             label: '${value.gridColumns}',
-            onChanged: (v) =>
-                onChanged(value.copyWith(gridColumns: v.round())),
+            onChanged: (v) => onChanged(value.copyWith(gridColumns: v.round())),
           ),
         ),
         StudioField(
@@ -617,8 +615,7 @@ class WaiterSettingsEditor extends StatelessWidget {
           contentPadding: EdgeInsets.zero,
           title: const Text('Notification Vibration'),
           value: value.notificationVibration,
-          onChanged: (v) =>
-              onChanged(value.copyWith(notificationVibration: v)),
+          onChanged: (v) => onChanged(value.copyWith(notificationVibration: v)),
         ),
       ],
     );
@@ -642,9 +639,9 @@ class CounterSettingsEditor extends StatelessWidget {
       children: [
         Text(
           'Counter Settings',
-          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w800,
-              ),
+          style: Theme.of(
+            context,
+          ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
         ),
         const SizedBox(height: 16),
         StudioField(

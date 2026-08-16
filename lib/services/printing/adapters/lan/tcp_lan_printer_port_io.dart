@@ -34,9 +34,7 @@ class IoTcpLanPrinterPort implements LanPrinterPort {
       socket.setOption(SocketOption.tcpNoDelay, true);
       _sockets[key] = socket;
     } on SocketException catch (e) {
-      throw StateError(
-        'LAN connect failed ${endpoint.label}: ${e.message}',
-      );
+      throw StateError('LAN connect failed ${endpoint.label}: ${e.message}');
     } on TimeoutException {
       throw StateError('LAN connect timed out for ${endpoint.label}');
     }

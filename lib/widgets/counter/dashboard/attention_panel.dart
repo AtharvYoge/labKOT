@@ -5,10 +5,7 @@ import 'dashboard_panel.dart';
 
 /// Actionable operational alerts derived from live floor/kitchen/billing state.
 class AttentionPanel extends StatelessWidget {
-  const AttentionPanel({
-    super.key,
-    required this.items,
-  });
+  const AttentionPanel({super.key, required this.items});
 
   final List<AttentionItem> items;
 
@@ -20,8 +17,8 @@ class AttentionPanel extends StatelessWidget {
           ? Text(
               'All caught up',
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             )
           : Column(
               children: [
@@ -72,9 +69,9 @@ class _AttentionRow extends StatelessWidget {
         Expanded(
           child: Text(
             item.message,
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  fontWeight: FontWeight.w500,
-                ),
+            style: Theme.of(
+              context,
+            ).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w500),
           ),
         ),
       ],

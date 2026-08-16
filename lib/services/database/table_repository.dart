@@ -13,7 +13,9 @@ class TableRepository {
 
   Future<void> ensureDefaultTables() async {
     final db = await DatabaseService.instance.database;
-    final result = await db.rawQuery('SELECT COUNT(*) AS c FROM restaurant_tables');
+    final result = await db.rawQuery(
+      'SELECT COUNT(*) AS c FROM restaurant_tables',
+    );
     final count = (result.first['c'] as int?) ?? 0;
     if (count > 0) return;
 
@@ -32,9 +34,14 @@ class TableRepository {
     await batch.commit(noResult: true);
   }
 
-  Future<List<RestaurantTable>> fetchTables({DatabaseExecutor? executor}) async {
+  Future<List<RestaurantTable>> fetchTables({
+    DatabaseExecutor? executor,
+  }) async {
     final db = await _executor(executor);
-    final rows = await db.query('restaurant_tables', orderBy: 'table_number ASC');
+    final rows = await db.query(
+      'restaurant_tables',
+      orderBy: 'table_number ASC',
+    );
     return rows
         .map(
           (row) => RestaurantTable(

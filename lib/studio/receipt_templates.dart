@@ -89,14 +89,7 @@ abstract final class ReceiptTemplates {
     label: 'QSR',
     description: 'Fast ticket with GST + QR, no logo/address',
     configuration: ReceiptConfiguration(
-      sections: const [
-        'header',
-        'items',
-        'totals',
-        'gst',
-        'qr',
-        'footer',
-      ],
+      sections: const ['header', 'items', 'totals', 'gst', 'qr', 'footer'],
       showLogo: false,
       showAddress: false,
       showGst: true,
@@ -158,12 +151,7 @@ abstract final class ReceiptTemplates {
     label: 'Minimal',
     description: 'Header, items, totals, footer only',
     configuration: ReceiptConfiguration(
-      sections: const [
-        'header',
-        'items',
-        'totals',
-        'footer',
-      ],
+      sections: const ['header', 'items', 'totals', 'footer'],
       showLogo: false,
       showAddress: false,
       showGst: false,
