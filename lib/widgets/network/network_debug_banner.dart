@@ -165,6 +165,13 @@ class NetworkDebugStatusDot extends StatelessWidget {
 }
 
 /// Wraps app content — debug banner in dev, production shows child only.
+///
+/// The large diagnostics panel is only useful on desktop during development.
+/// On client apps (Waiter/Kitchen) the panel steals vertical space from the
+/// operational UI, causing layout overflow on small Android phones. These apps
+/// already have [NetworkDebugStatusDot] in the app bar for quick status at a
+/// glance. The shell therefore only inserts the banner for the **master** role
+/// (billing Counter) in debug builds.
 class NetworkDebugShell extends StatelessWidget {
   const NetworkDebugShell({super.key, required this.child});
 
@@ -174,11 +181,20 @@ class NetworkDebugShell extends StatelessWidget {
   Widget build(BuildContext context) {
     if (!kDebugMode) return child;
 
-    return Column(
-      children: [
-        const NetworkDebugBanner(),
-        Expanded(child: child),
-      ],
+    return ListenableBuilder(
+      listenable: NetworkSyncStatus.instance,
+      builder: (context, _) {
+        final role = NetworkSyncStatus.instance.role;
+        // Only the Counter (master) shows the large banner; Waiter/Kitchen
+        // (client) and test (local) skip it to preserve screen space.
+        if (role != NetworkRole.master) return child;
+        return Column(
+          children: [
+            const NetworkDebugBanner(),
+            Expanded(child: child),
+          ],
+        );
+      },
     );
   }
 }

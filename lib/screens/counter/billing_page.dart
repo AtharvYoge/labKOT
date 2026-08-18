@@ -13,6 +13,7 @@ import '../../services/billing/billing_workflow_service.dart';
 import '../../services/configuration/configuration_service.dart';
 import '../../services/order_service.dart';
 import '../../widgets/counter/billing/bill_detail_panel.dart';
+import '../../widgets/counter/billing/enter_submit_shortcut.dart';
 import '../../widgets/counter/billing/pending_bill_list.dart';
 import '../../widgets/counter/pending_total_bar.dart';
 
@@ -58,11 +59,7 @@ class _BillingPageState extends State<BillingPage> {
     super.dispose();
   }
 
-  bool get _isTypingInField {
-    final primary = FocusManager.instance.primaryFocus;
-    final widget = primary?.context?.widget;
-    return widget is EditableText;
-  }
+  bool get _isTypingInField => EnterSubmitShortcut.isTypingInEditableField();
 
   List<({RestaurantTable table, OrderModel order, TableCheck check})>
   _buildEntries(OrderService orderService) {
@@ -228,6 +225,9 @@ class _BillingPageState extends State<BillingPage> {
               child: const Text('Cancel'),
             ),
             FilledButton(
+              // Enter / numpad Enter confirm via the default ActivateIntent;
+              // Escape still cancels through the dialog barrier.
+              autofocus: true,
               onPressed: () => Navigator.of(dialogContext).pop(true),
               child: const Text('Confirm Paid'),
             ),
@@ -330,98 +330,113 @@ class _BillingPageState extends State<BillingPage> {
               setState(() => _showDetailOnNarrow = false);
             },
           },
-          child: Focus(
-            focusNode: _focusNode,
-            autofocus: true,
-            child: Column(
-              children: [
-                Expanded(
-                  child: LayoutBuilder(
-                    builder: (context, constraints) {
-                      final wide =
-                          constraints.maxWidth >= BillingPage.wideBreakpoint;
-                      final queueWidth = constraints.maxWidth >= 1200
-                          ? BillingPage.largeQueueWidth
-                          : BillingPage.normalQueueWidth;
+          // Enter / numpad Enter = Mark Paid for the selected bill, scoped to
+          // this billing surface. Delegates to the same _confirmAndPay used by
+          // the Mark Paid button and F3 — no separate payment path.
+          child: EnterSubmitShortcut(
+            onSubmit: () async {
+              final entry = selectedEntry;
+              if (entry == null) return;
+              await _confirmAndPay(
+                context,
+                orderService: orderService,
+                table: entry.table,
+                check: entry.check,
+              );
+            },
+            child: Focus(
+              focusNode: _focusNode,
+              autofocus: true,
+              child: Column(
+                children: [
+                  Expanded(
+                    child: LayoutBuilder(
+                      builder: (context, constraints) {
+                        final wide =
+                            constraints.maxWidth >= BillingPage.wideBreakpoint;
+                        final queueWidth = constraints.maxWidth >= 1200
+                            ? BillingPage.largeQueueWidth
+                            : BillingPage.normalQueueWidth;
 
-                      final list = ColoredBox(
-                        color: Theme.of(
-                          context,
-                        ).colorScheme.surfaceContainerLow,
-                        child: PendingBillList(
-                          entries: [
-                            for (final e in entries)
-                              (table: e.table, order: e.order),
-                          ],
-                          selectedTableNumber: selectedNumber,
-                          gstRate: BillingPage.gstRate,
-                          now: _now,
-                          onSelect: (n) => _selectTable(n, narrow: !wide),
-                        ),
-                      );
-
-                      final detail = BillDetailPanel(
-                        table: selectedEntry?.table,
-                        order: selectedEntry?.order,
-                        paymentMethod: _paymentMethod,
-                        gstRate: BillingPage.gstRate,
-                        isPaying: _isPaying || _isPrinting,
-                        showBack: !wide && _showDetailOnNarrow,
-                        onBack: () =>
-                            setState(() => _showDetailOnNarrow = false),
-                        onPaymentMethodChanged: (method) {
-                          setState(() => _paymentMethod = method);
-                        },
-                        onPrint: () {
-                          final entry = selectedEntry;
-                          if (entry == null) return;
-                          _printSelected(
+                        final list = ColoredBox(
+                          color: Theme.of(
                             context,
-                            table: entry.table,
-                            order: entry.order,
-                          );
-                        },
-                        onMarkPaid: () {
-                          final entry = selectedEntry;
-                          if (entry == null) return;
-                          _confirmAndPay(
-                            context,
-                            orderService: orderService,
-                            table: entry.table,
-                            check: entry.check,
-                          );
-                        },
-                      );
-
-                      if (wide) {
-                        return Row(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            SizedBox(width: queueWidth, child: list),
-                            VerticalDivider(
-                              width: 1,
-                              color: Theme.of(
-                                context,
-                              ).colorScheme.outlineVariant,
-                            ),
-                            Expanded(child: detail),
-                          ],
+                          ).colorScheme.surfaceContainerLow,
+                          child: PendingBillList(
+                            entries: [
+                              for (final e in entries)
+                                (table: e.table, order: e.order),
+                            ],
+                            selectedTableNumber: selectedNumber,
+                            gstRate: BillingPage.gstRate,
+                            now: _now,
+                            onSelect: (n) => _selectTable(n, narrow: !wide),
+                          ),
                         );
-                      }
 
-                      // Narrow: master-detail stack.
-                      if (_showDetailOnNarrow && selectedEntry != null) {
-                        return detail;
-                      }
-                      return list;
-                    },
+                        final detail = BillDetailPanel(
+                          table: selectedEntry?.table,
+                          order: selectedEntry?.order,
+                          paymentMethod: _paymentMethod,
+                          gstRate: BillingPage.gstRate,
+                          isPaying: _isPaying || _isPrinting,
+                          showBack: !wide && _showDetailOnNarrow,
+                          onBack: () =>
+                              setState(() => _showDetailOnNarrow = false),
+                          onPaymentMethodChanged: (method) {
+                            setState(() => _paymentMethod = method);
+                          },
+                          onPrint: () {
+                            final entry = selectedEntry;
+                            if (entry == null) return;
+                            _printSelected(
+                              context,
+                              table: entry.table,
+                              order: entry.order,
+                            );
+                          },
+                          onMarkPaid: () {
+                            final entry = selectedEntry;
+                            if (entry == null) return;
+                            _confirmAndPay(
+                              context,
+                              orderService: orderService,
+                              table: entry.table,
+                              check: entry.check,
+                            );
+                          },
+                        );
+
+                        if (wide) {
+                          return Row(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              SizedBox(width: queueWidth, child: list),
+                              VerticalDivider(
+                                width: 1,
+                                color: Theme.of(
+                                  context,
+                                ).colorScheme.outlineVariant,
+                              ),
+                              Expanded(child: detail),
+                            ],
+                          );
+                        }
+
+                        // Narrow: master-detail stack.
+                        if (_showDetailOnNarrow && selectedEntry != null) {
+                          return detail;
+                        }
+                        return list;
+                      },
+                    ),
                   ),
-                ),
-                PendingTotalBar(
-                  pendingCount: entries.length,
-                  totalAmount: pendingTotal,
-                ),
-              ],
+                  PendingTotalBar(
+                    pendingCount: entries.length,
+                    totalAmount: pendingTotal,
+                  ),
+                ],
+              ),
             ),
           ),
         );

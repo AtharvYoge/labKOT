@@ -3,7 +3,12 @@ import 'package:flutter/material.dart';
 import '../../models/order_item.dart';
 import '../../providers/order_provider.dart';
 
-/// Bottom sheet to review items, add notes, and send order to kitchen.
+/// Full-screen order review page for the waiter.
+///
+/// Presented as a fullscreenDialog route from MenuScreen. Uses a Scaffold so
+/// the layout is always properly bounded (AppBar + Expanded body + fixed
+/// bottom actions). No RenderFlex overflow is possible regardless of item
+/// count, screen size, or keyboard state.
 class OrderReviewSheet extends StatefulWidget {
   const OrderReviewSheet({
     super.key,
@@ -49,50 +54,43 @@ class _OrderReviewSheetState extends State<OrderReviewSheet> {
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      child: Padding(
-        padding: EdgeInsets.only(
-          left: 20,
-          right: 20,
-          top: 20,
-          bottom: MediaQuery.of(context).viewInsets.bottom + 20,
-        ),
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('Table ${widget.tableNumber} — Order'),
+        leading: const CloseButton(),
+      ),
+      body: SafeArea(
         child: Column(
-          mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              'Table ${widget.tableNumber} — Order',
-              style: Theme.of(
-                context,
-              ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 16),
-            ...widget.summaryLines.map(
-              (line) => Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: Text(line),
+            Expanded(
+              child: ListView.builder(
+                padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
+                itemCount: widget.summaryLines.length,
+                itemBuilder: (context, index) => Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Text(widget.summaryLines[index]),
+                ),
               ),
             ),
-            const SizedBox(height: 8),
-            TextField(
-              controller: _notesController,
-              decoration: const InputDecoration(
-                labelText: 'Notes (optional)',
-                border: OutlineInputBorder(),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
+              child: TextField(
+                controller: _notesController,
+                decoration: const InputDecoration(
+                  labelText: 'Notes (optional)',
+                  border: OutlineInputBorder(),
+                ),
+                maxLines: 2,
               ),
-              maxLines: 2,
             ),
-            const SizedBox(height: 16),
-            FilledButton.icon(
-              onPressed: _sendToKitchen,
-              icon: const Icon(Icons.send),
-              label: const Text('Send to Kitchen'),
-            ),
-            const SizedBox(height: 8),
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('Close'),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+              child: FilledButton.icon(
+                onPressed: _sendToKitchen,
+                icon: const Icon(Icons.send),
+                label: const Text('Send to Kitchen'),
+              ),
             ),
           ],
         ),

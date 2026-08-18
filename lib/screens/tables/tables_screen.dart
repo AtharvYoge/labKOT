@@ -6,7 +6,6 @@ import '../../services/configuration/configuration_service.dart';
 import '../../services/order_service.dart';
 import '../../services/waiter_workflow.dart';
 import '../../utils/grid_layout_helper.dart';
-import '../../widgets/network/network_debug_banner.dart';
 import '../../widgets/tables/operational_queue_sheet.dart';
 import '../../widgets/tables/table_card.dart';
 import '../menu/menu_screen.dart';
@@ -95,7 +94,7 @@ class _TablesView extends StatelessWidget {
         return Scaffold(
           appBar: AppBar(
             title: Text('${tableLabel}s'),
-            actions: const [NetworkDebugStatusDot(), SizedBox(width: 8)],
+            actions: const [SizedBox(width: 8)],
           ),
           body: LayoutBuilder(
             builder: (context, constraints) {
@@ -162,16 +161,14 @@ class _TablesView extends StatelessWidget {
   }
 
   void _openFoodReadyQueue(BuildContext context) {
-    final queue = orderService.readyQueueForWaiter(_waiterId);
     OperationalQueueSheet.show(
       context,
       title: 'Food Ready Queue',
       emptyMessage: 'No ready tables right now.',
-      tables: queue,
       actionLabel: 'Mark Delivered',
-      onTableAction: (table) {
-        WaiterWorkflow.markFoodDelivered(orderService, table.number);
-        Navigator.pop(context);
+      tableFilter: (service) => service.readyQueueForWaiter(_waiterId),
+      onTableAction: (service, table) {
+        WaiterWorkflow.markFoodDelivered(service, table.number);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
@@ -184,18 +181,16 @@ class _TablesView extends StatelessWidget {
   }
 
   void _openBillRequestQueue(BuildContext context) {
-    final queue = orderService.billRequestQueueForWaiter(_waiterId);
     OperationalQueueSheet.show(
       context,
       title:
           '${ConfigurationService.instance.entities.label('bill')} Request Queue',
       emptyMessage:
           'No dining ${ConfigurationService.instance.entities.label('table').toLowerCase()}s waiting to request bill.',
-      tables: queue,
       actionLabel: 'Request Bill',
-      onTableAction: (table) {
-        WaiterWorkflow.markBillRequested(orderService, table.number);
-        Navigator.pop(context);
+      tableFilter: (service) => service.billRequestQueueForWaiter(_waiterId),
+      onTableAction: (service, table) {
+        WaiterWorkflow.markBillRequested(service, table.number);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Bill requested for Table ${table.number}')),
         );

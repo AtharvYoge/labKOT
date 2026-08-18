@@ -77,11 +77,10 @@ class _MenuScreenState extends State<MenuScreen> {
       return;
     }
 
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      builder: (sheetContext) {
-        return OrderReviewSheet(
+    Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        fullscreenDialog: true,
+        builder: (_) => OrderReviewSheet(
           tableNumber: widget.table.number,
           summaryLines: cart.summaryLines,
           orderLines: cart.orderLines,
@@ -95,8 +94,8 @@ class _MenuScreenState extends State<MenuScreen> {
               ),
             );
           },
-        );
-      },
+        ),
+      ),
     );
   }
 

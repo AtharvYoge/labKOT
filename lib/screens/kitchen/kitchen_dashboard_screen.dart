@@ -8,7 +8,6 @@ import '../../services/kitchen_workflow.dart';
 import '../../services/network/network_debug_log.dart';
 import '../../services/order_service.dart';
 import '../../widgets/kitchen/kitchen_order_card.dart';
-import '../../widgets/network/network_debug_banner.dart';
 
 /// Kitchen display: live orders from [OrderService] with a ticking wait timer.
 class KitchenDashboardScreen extends StatefulWidget {
@@ -100,7 +99,7 @@ class _KitchenDashboardView extends StatelessWidget {
                   ),
                 ),
               ),
-              const NetworkDebugStatusDot(),
+              const SizedBox.shrink(),
               const SizedBox(width: 12),
             ],
           ),
